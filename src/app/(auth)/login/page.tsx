@@ -145,7 +145,7 @@ function LoginForm() {
             <div className="w-full border-t border-border" />
           </div>
           <div className="relative flex justify-center">
-            <span className="bg-surface px-3 text-xs text-sand-light">or continue with email</span>
+            <span className="bg-surface px-3 text-xs text-text-subtle">or continue with email</span>
           </div>
         </div>
 
@@ -161,7 +161,7 @@ function LoginForm() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-sand-light focus:outline-none focus:border-brand transition-colors"
+              className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-placeholder focus:outline-none focus:border-brand transition-colors"
               placeholder="you@example.com"
             />
           </div>
@@ -171,7 +171,7 @@ function LoginForm() {
               <label htmlFor="password" className="text-sm text-muted">
                 Password
               </label>
-              <Link href="/forgot-password" className="text-xs text-brand-text hover:underline">
+              <Link href="/forgot-password" className="text-xs text-ink underline underline-offset-2 hover:underline">
                 Forgot password?
               </Link>
             </div>
@@ -182,7 +182,7 @@ function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
-              className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-sand-light focus:outline-none focus:border-brand transition-colors"
+              className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-placeholder focus:outline-none focus:border-brand transition-colors"
               placeholder="••••••••"
             />
           </div>
@@ -199,7 +199,7 @@ function LoginForm() {
                 type="button"
                 onClick={handleResend}
                 disabled={resendStatus === 'sending'}
-                className="text-sm text-brand-text hover:underline disabled:opacity-50"
+                className="text-sm text-ink underline underline-offset-2 hover:underline disabled:opacity-50"
               >
                 {resendStatus === 'sending' ? 'Sending…' : 'Resend confirmation email'}
               </button>
@@ -224,7 +224,7 @@ function LoginForm() {
 
       <p className="text-center text-sm text-muted mt-6">
         Don&apos;t have an account?{' '}
-        <Link href={redirectTo?'/signup?redirectTo='+encodeURIComponent(redirectTo):'/signup'} className="text-brand-text hover:underline">
+        <Link href={redirectTo?'/signup?redirectTo='+encodeURIComponent(redirectTo):'/signup'} className="text-ink underline underline-offset-2 hover:underline">
           Sign up
         </Link>
       </p>

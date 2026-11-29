@@ -97,13 +97,13 @@ function VenueCard({
     >
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1 text-sm text-muted">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-brand-text shrink-0">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-ink shrink-0">
             <path d="M20 10c0 6-8 13-8 13s-8-7-8-13a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" />
           </svg>
           {venue.location_city}
         </span>
         {!venue.claimed_by_user_id && (
-          <span className="text-xs font-medium text-brand-text shrink-0">Unclaimed</span>
+          <span className="text-xs font-medium text-ink shrink-0">Unclaimed</span>
         )}
       </div>
       <h2 className="break-words text-xl font-bold leading-tight text-ink">{venue.name}</h2>
@@ -573,7 +573,7 @@ export default async function DashboardVenuesPage({ searchParams }: PageProps) {
                   </svg>
                 </Link>
               ) : <span />}
-              <Link href="/dashboard/venues/new" className="text-sm text-brand-text hover:underline">
+              <Link href="/dashboard/venues/new" className="text-sm text-ink underline underline-offset-2 hover:underline">
                 Don&apos;t see your venue? Add it →
               </Link>
             </div>
@@ -634,7 +634,7 @@ export default async function DashboardVenuesPage({ searchParams }: PageProps) {
         {hasFilters && (
           <Link
             href="/dashboard/venues"
-            className="text-xs text-muted hover:text-brand-text transition-colors"
+            className="text-xs text-muted hover:text-ink transition-colors"
           >
             Clear filters
           </Link>
@@ -679,7 +679,7 @@ export default async function DashboardVenuesPage({ searchParams }: PageProps) {
       <Pagination page={page} totalPages={totalPages} searchParams={searchParamsRecord} />
       <p className="mt-6 text-center text-sm text-muted">
         Don&apos;t see your venue?{' '}
-        <Link href="/dashboard/venues/new" className="text-brand-text hover:underline">
+        <Link href="/dashboard/venues/new" className="text-ink underline underline-offset-2 hover:underline">
           Add it →
         </Link>
       </p>

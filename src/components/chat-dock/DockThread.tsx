@@ -492,7 +492,7 @@ function DockConversationView({
             href={'/events/' + room.slug + (room.membershipStatus === 'invited' ? '?invite=1' : '')}
             onClick={onOpenBackstage}
             aria-label={`View event for ${room.title}`}
-            className="inline-flex items-center gap-1 rounded text-[11px] font-semibold text-rust hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="inline-flex items-center gap-1 rounded text-[11px] font-semibold text-ink underline underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             View event
             <ExternalLink className="size-3" />
@@ -603,15 +603,15 @@ function DockConversationView({
                     </p>
                   )}
                   <div
-                    className={`max-w-[86%] rounded-2xl px-3 py-2 ${message.own ? 'rounded-br-md bg-cocoa text-white' : 'rounded-bl-md border border-border bg-white text-ink'}`}
+                    className={`max-w-[86%] rounded-2xl px-3 py-2 ${message.own ? 'rounded-br-md bg-ink text-white' : 'rounded-bl-md border border-border bg-white text-ink'}`}
                   >
                     <LinkifiedText
                       text={message.body}
                       className="whitespace-pre-wrap break-words text-[13px] leading-relaxed"
                       linkClassName={
                         message.own
-                          ? 'break-all text-warning-border underline'
-                          : 'break-all text-rust underline'
+                          ? 'break-all text-surface underline'
+                          : 'break-all text-ink underline'
                       }
                     />
                     <p
@@ -638,7 +638,7 @@ function DockConversationView({
       )}
       {incoming && (
         <div className="shrink-0 space-y-2 border-t border-border bg-surface p-3">
-          <p className="text-xs text-warm-text">{title} wants to chat with you.</p>
+          <p className="text-xs text-text-secondary">{title} wants to chat with you.</p>
           <input
             aria-label="Optional reply"
             placeholder="Optional reply"

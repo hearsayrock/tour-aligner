@@ -95,7 +95,7 @@ export type ArtistPageEditableContent = {
   location_city: string
   location_state: string
   touring_radius: '' | 'local' | 'regional' | 'national' | 'international'
-  artist_type: '' | 'solo' | 'band'
+  artist_type: '' | 'solo' | 'band' | 'duo' | 'dj'
   set_length_min: string
   featured_track_url: string
   website_url: string

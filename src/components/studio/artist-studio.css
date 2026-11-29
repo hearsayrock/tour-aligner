@@ -207,10 +207,89 @@
   gap: var(--tads-space-4);
 }
 .artist-hero h1 {
-  font: var(--ta-name-weight) clamp(2.75rem, min(var(--ta-fit), 18svh), 11rem)/0.95 var(--ta-name);
+  font: var(--ta-name-weight) clamp(4rem, min(calc(35rem / var(--artist-name-fit)), calc(36svh / var(--artist-name-lines))), 14rem)/0.84 var(--ta-name);
   text-transform: var(--ta-case);
   overflow-wrap: anywhere;
-  letter-spacing: -0.035em;
+}
+.artist-hero h1 span {
+  display: block;
+}
+.artist-hero .studio-kicker {
+  color: var(--ta-accent);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  margin-bottom: var(--tads-space-3);
+}
+.artist-hero .studio-tagline {
+  font-size: clamp(1.125rem, 2cqw, 1.375rem);
+  font-weight: 400;
+}
+/* One scrim, tinted from the artist's background so any palette keeps text readable. */
+.artist-hero > .studio-art::after {
+  background: linear-gradient(90deg, var(--ta-bg), color-mix(in srgb, var(--ta-bg) 45%, transparent) 52%, color-mix(in srgb, var(--ta-bg) 28%, transparent));
+}
+.artist-next-show {
+  display: none;
+  align-items: center;
+  gap: var(--tads-space-3);
+  width: 100%;
+  padding: var(--tads-space-2) var(--tads-space-4) var(--tads-space-2) var(--tads-space-2);
+  text-align: left;
+  border: 1px solid var(--artist-edge);
+  border-radius: var(--tads-radius-2xl);
+  background: color-mix(in srgb, var(--ta-surface) 78%, transparent);
+  backdrop-filter: blur(12px);
+}
+.artist-next-show > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.artist-next-show small {
+  display: block;
+  font: 600 0.75rem/1.4 var(--font-jetbrains-mono, var(--tads-font-mono));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ta-muted);
+}
+.artist-next-date {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  text-align: center;
+  border-radius: var(--tads-radius-xl);
+  background: var(--ta-accent);
+  color: var(--ta-on-accent);
+}
+.artist-next-date small {
+  color: inherit;
+  font-size: 0.625rem;
+}
+.artist-next-date strong {
+  font: 800 1.625rem/0.9 var(--font-barlow-condensed, var(--tads-font-display));
+}
+.artist-next-date[data-empty] {
+  background: var(--ta-surface-alt);
+  color: var(--ta-text);
+}
+.artist-actions :is(button, a) {
+  min-height: 3.5rem;
+  padding-inline: var(--tads-space-8);
+  border-color: var(--ta-text);
+  font-size: 1.25rem;
+}
+.artist-actions :is(button, a):not(.artist-book) {
+  background: transparent;
+  color: var(--ta-text);
+}
+.artist-narrow-only {
+  display: none;
+}
+.studio-root[data-kind='artist'] .studio-head-action:last-child {
+  background: var(--ta-accent);
+  color: var(--ta-on-accent);
+  border-color: var(--ta-text);
 }
 .artist-hero .studio-chips,
 .artist-hero .studio-actions,
@@ -340,10 +419,7 @@
 }
 /* Reserve the dimensions of the provider's own visible player. */
 body:has([data-music-source='spotify_url']) {
-  --artist-embed-height: 152px;
-}
-body:has([data-spotify-collection]) {
-  --artist-embed-height: 352px;
+  --artist-embed-height: 80px;
 }
 body:has([data-music-source='apple_music_url']) {
   --artist-embed-height: 175px;
@@ -429,7 +505,96 @@ body:has([data-music-source='youtube_url']) {
 .artist-other-services a:hover {
   background: var(--ta-surface-alt);
 }
+/* Music tab: a plain ground, one big title, then the list. */
+.studio-root[data-kind='artist'] .studio-page[data-tab='music'] > .studio-art {
+  display: none;
+}
+.studio-root[data-kind='artist'] .studio-page[data-tab='music'] .studio-page-body {
+  max-width: 55rem;
+}
+.studio-root[data-kind='artist'] .studio-page[data-tab='music'] .studio-page-content > h2 {
+  font-size: clamp(5.25rem, 12cqw, 7.5rem);
+  line-height: var(--ta-heading-leading);
+  text-transform: var(--ta-heading-case);
+}
+.artist-eyebrow {
+  font: 600 0.75rem/1.4 var(--font-jetbrains-mono, var(--tads-font-mono));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ta-muted);
+}
+.artist-music {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--tads-space-4);
+}
+.artist-music-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tads-space-3);
+  width: 100%;
+}
+.studio-root[data-kind='artist'] .artist-accent {
+  background: var(--ta-accent);
+  color: var(--ta-on-accent);
+  border-color: var(--ta-text);
+}
+.studio-root[data-kind='artist'] .artist-outline {
+  background: transparent;
+  color: var(--ta-text);
+  border-color: var(--ta-text);
+}
+.artist-tracks {
+  width: 100%;
+}
+.artist-tracks li {
+  display: flex;
+  align-items: center;
+  gap: var(--tads-space-3);
+  min-height: 3.75rem;
+  padding-inline: var(--tads-space-3);
+  border-top: 1px solid var(--ta-surface-alt);
+}
+.artist-tracks li:last-child {
+  border-bottom: 1px solid var(--ta-surface-alt);
+}
+.artist-tracks li > span {
+  width: var(--tads-space-6);
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--ta-muted);
+}
+.artist-tracks li > :is(button, div) {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--tads-space-2);
+  text-align: left;
+}
+.artist-tracks strong,
+.artist-tracks small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.artist-tracks small {
+  font-size: 0.75rem;
+  color: var(--ta-muted);
+}
+.artist-tracks a {
+  display: grid;
+  place-items: center;
+  width: var(--tads-space-10);
+  height: var(--tads-space-10);
+}
 @container (min-width:761px) {
+  /* A long side column scrolls, so it never pushes the name and buttons below the fold. */
+  .studio-canvas:not([data-editor='true']):not([data-layout='centered'], [data-layout='cover']) .artist-hero .studio-facts {
+    max-height: calc(100svh - var(--artist-bottom) - 7rem);
+    overflow-y: auto;
+  }
   [data-layout='poster'] .artist-hero > .studio-art {
     mask-image: linear-gradient(to right, transparent, var(--tads-ink-black) 24%);
   }
@@ -463,11 +628,50 @@ body:has([data-music-source='youtube_url']) {
     grid-column: 1;
     grid-row: auto;
   }
-  .artist-hero .studio-facts {
+  /* The side column's facts stay off the phone home screen, except while editing. */
+  .studio-root[data-kind='artist'] .studio-canvas:not([data-editor='true']) .artist-hero .studio-facts {
+    display: none;
+  }
+  .studio-root[data-kind='artist'] .studio-canvas[data-editor='true'] .artist-hero .studio-facts,
+  .studio-root[data-kind='artist'] .studio-canvas[data-editor='true'] .artist-hero .studio-facts > * {
     display: grid;
   }
-  .studio-root[data-kind='artist'] .studio-canvas .artist-hero .studio-facts > * {
-    display: grid;
+  .artist-hero h1 {
+    font-size: clamp(3.5rem, calc(90cqw / var(--artist-name-fit)), 8.25rem);
+  }
+  .artist-hero > .studio-art::after {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ta-bg) 60%, transparent), transparent 22%, transparent 32%, color-mix(in srgb, var(--ta-bg) 92%, transparent) 62%, var(--ta-bg) 76%);
+  }
+  .artist-next-show {
+    display: flex;
+  }
+  .artist-actions .artist-book {
+    flex: 1;
+  }
+  .artist-actions :is(button, a) {
+    min-height: var(--tads-space-12);
+    white-space: nowrap;
+    padding-inline: var(--tads-space-4);
+    font-size: 1.125rem;
+  }
+  .artist-actions .artist-narrow-only {
+    display: revert;
+  }
+  .artist-actions .artist-wide-only {
+    display: none;
+  }
+  .studio-root[data-kind='artist'] .studio-frame:not([data-dock]) .studio-canvas {
+    --artist-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  /* Full-width pill tab bar. */
+  .studio-root[data-kind='artist'] .studio-head > nav {
+    width: calc(100% - var(--tads-space-8));
+    max-width: none;
+    padding: var(--tads-space-2);
+  }
+  .studio-root[data-kind='artist'] .studio-head > nav button {
+    flex: 1;
+    min-height: var(--tads-space-12);
   }
   [data-layout='right'] .artist-hero-body {
     grid-column: 1;
@@ -514,4 +718,159 @@ body:has([data-music-source='youtube_url']) {
   body:has(.studio-root[data-kind='artist'] [data-dock]) .chat-dock[data-collapsed='true'] {
     bottom: calc(9.25rem + var(--artist-mobile-player-height, 0px) + env(safe-area-inset-bottom));
   }
+  /* On a visited artist page the collapsed chat sits under Share, clear of the hero buttons. */
+  body:has(.studio-root[data-kind='artist']:not([data-editing]) .studio-canvas) .chat-dock[data-collapsed='true'] {
+    top: 4.5rem;
+    bottom: auto;
+  }
+}
+
+/* Open player: one slim row. The provider's own player names the track, so the dock's title steps aside.
+   Controls sit on the left, clear of the chat panel at the bottom right. */
+.artist-dock[data-open] .artist-dock-controls {
+  flex: none;
+  width: auto;
+}
+.artist-dock[data-open] .artist-now > :not(:last-child),
+.artist-dock[data-open] .artist-other-services {
+  display: none;
+}
+.artist-dock[data-open] .artist-now {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tads-space-10);
+  height: var(--tads-space-10);
+}
+.artist-dock[data-open] .artist-service-player {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  max-width: 40rem;
+}
+@container (max-width:760px) {
+  .artist-dock[data-open] {
+    flex-direction: row;
+    align-items: center;
+  }
+  .artist-dock[data-open] .artist-dock-controls {
+    flex-direction: column;
+  }
+  .artist-dock[data-open] .artist-transport {
+    display: none;
+  }
+}
+
+/* Music tab: durations, the playing row, and a provider's own song list. */
+.artist-tracks time {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ta-muted);
+}
+.artist-tracks li[data-current] {
+  background: var(--ta-surface);
+  border-radius: var(--tads-radius-xl);
+}
+.artist-tracks li[data-current] strong {
+  color: var(--ta-accent);
+}
+.artist-service-list {
+  width: 100%;
+  height: 22rem;
+  border: 0;
+  border-radius: var(--tads-radius-xl);
+}
+/* Apple preview player: one row. */
+.artist-preview {
+  gap: var(--tads-space-3);
+}
+.studio-frame .artist-preview {
+  height: auto;
+  min-height: 5.25rem;
+}
+.artist-preview-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tads-space-12);
+  height: var(--tads-space-12);
+  border-radius: var(--tads-radius-full);
+  background: var(--ta-accent);
+  color: var(--ta-on-accent);
+}
+.artist-preview-now {
+  flex: 1;
+  max-width: 32rem;
+  min-width: 0;
+}
+.artist-preview-now strong {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.artist-preview-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tads-space-1);
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: var(--ta-muted);
+}
+.artist-preview-credit:hover {
+  color: var(--ta-text);
+  text-decoration: underline;
+}
+.artist-preview-now progress {
+  display: block;
+  width: 100%;
+  height: var(--tads-space-1);
+  appearance: none;
+  background: var(--ta-surface-alt);
+}
+.artist-preview-now progress::-webkit-progress-bar {
+  background: var(--ta-surface-alt);
+}
+.artist-preview-now progress::-webkit-progress-value {
+  background: var(--ta-accent);
+}
+.artist-preview-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tads-space-10);
+  height: var(--tads-space-10);
+}
+@container (max-width:760px) {
+  .artist-preview {
+    flex-direction: row;
+  }
+  .artist-preview .artist-transport {
+    display: none;
+  }
+}
+/* Signed-in visitors have the chat panel at the bottom right: keep the preview controls clear of it. */
+@media (min-width: 761px) {
+  body:has(.chat-dock) .artist-preview {
+    padding-right: 22rem;
+  }
+}
+
+.artist-preview-art {
+  flex: none;
+  width: var(--tads-space-12);
+  height: var(--tads-space-12);
+  border-radius: var(--tads-radius-md);
+}
+
+.studio-framed {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.studio-art .studio-framed img {
+  position: absolute;
+  max-width: none;
 }

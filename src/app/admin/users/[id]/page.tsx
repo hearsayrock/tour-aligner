@@ -59,7 +59,7 @@ export default async function AdminUserDetailPage({
         </div>
         <div className="flex items-center gap-2">
           {profile.is_admin && (
-            <span className="text-xs px-2 py-0.5 rounded border bg-brand/10 text-brand-text border-brand/20">
+            <span className="text-xs px-2 py-0.5 rounded border bg-surface-2 text-ink border-border">
               Admin
             </span>
           )}
@@ -115,7 +115,7 @@ export default async function AdminUserDetailPage({
                   i > 0 ? 'border-t border-border' : ''
                 }`}
               >
-                <Link href={`/admin/bands/${band.id}`} className="text-sm text-brand-text hover:underline">
+                <Link href={`/admin/bands/${band.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
                   {band.name}
                 </Link>
                 <div className="flex items-center gap-3">
@@ -147,7 +147,7 @@ export default async function AdminUserDetailPage({
                 }`}
               >
                 <div>
-                  <Link href={`/admin/venues/${venue.id}`} className="text-sm text-brand-text hover:underline">
+                  <Link href={`/admin/venues/${venue.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
                     {venue.name}
                   </Link>
                   <p className="text-xs text-muted">

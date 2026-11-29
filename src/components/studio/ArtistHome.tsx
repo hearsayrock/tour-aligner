@@ -1,6 +1,7 @@
 import Image from 'next/image'
-import type { ReactNode } from 'react'
-import type { StudioDoc } from '@/lib/studio/model'
+import type { CSSProperties, ReactNode } from 'react'
+import { artistTypes, type StudioDoc } from '@/lib/studio/model'
+import { resolveFonts } from '@/lib/studio/fonts'
 import { StudioEditSection } from './StudioEditSection'
 
 export function ArtistHome({
@@ -10,6 +11,7 @@ export function ArtistHome({
   genres,
   artwork,
   facts,
+  nextShow,
   actions,
   onEdit,
 }: {
@@ -19,6 +21,8 @@ export function ArtistHome({
   genres: string[]
   artwork: ReactNode
   facts: ReactNode
+  /** Phone only; wider screens show the next show in the side column. */
+  nextShow: ReactNode
   actions: ReactNode
   onEdit?: (panel: string) => void
 }) {
@@ -29,6 +33,18 @@ export function ArtistHome({
       </StudioEditSection>
     )
   }
+  const words = name.split(/\s+/).filter(Boolean)
+  const radius = doc.fields.touring_radius
+  const chips = [
+    ...genres,
+    doc.fields.set_length_min && doc.fields.set_length_min + ' min set',
+    radius && radius[0].toUpperCase() + radius.slice(1),
+  ].filter(Boolean)
+  // The name is sized from its longest word and the font's width, so any name fills the hero.
+  const fit = {
+    '--artist-name-fit': Math.max(...words.map((w) => w.length), 1) * 0.5 * resolveFonts(doc.look.fonts).name.width,
+    '--artist-name-lines': Math.max(words.length, 1),
+  } as CSSProperties
   return (
     <section className="artist-hero">
       {artwork}
@@ -53,11 +69,13 @@ export function ArtistHome({
             'Edit identity',
             <div>
               <p className="studio-kicker">
-                {[doc.fields.artist_type === 'solo' ? 'Solo artist' : 'Band', place]
-                  .filter(Boolean)
-                  .join(' · ')}
+                {[artistTypes[doc.fields.artist_type] ?? 'Band', place].filter(Boolean).join(' · ')}
               </p>
-              <h1>{name}</h1>
+              <h1 style={fit}>
+                {words.map((word, i) => (
+                  <span key={i}>{word} </span>
+                ))}
+              </h1>
             </div>
           )}
           {section(
@@ -71,12 +89,13 @@ export function ArtistHome({
             'Genres',
             'Edit genres',
             <ul className="studio-chips">
-              {genres.map((g) => (
-                <li key={g}>{g}</li>
+              {chips.map((chip) => (
+                <li key={chip}>{chip}</li>
               ))}
             </ul>
           )}
-          <div className="studio-actions">{actions}</div>
+          {nextShow}
+          <div className="studio-actions artist-actions">{actions}</div>
         </div>
       </div>
       {facts}

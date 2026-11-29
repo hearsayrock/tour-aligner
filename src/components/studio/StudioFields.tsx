@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ARTIST_FONTS } from '@/lib/studio/fonts'
 import { THEME_PRESETS } from '@/lib/studio/presets'
 import {
+  artistTypes,
   fieldGroups,
   labels,
   layouts,
@@ -23,7 +24,7 @@ import {
 import { ArtistPageBlockInspector } from '@/components/profile-page/artist/ArtistPageBlockEditor'
 import { inputClass, buttonBaseClass } from '@/components/ui/primitives'
 const choices: Record<string, string[]> = {
-  artist_type: ['solo', 'band'],
+  artist_type: ['solo', 'band', 'duo', 'dj'],
   touring_radius: ['local', 'regional', 'national', 'international'],
   age_requirement: ['all_ages', '18_plus', '21_plus'],
   is_public: ['true', 'false'],
@@ -235,6 +236,7 @@ export function StudioFields({
             {['top', 'center', 'bottom'].map((t) => (
               <option key={t}>{t}</option>
             ))}
+            {/[ %]/.test(doc.look.focus) && <option value={doc.look.focus}>custom</option>}
           </select>
         </label>
         <label>
@@ -469,7 +471,7 @@ export function StudioFields({
                   {key !== 'is_public' && <option value="">Choose</option>}
                   {choices[key].map((v) => (
                     <option key={v} value={v}>
-                      {v === 'true' ? 'Public' : v === 'false' ? 'Private' : v.replaceAll('_', ' ')}
+                      {v === 'true' ? 'Public' : v === 'false' ? 'Private' : (artistTypes[v] ?? v.replaceAll('_', ' '))}
                     </option>
                   ))}
                 </select>

@@ -55,7 +55,7 @@ export default async function AdminInquiriesPage({
           href="/admin/inquiries"
           className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
             !status
-              ? 'bg-cocoa text-white border-edge'
+              ? 'bg-ink text-white border-edge'
               : 'text-muted border-border hover:border-border-strong'
           }`}
         >
@@ -67,7 +67,7 @@ export default async function AdminInquiriesPage({
             href={`/admin/inquiries?status=${s}`}
             className={`text-xs px-3 py-1.5 rounded-full border transition-colors capitalize ${
               status === s
-                ? 'bg-cocoa text-white border-edge'
+                ? 'bg-ink text-white border-edge'
                 : 'text-muted border-border hover:border-border-strong'
             }`}
           >
@@ -98,14 +98,14 @@ export default async function AdminInquiriesPage({
                 <tr key={row.id} className="border-b border-border last:border-0 hover:bg-surface-2 transition-colors">
                   <td className="px-4 py-3">
                     {row.bands ? (
-                      <Link href={`/admin/bands/${row.bands.id}`} className="text-sm text-brand-text hover:underline">
+                      <Link href={`/admin/bands/${row.bands.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
                         {row.bands.name}
                       </Link>
                     ) : <span className="text-sm text-muted">—</span>}
                   </td>
                   <td className="px-4 py-3">
                     {row.venues ? (
-                      <Link href={`/admin/venues/${row.venues.id}`} className="text-sm text-brand-text hover:underline">
+                      <Link href={`/admin/venues/${row.venues.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
                         {row.venues.name}
                       </Link>
                     ) : <span className="text-sm text-muted">—</span>}

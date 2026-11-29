@@ -42,7 +42,7 @@ function ProfileRow({
         href={studioHref}
         className="flex min-h-[104px] min-w-0 flex-1 items-center gap-4 px-5 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
       >
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-brand-tint-border bg-cream text-brand-dim shadow-sm">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-surface-2 text-text-secondary shadow-sm">
           {profilePhotoUrl ? (
             <Image
               src={profilePhotoUrl}
@@ -59,7 +59,7 @@ function ProfileRow({
         <div className="min-w-0">
           <p className="break-words text-xl font-bold leading-tight text-ink">{title}</p>
           <p className="mt-0.5 text-sm text-text-secondary">{detail}</p>
-          <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand-text group-hover:underline">
+          <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-ink group-hover:underline">
             Edit public page <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </div>
@@ -69,7 +69,7 @@ function ProfileRow({
           href={publicPageHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 border-t border-border bg-surface px-6 py-3 text-sm font-semibold text-cocoa-2 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand sm:border-l sm:border-t-0"
+          className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 border-t border-border bg-surface px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand sm:border-l sm:border-t-0"
         >
           <Eye className="h-4 w-4" />
           View public page
@@ -145,7 +145,7 @@ export default async function ManageProfilesPage() {
                     Select an artist to edit their public page.
                   </p>
                 </div>
-                <Badge tone="brand">
+                <Badge tone="muted">
                   {artists.length} {artists.length === 1 ? 'artist' : 'artists'}
                 </Badge>
               </div>

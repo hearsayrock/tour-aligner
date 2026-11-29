@@ -1,7 +1,7 @@
 export function RouteLoadingIndicator() {
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-0 z-[110] h-1 overflow-hidden bg-brand-tint-border/70"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[110] h-1 overflow-hidden bg-border"
       role="status"
       aria-live="polite"
       aria-label="Loading page"

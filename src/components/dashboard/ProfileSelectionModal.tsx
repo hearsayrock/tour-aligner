@@ -80,7 +80,7 @@ export function ProfileSelectionModal({
                 disabled={isPending}
                 className="flex w-full items-center gap-3 rounded-xl border border-border bg-page px-4 py-3 text-left transition-colors hover:border-border-strong hover:bg-white disabled:opacity-50"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-white text-brand-text">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-white text-ink">
                   <Icon className="h-4 w-4" />
                 </span>
                 <span className="min-w-0">

@@ -141,7 +141,7 @@ export interface Database {
           profile_background_url: string | null
           profile_theme: Json
           featured_track_url: string | null
-          artist_type: 'solo' | 'band' | null
+          artist_type: 'solo' | 'band' | 'duo' | 'dj' | null
           set_length_min: number | null
           page_published: boolean
           is_active: boolean
@@ -174,7 +174,7 @@ export interface Database {
           profile_background_url?: string | null
           profile_theme?: Json
           featured_track_url?: string | null
-          artist_type?: 'solo' | 'band' | null
+          artist_type?: 'solo' | 'band' | 'duo' | 'dj' | null
           set_length_min?: number | null
           page_published?: boolean
           is_active?: boolean
@@ -205,7 +205,7 @@ export interface Database {
           profile_background_url?: string | null
           profile_theme?: Json
           featured_track_url?: string | null
-          artist_type?: 'solo' | 'band' | null
+          artist_type?: 'solo' | 'band' | 'duo' | 'dj' | null
           set_length_min?: number | null
           page_published?: boolean
           is_active?: boolean

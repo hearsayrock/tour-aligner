@@ -12,6 +12,7 @@ import { ProfileSelectionModal } from '@/components/dashboard/ProfileSelectionMo
 import { EmptyState, PageHeader, cx } from '@/components/ui/primitives'
 import { ACTIVE_IDENTITY_COOKIE, resolveRequiredActiveIdentity, type ManagedIdentity } from '@/lib/managed-identity'
 import type { Band } from '@/types/database'
+import { artistTypes } from '@/lib/studio/model'
 
 export const metadata = { title: 'Artists' }
 const PAGE_SIZE = 25
@@ -105,7 +106,7 @@ export default async function DashboardBandsPage({ searchParams }: { searchParam
       {artistId && (
         <nav aria-label="Artist directory views" className="mb-6 flex flex-wrap gap-2">
           {VIEWS.map((entry) => (
-            <Link key={entry.value} href={directoryHref(filters, { tab: entry.value, page: undefined })} aria-current={view === entry.value ? 'page' : undefined} className={cx('rounded-full border px-4 py-2 text-sm font-semibold', view === entry.value ? 'border-edge bg-cocoa text-cream' : 'border-border bg-white text-text-secondary hover:border-border-strong')}>
+            <Link key={entry.value} href={directoryHref(filters, { tab: entry.value, page: undefined })} aria-current={view === entry.value ? 'page' : undefined} className={cx('rounded-full border px-4 py-2 text-sm font-semibold', view === entry.value ? 'border-edge bg-ink text-surface' : 'border-border bg-white text-text-secondary hover:border-border-strong')}>
               {entry.label}
             </Link>
           ))}
@@ -116,7 +117,7 @@ export default async function DashboardBandsPage({ searchParams }: { searchParam
       {view === 'following' && <p className="mb-4 text-sm text-text-secondary">Select Following on an artist to unfollow them.</p>}
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-sm text-muted">{result.count ?? 0} artist{result.count === 1 ? '' : 's'}</p>
-        <Link href={directoryHref({ tab: view }, {})} className="text-sm text-text-secondary hover:text-brand-text">Clear filters</Link>
+        <Link href={directoryHref({ tab: view }, {})} className="text-sm text-text-secondary hover:text-ink">Clear filters</Link>
       </div>
 
       {hasError ? (
@@ -124,8 +125,8 @@ export default async function DashboardBandsPage({ searchParams }: { searchParam
       ) : matches.length === 0 ? (
         <EmptyState title="No artists found" description={emptyDescription} action={
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/dashboard/bands" className="text-sm font-semibold text-brand-text">Browse all artists</Link>
-            {view === 'similar' && identity && <Link href={identity.href} className="text-sm font-semibold text-brand-text">Edit your genres</Link>}
+            <Link href="/dashboard/bands" className="text-sm font-semibold text-ink">Browse all artists</Link>
+            {view === 'similar' && identity && <Link href={identity.href} className="text-sm font-semibold text-ink">Edit your genres</Link>}
           </div>
         } />
       ) : (
@@ -138,17 +139,17 @@ export default async function DashboardBandsPage({ searchParams }: { searchParam
               <article key={band.id} className="flex flex-col gap-4 rounded-ds-2xl border border-border bg-page p-5 sm:flex-row sm:items-center sm:justify-between">
                 <Link href={`/bands/${band.slug}`} className="flex min-w-0 flex-1 items-start gap-4">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-2">
-                    {band.profile_photo_url ? <Image src={band.profile_photo_url} alt={band.name} width={56} height={56} className="h-full w-full object-cover" unoptimized /> : <span className="text-lg font-bold text-cocoa-2">{band.name.charAt(0).toUpperCase()}</span>}
+                    {band.profile_photo_url ? <Image src={band.profile_photo_url} alt={band.name} width={56} height={56} className="h-full w-full object-cover" unoptimized /> : <span className="text-lg font-bold text-ink">{band.name.charAt(0).toUpperCase()}</span>}
                   </div>
                   <div className="min-w-0">
                     <h2 className="break-words text-xl font-bold leading-tight text-ink">{band.name}</h2>
                     <p className="mt-1 text-sm text-muted">{[band.location_city, band.location_state].filter(Boolean).join(', ')}</p>
                     {band.tagline && <p className="mt-1 text-sm text-text-secondary">{band.tagline}</p>}
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {band.artist_type && <span className="rounded-md bg-surface-2 px-2 py-1 text-xs text-text-secondary">{band.artist_type === 'solo' ? 'Solo' : 'Band'}</span>}
+                      {band.artist_type && <span className="rounded-md bg-surface-2 px-2 py-1 text-xs text-text-secondary">{artistTypes[band.artist_type]}</span>}
                       {band.touring_radius && <span className="rounded-md bg-surface-2 px-2 py-1 text-xs text-text-secondary">{RADIUS_LABELS[band.touring_radius]}</span>}
                       {bandGenreNames.map((name) => <span key={name} className="rounded-md bg-surface-2 px-2 py-1 text-xs text-text-secondary">{name}</span>)}
-                      {match.shared_genre_count > 0 && <span className="rounded-md bg-brand-tint px-2 py-1 text-xs text-brand-tint-text">{match.shared_genre_count} shared genre{match.shared_genre_count === 1 ? '' : 's'}</span>}
+                      {match.shared_genre_count > 0 && <span className="rounded-md bg-surface-2 px-2 py-1 text-xs text-ink">{match.shared_genre_count} shared genre{match.shared_genre_count === 1 ? '' : 's'}</span>}
                     </div>
                   </div>
                 </Link>
@@ -160,9 +161,9 @@ export default async function DashboardBandsPage({ searchParams }: { searchParam
       )}
       {!hasError && totalPages > 1 && (
         <nav aria-label="Artist directory pages" className="mt-8 flex items-center justify-center gap-4 text-sm">
-          {page > 1 && <Link href={directoryHref(filters, { page: String(page - 1) })} className="font-semibold text-brand-text">Previous</Link>}
+          {page > 1 && <Link href={directoryHref(filters, { page: String(page - 1) })} className="font-semibold text-ink">Previous</Link>}
           <span className="text-text-secondary">Page {page} of {totalPages}</span>
-          {page < totalPages && <Link href={directoryHref(filters, { page: String(page + 1) })} className="font-semibold text-brand-text">Next</Link>}
+          {page < totalPages && <Link href={directoryHref(filters, { page: String(page + 1) })} className="font-semibold text-ink">Next</Link>}
         </nav>
       )}
     </div>

@@ -342,7 +342,7 @@ export function EventCreateForm({
             checked={recurrenceEnabled}
             onChange={(event) => setRecurrenceEnabled(event.target.checked)}
           />
-          <Repeat2 className="h-4 w-4 text-brand-text" />
+          <Repeat2 className="h-4 w-4 text-text-secondary" />
           Repeat weekly
         </label>
         {controlledEventDates && !recurrenceEnabled && (
@@ -366,7 +366,7 @@ export function EventCreateForm({
                       title={weekday.label}
                       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                         selected
-                          ? 'border-brand bg-brand-tint text-brand-tint-text'
+                          ? 'border-ink bg-surface-2 text-ink'
                           : 'border-border bg-white text-text-secondary hover:border-border-strong'
                       }`}
                     >
@@ -423,7 +423,7 @@ export function EventCreateForm({
               {previewDates.length > 8 ? `, +${previewDates.length - 8} more` : ''}
             </p>
             {overlappingEvents.length > 0 && (
-              <p className="mt-2 text-brand-tint-text">
+              <p className="mt-2 text-ink">
                 {overlappingEvents.length} selected date{overlappingEvents.length === 1 ? '' : 's'} already have Events.
               </p>
             )}
@@ -446,7 +446,7 @@ export function EventCreateForm({
                 onClick={() => toggleGenre(genre.id)}
                 className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                   selected
-                    ? 'border-brand bg-brand-tint text-brand-tint-text'
+                    ? 'border-ink bg-surface-2 text-ink'
                     : 'border-border bg-white text-text-secondary hover:border-border-strong'
                 }`}
               >
@@ -461,7 +461,7 @@ export function EventCreateForm({
         <details open={mode !== 'inline'}>
           <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-5 text-sm font-semibold text-ink sm:px-6">
             <span className="flex items-center gap-2">
-              <Info className="h-4 w-4 text-brand-text" />
+              <Info className="h-4 w-4 text-text-secondary" />
               Artist-facing notes
             </span>
             <SlidersHorizontal className="h-4 w-4 text-muted" />

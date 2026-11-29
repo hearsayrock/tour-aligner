@@ -38,7 +38,7 @@ export function EventPageHero({ event, layout, actions }: {
 }) {
   const showGenres = !layout.sections.some((section) => section.sectionId === 'genres' && section.visible)
   return (
-    <header data-theme="cream" className="border-b-[1.5px] border-edge bg-page text-ink">
+    <header className="border-b-[1.5px] border-edge bg-page text-ink">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-strong py-4">
           <Link href="/" className="inline-flex min-h-12 items-center">
@@ -48,7 +48,7 @@ export function EventPageHero({ event, layout, actions }: {
         </div>
         <div className="artist-page-hero-inner grid items-center gap-6 py-8 sm:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
           <div className="artist-page-hero-main min-w-0">
-            {event.date && <p className="font-ds-mono text-xs font-semibold tracking-widest uppercase text-brand-text sm:text-sm">{event.date}</p>}
+            {event.date && <p className="font-ds-mono text-xs font-semibold tracking-widest uppercase text-text-secondary sm:text-sm">{event.date}</p>}
             <h1 className="mt-3 font-ds-display text-[clamp(3.5rem,8vw,7.5rem)] leading-[0.9] font-extrabold tracking-tight uppercase [overflow-wrap:anywhere]">{event.title}</h1>
             <div className="mt-6 border-l-4 pl-4" style={{ borderColor: event.accent }}>
               <p className="text-lg font-bold sm:text-xl">{event.venue}</p>
@@ -60,7 +60,7 @@ export function EventPageHero({ event, layout, actions }: {
               </ul>
             )}
           </div>
-          <div className="relative aspect-[2.4] overflow-hidden rounded-ds-2xl border-[1.5px] border-edge bg-cocoa shadow-hard sm:aspect-[2.8] lg:aspect-[1.4]">
+          <div className="relative aspect-[2.4] overflow-hidden rounded-ds-2xl border-[1.5px] border-edge bg-ink shadow-hard sm:aspect-[2.8] lg:aspect-[1.4]">
             <Image src={event.cover || '/touraligner/samples/desert.svg'} alt="" fill priority unoptimized
               sizes="(min-width: 1024px) 44vw, 95vw" className={event.cover ? 'object-contain' : 'object-cover'} />
           </div>

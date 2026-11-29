@@ -59,7 +59,9 @@ function normalizeContent(content: ArtistPageEditableContent | undefined) {
   const touringRadius = ['local', 'regional', 'national', 'international'].includes(content.touring_radius)
     ? content.touring_radius as 'local' | 'regional' | 'national' | 'international'
     : null
-  const artistType = content.artist_type === 'solo' || content.artist_type === 'band' ? content.artist_type : null
+  const artistType = ['solo', 'band', 'duo', 'dj'].includes(content.artist_type)
+    ? content.artist_type as 'solo' | 'band' | 'duo' | 'dj'
+    : null
   const setLength = content.set_length_min === '' ? null : Number(content.set_length_min)
   if (setLength !== null && (!Number.isInteger(setLength) || setLength < 1 || setLength > 999)) {
     return { error: 'Set length must be a whole number between 1 and 999 minutes.' } as const

@@ -50,7 +50,7 @@ export default async function AdminClaimsPage({
             href={`/admin/claims?status=${s}`}
             className={`text-xs px-3 py-1.5 rounded-full border transition-colors capitalize ${
               activeStatus === s
-                ? 'bg-cocoa text-white border-edge'
+                ? 'bg-ink text-white border-edge'
                 : 'text-muted border-border hover:border-border-strong'
             }`}
           >
@@ -91,7 +91,7 @@ export default async function AdminClaimsPage({
                 <tr key={row.id} className="border-b border-border last:border-0 hover:bg-surface-2 transition-colors">
                   <td className="px-4 py-3">
                     {row.venues ? (
-                      <Link href={`/admin/venues/${row.venues.id}`} className="text-sm text-brand-text hover:underline">
+                      <Link href={`/admin/venues/${row.venues.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
                         {row.venues.name}
                       </Link>
                     ) : <span className="text-sm text-muted">—</span>}

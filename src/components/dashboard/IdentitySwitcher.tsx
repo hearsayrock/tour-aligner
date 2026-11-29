@@ -71,11 +71,11 @@ export function IdentitySwitcher({
       >
         <span className="flex min-w-0 items-center gap-2">
           {activeIdentity.kind === 'all' ? (
-            <Users className="h-4 w-4 shrink-0 text-brand-text" />
+            <Users className="h-4 w-4 shrink-0 text-text-secondary" />
           ) : activeIdentity.kind === 'band' ? (
-            <Mic2 className="h-4 w-4 shrink-0 text-brand-text" />
+            <Mic2 className="h-4 w-4 shrink-0 text-text-secondary" />
           ) : (
-            <MapPin className="h-4 w-4 shrink-0 text-brand-text" />
+            <MapPin className="h-4 w-4 shrink-0 text-text-secondary" />
           )}
           <span className="max-w-[150px] truncate">{activeLabel(activeIdentity, allowAll)}</span>
         </span>

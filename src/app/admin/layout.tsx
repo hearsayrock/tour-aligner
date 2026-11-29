@@ -22,12 +22,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!profile?.is_admin) return redirect('/dashboard')
 
   return (
-    <div data-theme="cream" className="flex min-h-dvh flex-col bg-surface lg:h-dvh lg:flex-row lg:overflow-hidden">
+    <div className="flex min-h-dvh flex-col bg-surface lg:h-dvh lg:flex-row lg:overflow-hidden">
       {/* Sidebar */}
-      <aside data-theme="cocoa" className="flex shrink-0 flex-col bg-page text-ink lg:w-60">
+      <aside className="flex shrink-0 flex-col border-b border-border bg-page text-ink lg:w-60 lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3 lg:block lg:px-5 lg:py-6">
           <div className="flex items-center gap-2">
-            <Image src="/touraligner/brand/touraligner-logo-light.svg" alt="TourAligner" width={128} height={35}/>
+            <Image src="/touraligner/brand/touraligner-logo.svg" alt="TourAligner" width={128} height={35}/>
             {showStagingBadge && <EnvironmentBadge />}
           </div>
           <p className="font-ds-display text-3xl font-bold uppercase text-ink lg:mt-4">Admin</p>

@@ -69,7 +69,7 @@ function EventCard({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-bold tracking-tight text-ink group-hover:text-brand-text">{event.title}</h2>
+              <h2 className="text-xl font-bold tracking-tight text-ink group-hover:text-ink">{event.title}</h2>
               <Badge tone="muted">
                 {role === 'venue' ? 'Venue leader' : membership ? MEMBERSHIP_STATUS_LABELS[membership.status] : 'Artist'}
               </Badge>
@@ -77,7 +77,7 @@ function EventCard({
             </div>
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-text-secondary">
               <span>{event.venues?.name ?? 'Unknown venue'}</span>
-              <span className="text-sand-light">/</span>
+              <span className="text-text-subtle">/</span>
               <span>{formatEventDate(event)}</span>
             </p>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
@@ -99,7 +99,7 @@ function EventCard({
                 <p className={openNeed <= 0 ? 'mt-1 text-xs text-warning-text' : 'mt-1 text-xs text-text-secondary'}>
                   {openNeed <= 0 ? 'Target reached' : `${openNeed} open spot${openNeed === 1 ? '' : 's'}`}
                 </p>
-                {event.is_accepting_artists && <p className="mt-1 text-xs font-medium text-brand-text">Accepting artists</p>}
+                {event.is_accepting_artists && <p className="mt-1 text-xs font-medium text-ink">Accepting artists</p>}
               </>
             )}
           </div>
@@ -267,7 +267,7 @@ export default async function BackstageListPage({
                   <h3 className="font-semibold text-ink">{item.title}</h3>
                   <p className="mt-1 text-sm text-text-secondary">{formatEventDate(item)}</p>
                   <div className="mt-2">
-                    <Badge tone="brand">
+                    <Badge tone="muted">
                       {activeIdentity?.kind === 'band'
                         ? 'Invitation pending'
                         : `${item.pendingCount} pending application${item.pendingCount === 1 ? '' : 's'}`}

@@ -70,7 +70,7 @@ export function TermsAcceptanceForm() {
             type="checkbox"
             checked={accepted}
             onChange={(event) => setAccepted(event.target.checked)}
-            className="mt-1 h-4 w-4 shrink-0 rounded border-border-strong text-brand-text focus:ring-brand"
+            className="mt-1 h-4 w-4 shrink-0 rounded border-border-strong text-brand focus:ring-brand"
           />
           <span>I have read and agree to the Terms and Conditions.</span>
         </label>

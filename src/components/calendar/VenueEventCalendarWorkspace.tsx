@@ -31,7 +31,7 @@ const MAX_PREVIEW_DATES = 104
 const EVENT_PILL_STYLES = {
   default: 'border-border bg-white/90 text-ink',
   muted: 'border-border bg-surface/90 text-text-secondary',
-  brand: 'border-brand-tint-border bg-brand-tint/95 text-brand-tint-text',
+  brand: 'border-ink bg-surface-2/95 text-ink',
   success: 'border-success-border bg-success-tint/95 text-success-text',
   warning: 'border-warning-border bg-warning-tint/95 text-warning-text',
   danger: 'border-danger-border bg-danger-tint/95 text-danger-text',
@@ -246,7 +246,7 @@ function DayCell({
     >
       <div className="relative flex h-full flex-col">
         <div className="flex items-start justify-between gap-2">
-          <span className={`text-base font-semibold leading-none sm:text-lg ${day.isToday ? 'text-brand-text' : ''}`}>
+          <span className={`text-base font-semibold leading-none sm:text-lg ${day.isToday ? 'text-ink' : ''}`}>
             {day.dayOfMonth}
           </span>
         </div>
@@ -457,7 +457,7 @@ function MarkUnavailableForm({
               {previewDates.length > 8 ? `, +${previewDates.length - 8} more` : ''}
             </p>
             {eventConflicts.length > 0 && (
-              <p className="mt-2 text-brand-tint-text">
+              <p className="mt-2 text-ink">
                 {eventConflicts.length} selected date{eventConflicts.length === 1 ? '' : 's'} already have Events.
               </p>
             )}
@@ -606,7 +606,7 @@ export function VenueEventCalendarWorkspace({
       <div className="rounded-ds-3xl border border-border bg-surface p-3 shadow-[0_24px_60px_rgba(17,17,17,0.06)] sm:p-4">
         <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-text shadow-[0_10px_22px_rgba(17,17,17,0.04)]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-secondary shadow-[0_10px_22px_rgba(17,17,17,0.04)]">
               <CalendarDays className="h-3.5 w-3.5" />
               Event Calendar
             </div>
@@ -659,7 +659,7 @@ export function VenueEventCalendarWorkspace({
 
             <div className="mb-3 grid grid-cols-7 gap-2 sm:gap-3">
               {WEEKDAYS.map((weekday) => (
-                <div key={weekday} className="px-1 text-center text-[10px] font-semibold uppercase tracking-[0.22em] text-sand-light sm:px-2 sm:text-[11px]">
+                <div key={weekday} className="px-1 text-center text-[10px] font-semibold uppercase tracking-[0.22em] text-text-subtle sm:px-2 sm:text-[11px]">
                   {weekday}
                 </div>
               ))}
@@ -706,7 +706,7 @@ export function VenueEventCalendarWorkspace({
               onClick={toggleEventAction}
               className={`rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${
                 activeAction === 'event'
-                  ? 'border-brand bg-brand-tint text-brand-tint-text'
+                  ? 'border-ink bg-surface-2 text-ink'
                   : 'border-border bg-white text-ink hover:border-border'
               } disabled:cursor-not-allowed disabled:bg-surface disabled:text-text-subtle`}
             >

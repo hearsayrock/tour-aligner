@@ -114,7 +114,7 @@
 }
 .studio-art img {
   object-fit: cover;
-  object-position: center var(--ta-focus);
+  object-position: var(--ta-focus);
 }
 .studio-art[data-treatment='mono'] img,
 .studio-art[data-treatment='tinted'] img {
@@ -334,6 +334,39 @@
 }
 body:has(.studio-sheet[open]) {
   overflow: hidden;
+}
+/* Full-screen photo viewer, in the artist's colours. */
+body:has(.studio-viewer[open]) {
+  overflow: hidden;
+}
+.studio-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--ta-bg) 96%, transparent);
+  color: var(--ta-text);
+}
+.studio-viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.studio-viewer button {
+  display: grid;
+  place-items: center;
+  width: var(--tads-space-12);
+  height: var(--tads-space-12);
+  border-radius: var(--tads-radius-full);
+  background: var(--ta-surface-alt);
+}
+.studio-viewer button:focus-visible {
+  outline: 2px solid var(--ta-text);
+  outline-offset: 2px;
 }
 .studio-sheet {
   position: fixed;
@@ -605,7 +638,7 @@ body:has(.studio-sheet[open]) {
 .layout-swatch {
   display: block;
   height: 3.5rem;
-  background: var(--tads-cream) center/cover;
+  background: var(--tads-surface-2) center/cover;
   border-radius: var(--tads-radius-md);
   margin-bottom: 0.4rem;
 }
@@ -618,7 +651,7 @@ body:has(.studio-sheet[open]) {
   bottom: 15%;
   width: 40%;
   height: 25%;
-  background: var(--tads-cocoa);
+  background: var(--tads-ink);
 }
 .layout-swatch.centered i {
   left: 30%;
@@ -630,7 +663,7 @@ body:has(.studio-sheet[open]) {
   bottom: 62%;
 }
 .layout-swatch.cover {
-  border-top: 1.5rem solid var(--tads-terracotta);
+  border-top: 1.5rem solid var(--tads-border-strong);
 }
 .studio-error,
 [role='alert'].studio-error {

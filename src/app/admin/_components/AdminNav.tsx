@@ -26,7 +26,7 @@ export function AdminNav({ pendingClaims = false }: { pendingClaims?: boolean })
             aria-current={active ? 'page' : undefined}
             className={`flex items-center min-h-10 shrink-0 justify-between gap-2 px-3 py-2 rounded-ds-lg text-sm font-medium transition-colors ${
               active
-                ? 'bg-cream text-cocoa'
+                ? 'bg-surface-2 text-ink'
                 : 'text-ink hover:bg-surface-2'
             }`}
           >

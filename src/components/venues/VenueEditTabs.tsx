@@ -30,7 +30,7 @@ export function VenueEditTabs({
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <div className="mb-6">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-text">Venue workspace</p>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-text-secondary">Venue workspace</p>
         <h1 className="text-3xl font-bold tracking-tight text-ink-strong">Edit {venue.name}</h1>
       </div>
 
@@ -47,7 +47,7 @@ export function VenueEditTabs({
             onClick={() => setActiveTab(tab.id)}
             className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
               activeTab === tab.id
-                ? 'bg-cocoa text-white'
+                ? 'bg-ink text-white'
                 : 'text-text-secondary hover:bg-surface-2 hover:text-ink'
             }`}
           >

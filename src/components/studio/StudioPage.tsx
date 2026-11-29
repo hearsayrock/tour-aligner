@@ -12,14 +12,21 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
-  ArrowUpRight, Eye, Monitor, Pencil, Redo2, Settings, Share2, Smartphone, Undo2,
+  ArrowRight, ArrowUpRight, Eye, Monitor, Pencil, Redo2, Settings, Share2, Smartphone, Undo2,
 } from 'lucide-react'
 import { ArtistShows, type ListedShow } from './ArtistShows'
 import { StudioSheet } from './StudioSheet'
+import { StudioPhotoViewer } from './StudioPhotoViewer'
 import { StudioFields, settingsTabs } from './StudioFields'
 import { ArtistHome } from './ArtistHome'
+import { FramedPhoto } from './FramedPhoto'
+import { readFrame } from '@/lib/studio/frame'
+import { ArtistMusic } from './ArtistMusic'
+import { ArtistPreviewBar } from './ArtistPreviewBar'
+import type { AppleSong } from '@/lib/studio/apple'
+import { ChatLabel, FollowLabel } from './ArtistActionLabels'
 import { StudioEditSection } from './StudioEditSection'
-import { artistMusic, listeningLinks } from '@/lib/studio/songs'
+import { artistMusic } from '@/lib/studio/songs'
 import { StudioInquiry, type InquiryProps } from './StudioInquiry'
 import { buttonBaseClass } from '@/components/ui/primitives'
 import {
@@ -30,6 +37,7 @@ import {
 } from '@/components/profile-page/blocks/profile-page-blocks'
 import {
   applyChanges,
+  artistTypes,
   changedValues,
   studioName,
   pageTabs,
@@ -120,6 +128,11 @@ export function StudioPage(p: Props) {
   const [contact, setContact] = useState<'booking' | 'message' | null>(p.inquiry?.open || null),
     [date, setDate] = useState(p.inquiry?.date ?? ''),
     [copied, setCopied] = useState('')
+  // Every gallery photo on the page, so the pop-up can step through them.
+  const allPhotos = doc.blocks.flatMap((block) =>
+    block.blockType === 'gallery' && 'images' in block.content ? block.content.images : []
+  )
+  const photoIndex = allPhotos.findIndex((image) => image.id === photo?.id)
   const edit = !!p.draft && !preview
   const draft = !!p.draft
   const hash = useSyncExternalStore(
@@ -133,9 +146,14 @@ export function StudioPage(p: Props) {
     fonts = resolveFonts(look.fonts)
   const fontHref = googleFontsHref([fonts.name, fonts.heading, fonts.body])
   const cover = look.cover || preset.heroArt
+  const frame = readFrame(look.focus)
   const artwork = (
     <div className="studio-art" data-treatment={look.treatment}>
-      <Image src={cover} unoptimized fill sizes="100vw" alt="" priority />
+      {frame ? (
+        <FramedPhoto key={cover} src={cover} frame={frame} />
+      ) : (
+        <Image src={cover} unoptimized fill sizes="100vw" alt="" priority />
+      )}
     </div>
   )
   const title = p.kind === 'event' ? f.title : p.name
@@ -153,8 +171,15 @@ export function StudioPage(p: Props) {
       .filter(Boolean) ?? []
   const gallery = doc.blocks.find((block) => block.blockType === 'gallery')
   const photos = gallery && 'images' in gallery.content ? gallery.content.images : []
-  const { songs, queue: playerSongs } = artistMusic(doc)
-  const hasDock = artist && playerSongs.length > 0 && (edit || look.tabs.includes('music'))
+  const music = artistMusic(doc)
+  // The Music tab lists a profile link's songs itself, so the artist-wide "top tracks" item is left out.
+  const named = (song: { kind?: string; links: { spotify_url?: string } }) =>
+    !(song.kind === 'spotify-embed' && song.links.spotify_url?.includes('/artist/'))
+  const songs = artist ? music.songs.filter(named) : music.songs
+  const playerSongs = artist ? music.queue.filter(named) : music.queue
+  const [sample, setSample] = useState<{ songs: AppleSong[]; index: number } | null>(null)
+  const [startWith, setStartWith] = useState('')
+  const hasDock = artist && (!!sample || playerSongs.length > 0) && (edit || look.tabs.includes('music'))
   const hasMusic = !!songs.length || !!playerSongs.length || !!musicLinks.length || !!videos.length
   const tabs = pageTabs[p.kind].filter(
     (t) => edit || (look.tabs.includes(t) && (t !== 'music' || hasMusic) && (t !== 'lineup' || p.lineup))
@@ -478,7 +503,11 @@ export function StudioPage(p: Props) {
     '--ta-heading-width': fonts.heading.width,
     '--ta-heading-leading': fonts.heading.leading,
     '--ta-case': fonts.name.uppercase ? 'uppercase' : 'none',
-    '--ta-focus': look.focus,
+    '--ta-focus': look.focus.includes('%')
+      ? look.focus
+      : frame
+        ? 'center'
+        : 'center ' + look.focus,
     '--ta-cover-opacity': look.coverOpacity / 100,
     '--ta-fit':
       Math.min(
@@ -657,10 +686,68 @@ export function StudioPage(p: Props) {
               genres={p.genres.filter((g) => doc.genres.includes(g.id)).map((g) => g.name)}
               artwork={artwork}
               facts={facts}
+              nextShow={
+                !edit &&
+                look.tabs.includes('shows') && (
+                  <button className="artist-next-show" onClick={() => pick('shows')}>
+                    <span className="artist-next-date" data-empty={!upcoming[0] || undefined}>
+                      {upcoming[0] ? (
+                        <>
+                          <small>
+                            {new Date(upcoming[0].date + 'T12:00:00').toLocaleString('en-US', {
+                              month: 'short',
+                            })}
+                          </small>
+                          <strong>{Number(upcoming[0].date.slice(8, 10))}</strong>
+                        </>
+                      ) : (
+                        <strong aria-hidden="true">0</strong>
+                      )}
+                    </span>
+                    <span>
+                      <small>Next show</small>
+                      <strong>{upcoming[0]?.venue ?? 'Nothing yet. Be the venue.'}</strong>
+                    </span>
+                    <ArrowRight size={20} aria-hidden="true" />
+                  </button>
+                )
+              }
               actions={
                 <>
-                  {bookButton}
-                  {!draft && p.actions}
+                  {showBook && (
+                    <button
+                      className={buttonBaseClass() + ' artist-book'}
+                      onClick={() => setContact('booking')}
+                    >
+                      {f.artist_type === 'solo' || f.artist_type === 'dj'
+                        ? 'Book the artist'
+                        : 'Book the band'}
+                      <ArrowRight size={20} strokeWidth={2.6} aria-hidden="true" />
+                    </button>
+                  )}
+                  {/* Signed-in visitors get Private chat and Follow from p.actions. */}
+                  {!draft && p.actions
+                    ? p.actions
+                    : showBook && (
+                        <>
+                          <button
+                            className={buttonBaseClass('secondary')}
+                            onClick={() => setContact('message')}
+                          >
+                            <ChatLabel />
+                          </button>
+                          {/* Following needs a signed-in artist profile. */}
+                          {!p.owner && !p.inquiry?.signedIn && (
+                            <Link
+                              className={buttonBaseClass('secondary')}
+                              href={'/login?redirectTo=' + encodeURIComponent(p.href)}
+                              aria-label={'Sign in to follow ' + p.name}
+                            >
+                              <FollowLabel />
+                            </Link>
+                          )}
+                        </>
+                      )}
                 </>
               }
               onEdit={edit ? setPanel : undefined}
@@ -720,7 +807,7 @@ export function StudioPage(p: Props) {
               </div>
             </section>
           ) : (
-            <section className="studio-page">
+            <section className="studio-page" data-tab={tab}>
               {artwork}
               <div className="studio-page-body">
                 <div className="studio-page-content">
@@ -732,38 +819,27 @@ export function StudioPage(p: Props) {
                         section(
                           'Music',
                           'Edit music',
-                          <div className="artist-song-list">
-                            {songs.map((s) => (
-                              <article key={s.id}>
-                                {playerSongs.some((song) => song.id === s.id) ? (
-                                  <button
-                                    className="artist-song-title"
-                                    aria-label={'Open player for ' + s.title}
-                                    onClick={() => player.current?.choose(s.id)}
-                                  >
-                                    {s.title}
-                                  </button>
-                                ) : (
-                                  <strong>{s.title}</strong>
-                                )}
-                                {listeningLinks(s).map((link) => (
-                                  <a key={link.label} href={link.url} target="_blank" rel="noreferrer">
-                                    {link.label} ↗
-                                  </a>
-                                ))}
-                              </article>
-                            ))}
-                            {!!musicLinks.length && (
-                              <div>
-                                <h3>Listen elsewhere</h3>
-                                {renderLinks(musicLinks)}
-                              </div>
-                            )}
+                          <div>
+                            <ArtistMusic
+                              songs={songs}
+                              playable={playerSongs.map((song) => song.id)}
+                              links={musicLinks.map(([key]) => [key, urlValue(f[key])])}
+                              play={(id) => {
+                                // The provider player is unmounted while a preview plays.
+                                if (sample) {
+                                  setStartWith(id)
+                                  setSample(null)
+                                } else player.current?.choose(id)
+                              }}
+                              preview={(list, index) => setSample({ songs: list, index })}
+                              playingId={sample?.songs[sample.index].id}
+                            />
                             {edit && !songs.length && !musicLinks.length && (
                               <p>Add a song, a Spotify embed, or a listening link.</p>
                             )}
                           </div>
                         )}
+                      {!!videos.length && <p className="artist-eyebrow">Video</p>}
                       {videos.map((b) => (
                         <div key={b.id}>
                           {section('block:' + b.id, 'Edit video', <ProfilePageBlockView block={b} />)}
@@ -778,7 +854,7 @@ export function StudioPage(p: Props) {
                       dates.length ? 'Edit manual shows' : 'Add a show',
                       <ArtistShows
                         name={p.name}
-                        solo={f.artist_type === 'solo'}
+                        solo={f.artist_type === 'solo' || f.artist_type === 'dj'}
                         href={p.href}
                         today={today}
                         upcoming={upcoming}
@@ -815,7 +891,7 @@ export function StudioPage(p: Props) {
                             'Edit details',
                             <dl className="studio-details">
                               {[
-                                [labels.artist_type, f.artist_type],
+                                [labels.artist_type, artistTypes[f.artist_type]],
                                 ['Home base', place],
                                 [labels.touring_radius, f.touring_radius],
                                 ['Set length', f.set_length_min && f.set_length_min + ' min'],
@@ -918,26 +994,30 @@ export function StudioPage(p: Props) {
             </section>
           )}
         </div>
-        {hasDock && (
+        {hasDock && !sample && (
           <ArtistMusicBar
             key={p.id + JSON.stringify(playerSongs.map((s) => s.id))}
             controller={player}
             songs={playerSongs}
+            startWith={startWith}
+          />
+        )}
+        {sample && (
+          <ArtistPreviewBar
+            songs={sample.songs}
+            index={sample.index}
+            onIndex={(index) => setSample({ ...sample, index })}
+            close={() => setSample(null)}
           />
         )}
       </div>
-      {photo && (
-        <StudioSheet title="Photo" close={() => setPhoto(null)}>
-          <Image
-            unoptimized
-            src={photo.url}
-            alt={photo.alt}
-            width={1200}
-            height={900}
-            className="h-auto w-full rounded-ds-lg"
-          />
-          {photo.alt && <p className="mt-3">{photo.alt}</p>}
-        </StudioSheet>
+      {photo && photoIndex >= 0 && (
+        <StudioPhotoViewer
+          images={allPhotos}
+          index={photoIndex}
+          onIndex={(index) => setPhoto(allPhotos[index])}
+          close={() => setPhoto(null)}
+        />
       )}
       {contact && p.inquiry && (
         <StudioInquiry

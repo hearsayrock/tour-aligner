@@ -16,9 +16,11 @@ const RADIUS_OPTIONS = [
 ]
 
 const ARTIST_TYPE_OPTIONS = [
-  { value: '', label: 'Solo or band' },
+  { value: '', label: 'Any artist type' },
   { value: 'solo', label: 'Solo artist' },
   { value: 'band', label: 'Full band' },
+  { value: 'duo', label: 'Duo' },
+  { value: 'dj', label: 'DJ' },
 ]
 
 function CustomSelect({
@@ -87,7 +89,7 @@ export function DashboardBandFilters({ genres }: DashboardBandFiltersProps) {
 
       {/* Search */}
       <div className="relative mb-3">
-        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-sand-light">
+        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-text-subtle">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
           </svg>
@@ -99,7 +101,7 @@ export function DashboardBandFilters({ genres }: DashboardBandFiltersProps) {
           placeholder="Search bands and artists…"
           defaultValue={searchParams.get('q') ?? ''}
           onChange={(e) => handleSearch(e.target.value)}
-          className="w-full bg-surface-2 rounded-lg pl-10 pr-4 py-2.5 text-sm text-ink placeholder-sand-light focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand/20 focus:border-brand border border-transparent transition-all"
+          className="w-full bg-surface-2 rounded-lg pl-10 pr-4 py-2.5 text-sm text-ink placeholder-placeholder focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand/20 focus:border-brand border border-transparent transition-all"
         />
       </div>
 

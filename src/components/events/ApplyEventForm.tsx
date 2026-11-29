@@ -94,7 +94,7 @@ export function ApplyEventForm({
     return (
       <p className="text-sm text-muted">
         Create an artist profile before applying.{' '}
-        <Link href="/dashboard/bands/new" className="text-brand-text hover:underline">
+        <Link href="/dashboard/bands/new" className="text-ink underline underline-offset-2 hover:underline">
           Add artist
         </Link>
       </p>

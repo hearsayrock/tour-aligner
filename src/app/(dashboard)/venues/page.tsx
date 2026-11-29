@@ -98,13 +98,13 @@ function VenueCard({ venue, availability }: { venue: Venue; availability?: Avail
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2 text-sm font-medium text-text-secondary">
-          <MapPin className="h-4 w-4 shrink-0 text-brand-text" />
+          <MapPin className="h-4 w-4 shrink-0 text-text-secondary" />
           <span className="truncate">{[venue.location_city, venue.location_state].filter(Boolean).join(', ')}</span>
         </div>
-        {!venue.claimed_by_user_id && <Badge tone="brand">Unclaimed</Badge>}
+        {!venue.claimed_by_user_id && <Badge tone="muted">Unclaimed</Badge>}
       </div>
 
-      <h2 className="mt-4 text-xl font-bold tracking-tight text-ink group-hover:text-brand-text">
+      <h2 className="mt-4 text-xl font-bold tracking-tight text-ink group-hover:text-ink">
         {venue.name}
       </h2>
 

@@ -13,7 +13,7 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const STATUS_STYLES = {
   open: 'border-border bg-surface text-ink',
   partial: 'border-success-border bg-success-tint text-success-text',
-  full: 'border-brand-tint-border bg-brand-tint text-brand-tint-text',
+  full: 'border-ink bg-surface-2 text-ink',
   unavailable: 'border-border bg-surface-2 text-text-secondary',
 } as const
 
@@ -46,7 +46,7 @@ function DayCell({
   const isInteractive = !!onSelect
   const isMultiSelected = selectedDates?.includes(day.date) ?? false
   const isActiveSelection = isSelected || isMultiSelected
-  const selectionStyles = isActiveSelection ? 'ring-2 ring-inset ring-edge' : day.isToday ? 'ring-1 ring-inset ring-brand-text' : ''
+  const selectionStyles = isActiveSelection ? 'ring-2 ring-inset ring-edge' : day.isToday ? 'ring-1 ring-inset ring-ink' : ''
   const countLabel = !day.isUnavailable && day.billCap ? `${day.confirmedCount}/${day.billCap}` : null
   const capacityTitle = day.billCap ? `${day.confirmedCount} of ${day.billCap} filled` : undefined
   const availabilityLabel = day.isUnavailable
@@ -68,7 +68,7 @@ function DayCell({
     >
       <div className="flex h-full flex-col">
         <div className="flex flex-wrap items-start justify-between gap-1">
-          <span className={`font-ds-mono text-sm font-semibold leading-5 ${day.isToday ? 'text-brand-text underline underline-offset-2' : ''}`}>{day.dayOfMonth}</span>
+          <span className={`font-ds-mono text-sm font-semibold leading-5 ${day.isToday ? 'text-ink underline underline-offset-2' : ''}`}>{day.dayOfMonth}</span>
           <div className="flex flex-row flex-wrap items-center gap-1 2xl:flex-col 2xl:items-end">
             {statusLabel && (
               <span

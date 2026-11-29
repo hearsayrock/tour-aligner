@@ -129,6 +129,9 @@ export function chatDockHidden(pathname: string) {
     '/forgot-password',
     '/reset-password',
     '/onboarding',
+    // Artist setup is full screen, with its own footer and an embedded page preview.
+    '/dashboard/bands/new',
+    '/setup-preview',
     '/auth',
     '/terms/accept',
   ].some((path) => pathname === path || pathname.startsWith(`${path}/`))

@@ -533,7 +533,7 @@ export function ChatDock({
             aria-controls="chat-dock-content"
             className="flex h-full min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
           >
-            <MessageSquare className="size-[18px] shrink-0 text-brand-text" />
+            <MessageSquare className="size-[18px] shrink-0 text-text-secondary" />
             <span className="truncate text-[13px] font-semibold tracking-tight">Chats</span>
             {unread > 0 && (
               <span
@@ -617,7 +617,7 @@ export function ChatDock({
           ) : (
             <>
               <div className="shrink-0 px-3 pb-3">
-                <label className="flex h-9 items-center gap-2 rounded-lg border border-transparent bg-surface px-3 focus-within:border-peach">
+                <label className="flex h-9 items-center gap-2 rounded-lg border border-transparent bg-surface px-3 focus-within:border-ink">
                   <Search className="size-3.5 shrink-0 text-text-subtle" />
                   <input
                     aria-label="Search conversations"
@@ -658,11 +658,11 @@ export function ChatDock({
                       }
                     }}
                     onClick={() => setTab(value)}
-                    className={`relative flex h-10 flex-1 items-center justify-center gap-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand ${tab === value ? 'text-rust after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand' : 'text-text-secondary hover:text-ink'}`}
+                    className={`relative flex h-10 flex-1 items-center justify-center gap-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand ${tab === value ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand' : 'text-text-secondary hover:text-ink'}`}
                   >
                     {value === 'chats' ? 'Chats' : 'Booking'}
                     {(value === 'chats' ? unreadChats : unreadBooking) > 0 && (
-                      <span className="rounded-full bg-surface px-1.5 py-0.5 text-[9px] text-rust">
+                      <span className="rounded-full bg-surface px-1.5 py-0.5 text-[9px] text-ink">
                         {value === 'chats' ? unreadChats : unreadBooking}
                       </span>
                     )}
@@ -807,7 +807,7 @@ export function ChatDock({
                         href={'/events/' + room.slug + (room.membershipStatus === 'invited' ? '?invite=1' : '')}
                         onClick={showBackstagePage}
                         aria-label={`View event for ${room.title}`}
-                        className="absolute bottom-2.5 right-4 inline-flex items-center gap-1 rounded text-[11px] font-semibold text-rust hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        className="absolute bottom-2.5 right-4 inline-flex items-center gap-1 rounded text-[11px] font-semibold text-ink underline underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                       >
                         View event
                         <ExternalLink className="size-3" />
@@ -848,7 +848,7 @@ export function ChatDock({
                   onClick={() => focusWindow(window.id)}
                   className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-xs hover:bg-surface"
                 >
-                  <MessageSquare className="size-3.5 shrink-0 text-brand-text" />
+                  <MessageSquare className="size-3.5 shrink-0 text-text-secondary" />
                   <span className="truncate">{windowTitle(window)}</span>
                 </button>
                 <button

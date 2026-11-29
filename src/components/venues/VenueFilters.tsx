@@ -114,7 +114,7 @@ function LocationFilterInput({
           type="button"
           onClick={onUseLocation}
           disabled={geoLoading}
-          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-brand-text transition-colors hover:bg-brand-tint hover:text-brand-text disabled:opacity-40"
+          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-ink transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40"
           aria-label="Use my location"
         >
           <Crosshair className="h-4 w-4" />

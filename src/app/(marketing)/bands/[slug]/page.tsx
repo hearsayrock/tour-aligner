@@ -209,6 +209,7 @@ export default async function BandProfilePage({
       actions={
         !isOwner && contactIdentity ? (
           <ArtistConnectionActions
+            hero
             identity={contactIdentity}
             targetId={band.id}
             targetName={band.name}

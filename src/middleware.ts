@@ -153,6 +153,10 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // The artist setup phone preview. It reads no data (it draws what the setup form sends it),
+  // and signed-in users need it before they manage any profile.
+  if (pathname === '/setup-preview') return response
+
   // Administrators retain access to the admin workspace without a managed artist or venue.
   if (access?.is_admin) {
     log('admin', accessMs)
