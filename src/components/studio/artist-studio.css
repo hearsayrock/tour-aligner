@@ -874,3 +874,31 @@ body:has([data-music-source='youtube_url']) {
   position: absolute;
   max-width: none;
 }
+
+.artist-track-art {
+  flex: none;
+  width: var(--tads-space-12);
+  height: var(--tads-space-12);
+  border-radius: var(--tads-radius-md);
+}
+
+/* Shows tab: plain ground, poster headline with one accent word. */
+.studio-root[data-kind='artist'] .studio-page[data-tab='shows'] > .studio-art {
+  display: none;
+}
+.studio-root[data-kind='artist'] .studio-page .artist-show-poster .artist-show-count {
+  margin: 0 0 var(--tads-space-4);
+  color: var(--ta-accent);
+}
+.studio-page .artist-show-poster h2 span:last-child {
+  color: var(--ta-accent);
+  text-shadow: 4px 4px 0 var(--ta-text);
+}
+.studio-root[data-kind='artist'] .artist-show-ticker {
+  color: color-mix(in srgb, var(--ta-accent) 75%, var(--ta-bg));
+}
+/* The sticker: a light ring all the way round, plus the same offset shadow as the accent word. */
+.studio-root[data-kind='artist'] .artist-show-sticker {
+  border: 1.5px solid var(--ta-text);
+  box-shadow: 4px 4px 0 var(--ta-text);
+}

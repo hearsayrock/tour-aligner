@@ -70,6 +70,10 @@ export function ArtistMusic({
           {found.map((song, i) => (
             <li key={song.id} data-current={song.id === playingId || undefined}>
               <span aria-hidden="true">{i + 1}</span>
+              {song.art && (
+                // eslint-disable-next-line @next/next/no-img-element -- Apple's artwork, shown as supplied
+                <img className="artist-track-art" src={song.art} alt="" width={44} height={44} loading="lazy" />
+              )}
               <button type="button" aria-label={'Play preview of ' + song.title} onClick={() => preview(found, i)}>
                 <strong>{song.title}</strong>
                 <small>{song.release}</small>
