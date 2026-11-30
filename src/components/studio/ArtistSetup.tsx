@@ -4,19 +4,21 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, ArrowRight, Camera, ExternalLink, X } from 'lucide-react'
 import { buttonBaseClass, cx } from '@/components/ui/primitives'
-import { THEME_PRESETS, getPreset } from '@/lib/studio/presets'
+import { getPreset } from '@/lib/studio/presets'
+import { ThemePicker } from './ThemePicker'
 import { createStudioArtist, studioWrite } from '@/app/actions/studio'
 import { uploadStudioPhoto } from '@/lib/studio/upload'
 import {
   artistTypes,
   musicServices,
   spotifyEmbed,
-  urlValue,
   type Changes,
   type MusicService,
 } from '@/lib/studio/model'
 import { PhonePreview } from './PhonePreview'
 import { PhotoPosition } from './PhotoPosition'
+import { chip, eyebrow, field, label } from './fieldStyles'
+import { readMusicLink } from '@/lib/studio/songs'
 import { clearSetupDraft, loadSetupDraft, saveSetupDraft } from '@/lib/studio/setup-draft'
 import { findAppleArtists, type AppleMatch } from '@/lib/studio/apple'
 import { StudioSheet } from './StudioSheet'
@@ -28,31 +30,6 @@ const steps = [
   { title: 'Pick a look', blurb: 'Choose a direction, add a photo if you have one.', optional: true },
   { title: 'Got music online?', blurb: "Your songs show up on your page. Skip it if you'd rather add it later.", optional: true },
 ]
-
-const musicHosts: [string, MusicService][] = [
-  ['spotify.com', 'spotify_url'],
-  ['music.apple.com', 'apple_music_url'],
-  ['soundcloud.com', 'soundcloud_url'],
-  ['youtube.com', 'youtube_url'],
-  ['youtu.be', 'youtube_url'],
-  ['bandcamp.com', 'bandcamp_url'],
-]
-
-function readLink(value: string) {
-  const text = value.trim()
-  const url = urlValue(/^https?:\/\//i.test(text) ? text : 'https://' + text)
-  if (!text.includes('.') || !url) return null
-  const host = new URL(url).hostname
-  const service = musicHosts.find(([end]) => host === end || host.endsWith('.' + end))?.[1]
-  return { url, service }
-}
-
-const eyebrow = 'font-ds-mono text-xs font-semibold uppercase tracking-widest'
-const label = cx(eyebrow, 'mb-2 block text-text-secondary')
-const field =
-  'h-12 w-full rounded-full border border-transparent bg-surface-2 px-4 text-base text-ink placeholder:text-text-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
-const chip =
-  'inline-flex h-10 items-center rounded-full border px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
 
 export function ArtistSetup({ returnTo }: { returnTo: string | null }) {
   const router = useRouter()
@@ -149,7 +126,7 @@ export function ArtistSetup({ returnTo }: { returnTo: string | null }) {
   const current = steps[step]
   const last = step === steps.length - 1
   const locked = busy || !!created
-  const detected = link ? readLink(link)?.service : undefined
+  const detected = link ? readMusicLink(link)?.service : undefined
 
   function changes(music: Partial<Record<MusicService, string>>): Changes {
     const comma = hometown.lastIndexOf(',')
@@ -181,7 +158,7 @@ export function ArtistSetup({ returnTo }: { returnTo: string | null }) {
   /** Returns the links including the typed one, or null when the typed text is not a music link. */
   function addLink() {
     setLinkError('')
-    const found = readLink(link)
+    const found = readMusicLink(link)
     if (!found) {
       setLinkError("That doesn't look like a link. Paste the full address, like open.spotify.com/artist/…")
       return null
@@ -353,39 +330,13 @@ export function ArtistSetup({ returnTo }: { returnTo: string | null }) {
                     <p id="setup-look" className={label}>
                       Visual direction
                     </p>
-                    <div className="grid grid-cols-2 gap-2.5">
-                      {THEME_PRESETS.map((p) => (
-                        // The swatch colors are the artist's palette (data), not app tokens.
-                        <button
-                          key={p.id}
-                          type="button"
-                          aria-pressed={preset === p.id}
-                          onClick={() => {
-                            setPreset(p.id)
-                            setAccent('')
-                          }}
-                          className="rounded-ds-2xl p-3 text-left focus-visible:outline-2 focus-visible:outline-ink"
-                          style={{
-                            background: p.theme.surface,
-                            color: p.theme.text,
-                            outline: preset === p.id ? `3px solid ${p.theme.accent}` : undefined,
-                            outlineOffset: 2,
-                          }}
-                        >
-                          <span className="flex gap-1.5" aria-hidden>
-                            {[p.theme.background, p.theme.accent, p.theme.text].map((color, i) => (
-                              <span key={i} className="h-6 w-6 rounded-full border border-ink/25" style={{ background: color }} />
-                            ))}
-                          </span>
-                          <span className="mt-2 block font-ds-display text-xl font-extrabold uppercase leading-none">
-                            {p.label}
-                          </span>
-                          <span className="mt-1 block text-xs" style={{ color: p.theme.textMuted }}>
-                            {p.blurb}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
+                    <ThemePicker
+                      value={preset}
+                      onChange={(id) => {
+                        setPreset(id)
+                        setAccent('')
+                      }}
+                    />
                   </div>
                   <div>
                     <label htmlFor="setup-accent" className={label}>

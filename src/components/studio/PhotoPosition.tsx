@@ -15,10 +15,13 @@ export function PhotoPosition({
   src,
   value,
   onChange,
+  saveStart = true,
 }: {
   src: string
   value: string
   onChange: (value: string) => void
+  /** Off when editing a live page, so just looking at the circle changes nothing. */
+  saveStart?: boolean
 }) {
   const [frame, setFrame] = useState<Frame | null>(() => readFrame(value))
   const drag = useRef<{ grip: Grip; x: number; y: number; start: Frame } | null>(null)
@@ -42,7 +45,7 @@ export function PhotoPosition({
     const h = 45
     const w = Math.min(80, (h * img.naturalHeight) / img.naturalWidth)
     show({ x: (100 - w) / 2, y: (100 - h) / 2, w, h })
-    commit()
+    if (saveStart) commit()
   }
 
   function start(grip: Grip, event: React.PointerEvent) {

@@ -1,13 +1,12 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { buttonBaseClass } from '@/components/ui/primitives'
-import { applyChanges, initialDocument, type Changes } from '@/lib/studio/model'
+import { applyChanges, initialDocument } from '@/lib/studio/model'
+import { PREVIEW_DATA, PREVIEW_READY, type SetupPreviewData } from '@/lib/studio/preview'
 import { StudioPage } from './StudioPage'
 import { ChatLabel, FollowLabel } from './ArtistActionLabels'
 
-export type SetupPreviewData = { name: string; changes: Changes }
-export const PREVIEW_READY = 'setup-preview-ready'
-export const PREVIEW_DATA = 'setup-preview-data'
+export type { SetupPreviewData }
 
 const empty = initialDocument('artist', {})
 
@@ -25,7 +24,9 @@ export function SetupPreviewPage() {
   }, [])
   const changes = applyChanges(empty, data.changes)
   // A stand-in until there is a hometown, like "Your Band Name".
-  const doc = changes.fields.location_city
+  const doc = data.page
+    ? data.page.doc
+    : changes.fields.location_city
     ? changes
     : { ...changes, fields: { ...changes.fields, location_city: 'Somewhere loud' } }
   return (
@@ -35,9 +36,11 @@ export function SetupPreviewPage() {
       kind="artist"
       id="setup-preview"
       name={data.name.trim() || 'Your Band Name'}
-      href="#"
+      href={data.page?.href ?? '#'}
       base={doc}
-      genres={[]}
+      genres={data.page?.genres ?? []}
+      dates={data.page?.dates}
+      location={data.page?.location}
       owner={false}
       // What a signed-in visitor sees. The preview is not clickable.
       actions={

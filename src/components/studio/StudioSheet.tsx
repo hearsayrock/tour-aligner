@@ -5,10 +5,13 @@ export function StudioSheet({
   title,
   close,
   children,
+  tone,
 }: {
   title: string
   close: () => void
   children: ReactNode
+  /** The artist's own colours instead of the light app sheet. */
+  tone?: 'artist'
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -23,8 +26,8 @@ export function StudioSheet({
   }, [])
   return (
     <dialog
-      data-theme="light"
-      className="studio-sheet"
+      data-theme={tone ? undefined : 'light'}
+      className={tone ? 'studio-sheet artist-sheet' : 'studio-sheet'}
       ref={ref}
       aria-labelledby={titleId}
       onCancel={(e) => {

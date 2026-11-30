@@ -48,7 +48,13 @@ export async function generateMetadata({
     .eq('is_active', true)
     .single()
   if (!data) return {}
-  return { title: data.name, description: data.tagline ?? undefined }
+  const image = { url: `/bands/${slug}/cover.png`, width: 1200, height: 630, alt: data.name }
+  return {
+    title: data.name,
+    description: data.tagline ?? undefined,
+    openGraph: { siteName: 'TourAligner', type: 'website', images: [image] },
+    twitter: { card: 'summary_large_image', images: [image] },
+  }
 }
 
 export default async function BandProfilePage({

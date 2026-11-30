@@ -167,3 +167,22 @@ export function artistMusic(doc: StudioDoc) {
   }
   return { songs, queue }
 }
+
+const musicHosts: [string, MusicService][] = [
+  ['spotify.com', 'spotify_url'],
+  ['music.apple.com', 'apple_music_url'],
+  ['soundcloud.com', 'soundcloud_url'],
+  ['youtube.com', 'youtube_url'],
+  ['youtu.be', 'youtube_url'],
+  ['bandcamp.com', 'bandcamp_url'],
+]
+
+/** A pasted music address, tidied, with the service it belongs to. */
+export function readMusicLink(value: string) {
+  const text = value.trim()
+  const url = urlValue(/^https?:\/\//i.test(text) ? text : 'https://' + text)
+  if (!text.includes('.') || !url) return null
+  const host = new URL(url).hostname
+  const service = musicHosts.find(([end]) => host === end || host.endsWith('.' + end))?.[1]
+  return { url, service }
+}

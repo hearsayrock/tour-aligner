@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import type { CSSProperties, ReactNode } from 'react'
 import { artistTypes, type StudioDoc } from '@/lib/studio/model'
 import { resolveFonts } from '@/lib/studio/fonts'
@@ -50,20 +49,8 @@ export function ArtistHome({
       {artwork}
       <div className="artist-hero-body">
         <div className="artist-hero-intro">
-          {section(
-            'Look',
-            'Change photo',
-            doc.look.avatar && (
-              <Image
-                src={doc.look.avatar}
-                width={68}
-                height={68}
-                unoptimized
-                alt=""
-                className="studio-avatar"
-              />
-            )
-          )}
+          {/* The profile photo is for artist listings; it never shows on the page. */}
+          {section('Photo', 'Change photo', null)}
           {section(
             'Identity',
             'Edit identity',
@@ -81,18 +68,26 @@ export function ArtistHome({
           {section(
             'Tagline',
             'Edit tagline',
-            doc.fields.tagline && <p className="studio-tagline">{doc.fields.tagline}</p>
+            doc.fields.tagline ? (
+              <p className="studio-tagline">{doc.fields.tagline}</p>
+            ) : (
+              onEdit && <p className="artist-empty">Add a tagline</p>
+            )
           )}
         </div>
         <div className="artist-hero-bottom">
           {section(
             'Genres',
             'Edit genres',
-            <ul className="studio-chips">
-              {chips.map((chip) => (
-                <li key={chip}>{chip}</li>
-              ))}
-            </ul>
+            onEdit && !chips.length ? (
+              <p className="artist-empty">Add your sound</p>
+            ) : (
+              <ul className="studio-chips">
+                {chips.map((chip) => (
+                  <li key={chip}>{chip}</li>
+                ))}
+              </ul>
+            )
           )}
           {nextShow}
           <div className="studio-actions artist-actions">{actions}</div>

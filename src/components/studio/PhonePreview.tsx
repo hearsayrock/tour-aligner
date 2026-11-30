@@ -1,13 +1,21 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { PREVIEW_DATA, PREVIEW_READY, type SetupPreviewData } from './SetupPreviewPage'
+import { PREVIEW_DATA, PREVIEW_READY, type SetupPreviewData } from '@/lib/studio/preview'
+import './setup.css'
 
 // A real phone viewport, scaled to fit the space it is given.
 const width = 390
 const height = 844
 const bezel = 16
 
-export function PhonePreview({ data }: { data: SetupPreviewData }) {
+export function PhonePreview({
+  data,
+  interactive = false,
+}: {
+  data: SetupPreviewData
+  /** Lets the editor tap through the tabs. Setup only looks. */
+  interactive?: boolean
+}) {
   const host = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const latest = useRef(data)
@@ -55,7 +63,8 @@ export function PhonePreview({ data }: { data: SetupPreviewData }) {
           title="Your page on a phone"
           width={width}
           height={height}
-          tabIndex={-1}
+          tabIndex={interactive ? 0 : -1}
+          style={interactive ? { pointerEvents: 'auto' } : undefined}
         />
       </div>
     </div>

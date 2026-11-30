@@ -15,7 +15,7 @@ import {
   type Look,
 } from '@/lib/studio/model'
 import { uploadStudioPhoto } from '@/lib/studio/upload'
-import { ArtistSongsEditor } from './ArtistSongsEditor'
+import { ArtistSettings, artistSettings } from './ArtistSettings'
 import {
   createProfilePageBlock,
   PROFILE_PAGE_BLOCK_REGISTRY,
@@ -30,8 +30,8 @@ const choices: Record<string, string[]> = {
   is_public: ['true', 'false'],
 }
 export function settingsTabs(kind: StudioKind) {
-  const fields = kind === 'artist' ? ['Links'] : [...Object.keys(fieldGroups[kind]), 'Genres']
-  return ['Pages', 'Look', 'Layout', 'Fonts', ...fields]
+  if (kind === 'artist') return ['Content', 'Pages', 'Look', 'Layout', 'Fonts', 'Links']
+  return ['Pages', 'Look', 'Layout', 'Fonts', ...Object.keys(fieldGroups[kind]), 'Genres']
 }
 const sectionFields: Record<string, string[]> = {
   Tagline: ['tagline'],
@@ -49,6 +49,7 @@ type Props = {
   genres: { id: string; name: string }[]
   change: (fn: (d: StudioDoc) => StudioDoc) => void
   uploading: (b: boolean) => void
+  open: (target: string) => void
 }
 export function StudioFields({
   kind,
@@ -60,6 +61,7 @@ export function StudioFields({
   genres,
   change,
   uploading,
+  open,
 }: Props) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -92,7 +94,9 @@ export function StudioFields({
   const artist = kind === 'artist'
   const categories = settingsTabs(kind)
   let content
-  if (panel === 'Pages')
+  if (artist && artistSettings.includes(panel))
+    content = <ArtistSettings panel={panel} name={name} doc={doc} change={change} open={open} />
+  else if (panel === 'Pages')
     content = pageTabs[kind].map((t) => (
       <label key={t} className="studio-page-switch">
         <span>
@@ -445,7 +449,6 @@ export function StudioFields({
         />
       </label>
     )
-  else if (artist && panel === 'Music') content = <ArtistSongsEditor doc={doc} change={change} />
   else
     content = (
       <>
