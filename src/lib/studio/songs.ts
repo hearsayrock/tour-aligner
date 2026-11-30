@@ -95,6 +95,43 @@ export function spotifyLinkFromPaste(value: string) {
   return embed ? embed.replace('/embed/', '/') : value
 }
 
+export function setMusicLink(doc: StudioDoc, service: MusicService, url: string): StudioDoc {
+  const existing = doc.look.songs ?? []
+  const songs = existing.filter((song) => song.profileLink !== service)
+  const removedIds = new Set(existing.filter((song) => song.profileLink === service).map((song) => song.id))
+  const featured = doc.look.featuredMusic?.filter((id) => !removedIds.has(id))
+  const fields = { ...doc.fields, [service]: url }
+  const featuredFollowsProfile = !fields.featured_track_url || fields.featured_track_url === doc.fields.spotify_url
+  if (service === 'spotify_url' && featuredFollowsProfile) {
+    fields.featured_track_url = url && spotifyEmbed(url) ? url : ''
+  }
+  // Pages that already choose their player items need the new link added to that list.
+  if (url && featured) {
+    const song: ArtistSong = {
+      id: crypto.randomUUID(),
+      title: musicServices[service],
+      profileLink: service,
+      links: { [service]: url },
+      ...(service === 'spotify_url' && !url.includes('/track/') && { kind: 'spotify-embed' }),
+    }
+    const embed = songEmbed(song, service)
+    if (embed && !songs.some((item) => featured.includes(item.id) && songEmbed(item, service) === embed)) {
+      songs.push(song)
+      featured.push(song.id)
+    }
+  }
+  return {
+    ...doc,
+    fields,
+    look: {
+      ...doc.look,
+      songs,
+      ...(featured && { featuredMusic: featured }),
+      ...(url && { musicSource: service }),
+    },
+  }
+}
+
 export function playableServices(song: ArtistSong) {
   return musicServiceKeys.filter((key) => songEmbed(song, key))
 }
@@ -157,7 +194,16 @@ export function musicLibrary(doc: StudioDoc) {
 
 export function artistMusic(doc: StudioDoc) {
   const { items, featured } = musicLibrary(doc)
-  const songs = items.filter((song) => song.title.trim() && listeningLinks(song).length)
+  const profileEmbed = spotifyEmbed(doc.fields.spotify_url).split('?')[0]
+  const songs = items.filter((song) => {
+    // The Music tab already renders this artist via the Spotify profile link.
+    if (
+      song.kind === 'spotify-embed' &&
+      profileEmbed.includes('/embed/artist/') &&
+      spotifyEmbed(song.links.spotify_url ?? '').split('?')[0] === profileEmbed
+    ) return false
+    return song.title.trim() && listeningLinks(song).length
+  })
   const queue: PlayerSong[] = []
   for (const song of songs) {
     if (!featured.includes(song.id)) continue

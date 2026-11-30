@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 import { applyChanges, initialDocument, type ArtistSong } from './model'
-import { artistMusic, listeningLinks, musicLibrary, spotifyLinkFromPaste } from './songs'
+import { artistMusic, listeningLinks, musicLibrary, setMusicLink, spotifyLinkFromPaste } from './songs'
 
 const spotifyArtist = 'https://open.spotify.com/artist/1eqSgAQpv9g4IxCjaSj1CI'
 const sunday: ArtistSong = {
@@ -72,4 +72,51 @@ test('Spotify iframe paste keeps the official link and color choice', () => {
     spotifyLinkFromPaste('<iframe src="' + src + '" height="352"></iframe>'),
     spotifyArtist + '?theme=0'
   )
+})
+
+test('a featured Spotify artist stays playable unless the profile already displays that artist', () => {
+  function musicWithProfile(spotify_url: string) {
+    return artistMusic(initialDocument('artist', { featured_track_url: spotifyArtist, spotify_url }))
+  }
+  const embed = spotifyArtist.replace('/artist/', '/embed/artist/')
+  for (const url of ['', 'https://open.spotify.com/artist/other']) {
+    const { songs, queue } = musicWithProfile(url)
+    assert.equal(songs[0].links.spotify_url, spotifyArtist)
+    assert.equal(queue[0].embed, embed)
+  }
+  assert.deepEqual(musicWithProfile(spotifyArtist + '?si=example'), { songs: [], queue: [] })
+})
+
+test('changing or clearing a profile link preserves a matching artist-entered song and its selection', () => {
+  const service = 'bandcamp_url'
+  const original = initialDocument('artist', {
+    [service]: sunday.links[service],
+    profile_theme: { studio: { songs: [sunday], featuredMusic: [sunday.id] } },
+  })
+  for (const url of ['', 'https://yellow5.bandcamp.com/']) {
+    const edited = setMusicLink(original, service, url)
+    assert.deepEqual(edited.look.songs, [sunday])
+    assert.deepEqual(edited.look.featuredMusic, [sunday.id])
+  }
+})
+
+test('profile-generated playlist entries survive reloading and are removed with their own link', () => {
+  const oldTrack = 'https://open.spotify.com/track/original'
+  const newTrack = 'https://open.spotify.com/track/replacement'
+  const doc = initialDocument('artist', {
+    featured_track_url: spotifyArtist,
+    profile_theme: { studio: { songs: [sunday], featuredMusic: [sunday.id] } },
+  })
+  const added = setMusicLink(doc, 'spotify_url', oldTrack)
+  const reloaded = initialDocument('artist', { ...added.fields, profile_theme: { studio: added.look } })
+  const generated = reloaded.look.songs![1]
+  assert.equal(generated.profileLink, 'spotify_url')
+  assert.equal(generated.links.spotify_url, oldTrack)
+  const replaced = setMusicLink(reloaded, 'spotify_url', newTrack)
+  assert.deepEqual(replaced.look.songs?.map((song) => song.links), [sunday.links, { spotify_url: newTrack }])
+  assert.deepEqual(replaced.look.featuredMusic, replaced.look.songs?.map((song) => song.id))
+  const cleared = setMusicLink(replaced, 'spotify_url', '')
+  assert.deepEqual(cleared.look.songs, [sunday])
+  assert.deepEqual(cleared.look.featuredMusic, [sunday.id])
+  assert.equal(cleared.fields.featured_track_url, spotifyArtist)
 })

@@ -15,13 +15,16 @@ export type SetupDraft = {
   file: File | null
 }
 
-const key = 'artist'
 const dayInMs = 24 * 60 * 60 * 1000
 
 function run<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>) {
   return new Promise<T>((resolve, reject) => {
-    const open = indexedDB.open('touraligner-setup', 1)
-    open.onupgradeneeded = () => open.result.createObjectStore('drafts')
+    const open = indexedDB.open('touraligner-setup', 2)
+    open.onupgradeneeded = (event) => {
+      if (event.oldVersion === 0) open.result.createObjectStore('drafts')
+      // The original record has no owner, so it cannot be restored to an account.
+      else open.transaction!.objectStore('drafts').delete('artist')
+    }
     open.onerror = () => reject(open.error)
     open.onsuccess = () => {
       const transaction = open.result.transaction('drafts', mode)
@@ -35,24 +38,23 @@ function run<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRe
   })
 }
 
-export async function loadSetupDraft(): Promise<SetupDraft | null> {
+export async function loadSetupDraft(userId: string): Promise<SetupDraft | null> {
   try {
-    const found = await run<{ at: number; draft: SetupDraft } | undefined>('readonly', (s) => s.get(key))
-    // Old drafts are ignored, so a shared computer doesn't resurface someone else's days later.
+    const found = await run<{ at: number; draft: SetupDraft } | undefined>('readonly', (s) => s.get(userId))
     return found && Date.now() - found.at < dayInMs ? found.draft : null
   } catch {
     return null
   }
 }
 
-export async function saveSetupDraft(draft: SetupDraft) {
+export async function saveSetupDraft(userId: string, draft: SetupDraft) {
   try {
-    await run('readwrite', (s) => s.put({ at: Date.now(), draft }, key))
+    await run('readwrite', (s) => s.put({ at: Date.now(), draft }, userId))
   } catch {}
 }
 
-export async function clearSetupDraft() {
+export async function clearSetupDraft(userId: string) {
   try {
-    await run('readwrite', (s) => s.delete(key))
+    await run('readwrite', (s) => s.delete(userId))
   } catch {}
 }

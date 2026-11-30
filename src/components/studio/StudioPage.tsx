@@ -177,12 +177,7 @@ export function StudioPage(p: Props) {
       .filter(Boolean) ?? []
   const gallery = doc.blocks.find((block) => block.blockType === 'gallery')
   const photos = gallery && 'images' in gallery.content ? gallery.content.images : []
-  const music = artistMusic(doc)
-  // The Music tab lists a profile link's songs itself, so the artist-wide "top tracks" item is left out.
-  const named = (song: { kind?: string; links: { spotify_url?: string } }) =>
-    !(song.kind === 'spotify-embed' && song.links.spotify_url?.includes('/artist/'))
-  const songs = artist ? music.songs.filter(named) : music.songs
-  const playerSongs = artist ? music.queue.filter(named) : music.queue
+  const { songs, queue: playerSongs } = artistMusic(doc)
   const [sample, setSample] = useState<{ songs: AppleSong[]; index: number } | null>(null)
   const [startWith, setStartWith] = useState('')
   const hasDock = artist && (!!sample || playerSongs.length > 0) && (edit || look.tabs.includes('music'))

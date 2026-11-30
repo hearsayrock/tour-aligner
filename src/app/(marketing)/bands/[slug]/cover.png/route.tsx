@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og'
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import sharp from 'sharp'
 import { initialDocument } from '@/lib/studio/model'
 import { getPreset } from '@/lib/studio/presets'
@@ -40,6 +40,39 @@ async function loadPhoto(src: string, origin: string, mono: boolean) {
   return { src: 'data:image/jpeg;base64,' + data.toString('base64'), width: info.width, height: info.height }
 }
 
+async function loadNextShow(db: SupabaseClient, bandId: string) {
+  const today = new Date().toISOString().slice(0, 10)
+  const [{ data: manual }, { data: bookings }] = await Promise.all([
+    db
+      .from('band_show_dates')
+      .select('show_date, venue_name, city')
+      .eq('band_id', bandId)
+      .gte('show_date', today)
+      .order('show_date')
+      .limit(1),
+    db
+      .from('bookings')
+      .select('show_date, event_id, venues(name, location_city), events(is_public, lineup_published, status)')
+      .eq('band_id', bandId)
+      .in('status', ['confirmed', 'cancellation_requested'])
+      .gte('show_date', today)
+      .order('show_date'),
+  ])
+
+  // The same rule as the page: a show tied to an event only counts once its lineup is public.
+  const booked = (bookings ?? []).flatMap((booking) => {
+    const event = booking.events as unknown as Pick<Event, 'is_public' | 'lineup_published' | 'status'> | null
+    if (
+      booking.event_id &&
+      !(event?.is_public && event.lineup_published && ['draft', 'active', 'completed'].includes(event.status))
+    )
+      return []
+    const venue = booking.venues as unknown as { name: string; location_city: string } | null
+    return [{ show_date: booking.show_date, venue_name: venue?.name ?? 'TBA', city: venue?.location_city ?? '' }]
+  })
+  return [...(manual ?? []), ...booked].sort((a, b) => a.show_date.localeCompare(b.show_date))[0]
+}
+
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   // Signed out on purpose: only what any visitor can see goes into the picture.
@@ -57,39 +90,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const { theme, heroArt } = getPreset(look.preset)
   const accent = look.accent || theme.accent
   const font = resolveFonts(look.fonts).name
-  const today = new Date().toISOString().slice(0, 10)
-  const [{ data: manual }, { data: bookings }, photo, nameFont, labelFont] = await Promise.all([
-    db
-      .from('band_show_dates')
-      .select('show_date, venue_name, city')
-      .eq('band_id', band.id)
-      .gte('show_date', today)
-      .order('show_date')
-      .limit(1),
-    db
-      .from('bookings')
-      .select('show_date, event_id, venues(name, location_city), events(is_public, lineup_published, status)')
-      .eq('band_id', band.id)
-      .in('status', ['confirmed', 'cancellation_requested'])
-      .gte('show_date', today)
-      .order('show_date'),
+  const [show, photo, nameFont, labelFont] = await Promise.all([
+    look.tabs.includes('shows') ? loadNextShow(db, band.id) : null,
     loadPhoto(look.cover || heroArt, new URL(request.url).origin, look.treatment === 'mono').catch(() => null),
     googleFont(font.label, font.weight).catch(() => null),
     googleFont('Barlow Condensed', 800).catch(() => null),
   ])
-
-  // The same rule as the page: a show tied to an event only counts once its lineup is public.
-  const booked = (bookings ?? []).flatMap((booking) => {
-    const event = booking.events as unknown as Pick<Event, 'is_public' | 'lineup_published' | 'status'> | null
-    if (
-      booking.event_id &&
-      !(event?.is_public && event.lineup_published && ['draft', 'active', 'completed'].includes(event.status))
-    )
-      return []
-    const venue = booking.venues as unknown as { name: string; location_city: string } | null
-    return [{ show_date: booking.show_date, venue_name: venue?.name ?? 'TBA', city: venue?.location_city ?? '' }]
-  })
-  const show = [...(manual ?? []), ...booked].sort((a, b) => a.show_date.localeCompare(b.show_date))[0]
 
   const frame = readFrame(look.focus)
   // The photo sits above the show strip, so the strip never covers it.

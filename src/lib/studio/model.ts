@@ -127,6 +127,8 @@ export type ArtistSong = {
   title: string
   links: Partial<Record<MusicService, string>>
   bandcampPlayer?: string
+  /** Set only on playlist entries created from the corresponding profile link. */
+  profileLink?: MusicService
   kind?: 'spotify-embed'
   playFrom?: MusicService
 }
@@ -141,6 +143,7 @@ export function isArtistSong(value: unknown): value is ArtistSong {
   const song = value as Partial<ArtistSong>
   return (
     isMusicItemId(song.id) &&
+    (song.profileLink === undefined || isMusicService(song.profileLink)) &&
     (song.kind === undefined || song.kind === 'spotify-embed') &&
     (song.playFrom === undefined || isMusicService(song.playFrom)) &&
     typeof song.title === 'string' &&
@@ -159,13 +162,14 @@ export function isArtistSong(value: unknown): value is ArtistSong {
 function readSongs(value: unknown): ArtistSong[] {
   if (!Array.isArray(value)) return []
   // Older drafts and published songs may still contain local clip metadata.
-  return value.filter(isArtistSong).map(({ id, title, links, bandcampPlayer, kind, playFrom }) => ({
+  return value.filter(isArtistSong).map(({ id, title, links, bandcampPlayer, kind, playFrom, profileLink }) => ({
     id,
     title,
     links,
     ...(bandcampPlayer && { bandcampPlayer }),
     ...(kind && { kind }),
     ...(playFrom && { playFrom }),
+    ...(profileLink && { profileLink }),
   }))
 }
 export type Lyric = { id: string; title: string; body: string }

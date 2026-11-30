@@ -31,7 +31,7 @@ const steps = [
   { title: 'Got music online?', blurb: "Your songs show up on your page. Skip it if you'd rather add it later.", optional: true },
 ]
 
-export function ArtistSetup({ returnTo }: { returnTo: string | null }) {
+export function ArtistSetup({ userId, returnTo }: { userId: string; returnTo: string | null }) {
   const router = useRouter()
   const fileInput = useRef<HTMLInputElement>(null)
   const [step, setStep] = useState(0)
@@ -78,7 +78,7 @@ export function ArtistSetup({ returnTo }: { returnTo: string | null }) {
   const [restored, setRestored] = useState(false)
   useEffect(() => {
     let current = true
-    void loadSetupDraft().then((draft) => {
+    void loadSetupDraft(userId).then((draft) => {
       if (!current) return
       if (draft) {
         setStep(draft.step)
@@ -98,17 +98,17 @@ export function ArtistSetup({ returnTo }: { returnTo: string | null }) {
     return () => {
       current = false
     }
-  }, [])
+  }, [userId])
   useEffect(() => {
     // Once the artist exists there is nothing left to restore (and restoring could create it twice).
     if (!restored || created) return
-    if (!name.trim()) void clearSetupDraft()
+    if (!name.trim()) void clearSetupDraft(userId)
     else
-      void saveSetupDraft({ step, name, type, hometown, preset, accent, focus, links, link, file })
-  }, [restored, created, step, name, type, hometown, preset, accent, focus, links, link, file])
+      void saveSetupDraft(userId, { step, name, type, hometown, preset, accent, focus, links, link, file })
+  }, [userId, restored, created, step, name, type, hometown, preset, accent, focus, links, link, file])
 
   function startOver() {
-    void clearSetupDraft()
+    void clearSetupDraft(userId)
     setStep(0)
     setName('')
     setType('band')
@@ -182,7 +182,7 @@ export function ArtistSetup({ returnTo }: { returnTo: string | null }) {
       if (!result.slug)
         throw Error(('error' in result && result.error) || 'Could not create this artist.')
       setCreated(result.slug)
-      void clearSetupDraft()
+      void clearSetupDraft(userId)
       if (file) {
         const cover = await uploadStudioPhoto(file, 'artist', id)
         const saved = await studioWrite('artist', id, 1, 'save', {

@@ -18,14 +18,11 @@ import {
 import {
   musicServiceKeys,
   musicServices,
-  spotifyEmbed,
   urlValue,
-  type ArtistSong,
-  type MusicService,
   type Show,
   type StudioDoc,
 } from '@/lib/studio/model'
-import { listeningLinks, readMusicLink, songEmbed, spotifyLinkFromPaste } from '@/lib/studio/songs'
+import { listeningLinks, readMusicLink, setMusicLink, spotifyLinkFromPaste } from '@/lib/studio/songs'
 import { eyebrow, field, label } from './fieldStyles'
 
 type Change = (fn: (d: StudioDoc) => StudioDoc) => void
@@ -130,47 +127,9 @@ function Paste({
   )
 }
 
-/** Entries the editor made from a profile link, which leave with that link. */
-const fromLink = (song: ArtistSong, service: MusicService, url: string) =>
-  !!url && song.links[service] === url && Object.values(song.links).filter(Boolean).length === 1
-
-function setMusicLink(d: StudioDoc, service: MusicService, url: string): StudioDoc {
-  const old = d.fields[service]
-  const gone = (d.look.songs ?? []).filter((song) => fromLink(song, service, old)).map((song) => song.id)
-  const songs = (d.look.songs ?? []).filter((song) => !gone.includes(song.id))
-  let featured = d.look.featuredMusic?.filter((id) => !gone.includes(id))
-  const fields = { ...d.fields, [service]: url }
-  if (service === 'spotify_url') fields.featured_track_url = url && spotifyEmbed(url) ? url : ''
-  // Pages that already choose their player items need the new link added to that list.
-  if (url && featured) {
-    const song: ArtistSong = {
-      id: crypto.randomUUID(),
-      title: musicServices[service],
-      links: { [service]: url },
-      ...(service === 'spotify_url' && !url.includes('/track/') && { kind: 'spotify-embed' }),
-    }
-    if (songEmbed(song, service)) {
-      songs.push(song)
-      featured = [...featured, song.id]
-    }
-  }
-  return {
-    ...d,
-    fields,
-    look: {
-      ...d.look,
-      songs,
-      ...(featured && { featuredMusic: featured }),
-      ...(url && { musicSource: service }),
-    },
-  }
-}
-
 export function ArtistMusicFields({ doc, change }: { doc: StudioDoc; change: Change }) {
   const links = musicServiceKeys.filter((key) => doc.fields[key])
-  const songs = (doc.look.songs ?? []).filter(
-    (song) => !links.some((key) => fromLink(song, key, doc.fields[key])),
-  )
+  const songs = (doc.look.songs ?? []).filter((song) => !song.profileLink)
   const videos = doc.blocks.filter((b) => b.blockType === 'video')
 
   return (

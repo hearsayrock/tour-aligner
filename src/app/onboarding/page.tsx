@@ -6,8 +6,8 @@ import { inquiryReturn } from '@/lib/studio/return-path'
 export default async function OnboardingPage({searchParams}:{searchParams:Promise<{redirectTo?:string}>}) {
   const returnTo=inquiryReturn((await searchParams).redirectTo)
   const supabase = await createClient()
-  const { data: { session } } = await supabase.auth.getSession()
-  const userId = session?.user.id
+  const { data: { user } } = await supabase.auth.getUser()
+  const userId = user?.id
 
   if (!userId) redirect('/login')
 
@@ -29,5 +29,5 @@ export default async function OnboardingPage({searchParams}:{searchParams:Promis
   // Already onboarded — skip ahead
   if (hasManagedProfile) redirect(returnTo||'/dashboard')
 
-  return <ArtistSetup returnTo={returnTo}/>
+  return <ArtistSetup key={userId} userId={userId} returnTo={returnTo} />
 }
