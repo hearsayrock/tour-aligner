@@ -28,22 +28,42 @@ Allowed exceptions, each with a one-line comment saying why:
 - HTML email templates and other places CSS variables cannot work. Copy the token's value from `tokens.json` and name the token in a comment.
 - Colours inside image or SVG files.
 
-## Keep surfaces and tints quiet
+## The app is neutral. Warm colours are for marketing.
 
-This applies to every screen outside the artist profile (dashboard, inbox, calendar, settings, venues, admin, marketing).
+**This is the most important taste rule.** The product (dashboard, inbox, calendar, settings, events, venues, admin, sign-in) must read as clean white, gray and ink with one spot of orange. It must not look vintage, beige or brown.
 
-- The default ground is `page`. Most things should sit directly on it.
-- Use `surface` (a white card or panel) only when a group of content needs to read as one object. Do not wrap every section in a card. Do not nest a `surface` inside a `surface`; separate things with spacing or a `border` hairline instead.
-- `surface-2` is for insets inside a card (an input well, a muted badge). It is not a page background.
-- At most one featured card per view gets the strong treatment (1.5px `edge` border plus `shadow-hard`). Normal cards use a 1px `border` and no shadow, or `shadow-card`.
-- **`brand-tint` is rare.** Use it only for brand badges and one small highlight. Never use it as a large panel, a page band or a card background.
-- **`brand` orange is loud.** One `brand` moment per view (usually the primary button). Everything else comes from the muted set (`terracotta`, `peach`, `rust`, `sage`, `sand`) or from neutral tokens.
+- **Use the Light theme in the app.** That is the default: set no `data-theme` at all. Do not add `data-theme="cream"` or `data-theme="cocoa"` to any app screen, layout, sidebar, header or panel. Those two are for marketing pages and decks, and only when the designer asks.
+- **These tokens are marketing only.** Do not use them in app screens: `cream`, `cocoa`, `cocoa-2`, `peach`, `terracotta`, `rust`, `sand`, `sand-light`, `sage-light`, `warm-border`, `warm-text`.
+- **`brand` orange means "do this".** The one primary button on a view, and little else. Selected navigation, tabs and rows use neutrals (`ink`, `surface-2`, `border-strong`).
+- **`brand-text` is not a decoration colour.** Eyebrows, labels, icons, headings and counts use `ink`, `text-secondary` or `text-subtle`. Use `brand-text` only where something must read as an orange link.
+- **`brand-tint` is rare.** Brand badges and one small highlight. Never a panel, band, card or selected state.
+- Status colours (`success`, `warning`, `danger`, `info`) are for real status only.
+
+**Exception: artist setup.** The setup flow (`src/components/studio/ArtistSetup.tsx`, used by onboarding and Add artist) is meant to be Cocoa, with `data-theme="cocoa"` on its root and cream, peach and brand orange as that theme gives them. The sidebar around it stays Light. The design reference is the prototype's setup flow (`tour-aligner-prototype`, "Preview setup"). Do not carry the Cocoa look to any other app screen.
+
+If a screen you are working on already breaks these rules, say so. Fix it only if the task is about that screen's look.
+
+## Keep surfaces quiet
+
+Outside the artist profile:
+
+- The default ground is `page`. Most things sit directly on it.
+- Use `surface` (a card or panel) only when a group of content must read as one object. Do not wrap every section in a card. Never nest a `surface` in a `surface`; use spacing or a `border` hairline.
+- `surface-2` is for insets (an input well, a muted badge, a selected row). Not a page background.
+- At most one featured card per view gets the 1.5px `edge` border plus `shadow-hard`. Normal cards get a 1px `border` and no shadow, or `shadow-card`.
 - No gradients and no blurred glows.
+
+## Reuse before you build
+
+- Look for an existing component first (`src/components/ui/primitives.tsx`, then similar screens). Extend it; do not make a second version.
+- Spacing, text sizes and widths come from the Tailwind scale or the design system type styles. No one-off values such as `text-[13px]`, `p-[18px]` or `rounded-[12px]`.
+- If no token fits, stop and tell the developer. Do not invent a value.
+- Change only what the task needs. A colour or spacing fix belongs in the one shared place, not copied onto each screen.
 
 ## Build rules that are easy to get wrong
 
 - **Labels on fills.** `brand`, `terracotta` and `sage` fills take `on-brand` (ink), never white. `danger` takes `on-danger` (white).
-- **Orange text.** Small orange text is `text-brand-text`, never `text-brand` (it fails contrast on light grounds).
+- **Orange text.** When orange text is truly needed it is `text-brand-text`, never `text-brand` (it fails contrast on light grounds).
 - **Radii.** Every button, badge and pill is fully round (`rounded-full`). Cards are `rounded-ds-2xl` (20px), feature panels `rounded-ds-3xl` (28px), fields `rounded-ds-lg` (10px). The `ds-` prefix is deliberate: the plain `rounded-2xl` and `rounded-lg` still mean Tailwind's own sizes on old screens, so old screens do not shift. Never the old 12px button.
 - **Buttons.** Height 48px by default (58 large, 38 small), a 1.5px `edge` border, label in Barlow Condensed 800 uppercase. Hover lifts 2px up and left and shows `shadow-hard`. Reuse the shared Button; do not restyle a `div`.
 - **Type.** Barlow Condensed 800 uppercase for page titles and buttons. Figtree for body and fields. JetBrains Mono uppercase for eyebrows and small labels. Body copy, field labels and card headings stay sentence case.
@@ -60,9 +80,9 @@ Everything inside the public artist profile and its editor (`src/components/prof
 
 Do not use `--ta-*` variables outside the profile.
 
-## Do not restyle old screens by accident
+## No drive-by restyling
 
-Rolling the design system through the rest of the app is a planned, separate piece of work. When you build **new** UI or **change** a screen's UI as part of a task, use tokens. When you are only touching an old screen for another reason (a bug, a data change), leave its existing styling alone and mention that it still uses old values. Do not do drive-by restyling.
+When the task is a design cleanup, fix every screen the task names, completely. When the task is something else (a bug, a data change), leave surrounding styling alone and mention what still breaks these rules.
 
 ## Before you finish
 
@@ -71,6 +91,10 @@ Rolling the design system through the rest of the app is a planned, separate pie
    git diff -U0 | grep -nE '#[0-9A-Fa-f]{3,8}\b|\[#|rgba?\('
    ```
    Every hit must be an allowed exception with a comment, or removed.
+   Then check you added no warm or marketing styling to an app screen:
+   ```bash
+   git diff -U0 | grep -nE '^\+.*(data-theme="(cream|cocoa)"|(cream|cocoa|peach|terracotta|rust|sand|warm-)|brand-tint|brand-text)'
+   ```
 2. Run `npm run lint` and `npx tsc --noEmit`.
 3. Look at the screen at phone width and desktop width.
 4. In your summary, list any place you used a nearest-token substitute or an exception.

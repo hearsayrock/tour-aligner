@@ -277,10 +277,10 @@ export function DashboardNav({
   const accountProps = { isAdmin, notifications: { adminClaims: resolvedNotifications.adminClaims }, showManageProfiles: !isPhaseOneArtist || identities.length > 0 }
   return (
     <>
-      <aside data-theme="cocoa" data-collapsed={sidebarCollapsed} className="desktop-app-sidebar workspace-rail">
+      <aside data-collapsed={sidebarCollapsed} className="desktop-app-sidebar workspace-rail">
         <div className="workspace-rail-head">
           <Link href={homeHref} aria-label="TourAligner home" className="workspace-logo">
-            <Image src={sidebarCollapsed ? '/touraligner/brand/touraligner-mark-color.svg' : '/touraligner/brand/touraligner-logo-light.svg'} alt="" width={sidebarCollapsed ? 29 : 148} height={39} priority />
+            <Image src={sidebarCollapsed ? '/touraligner/brand/touraligner-mark-color.svg' : '/touraligner/brand/touraligner-logo.svg'} alt="" width={sidebarCollapsed ? 29 : 148} height={39} priority />
           </Link>
           <button type="button" onClick={toggleSidebar} className="workspace-icon-button" aria-expanded={!sidebarCollapsed}
             aria-label={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'} title={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'}>
@@ -296,17 +296,17 @@ export function DashboardNav({
         </div>
       </aside>
 
-      <header data-theme="cocoa" className="workspace-mobile-bar">
+      <header className="workspace-mobile-bar">
         <button type="button" aria-label="Open navigation" aria-haspopup="dialog" className="workspace-icon-button" onClick={() => drawer.current?.showModal()}><Menu size={22} /></button>
-        <Link href={homeHref} aria-label="TourAligner home"><Image src="/touraligner/brand/touraligner-logo-light.svg" alt="" width={126} height={35} priority /></Link>
+        <Link href={homeHref} aria-label="TourAligner home"><Image src="/touraligner/brand/touraligner-logo.svg" alt="" width={126} height={35} priority /></Link>
         {showStagingBadge && <EnvironmentBadge />}
         <div className="ml-auto"><NavAccountMenu {...accountProps} /></div>
       </header>
-      <dialog ref={drawer} data-theme="cocoa" className="workspace-drawer" aria-label="Workspace navigation"
+      <dialog ref={drawer} className="workspace-drawer" aria-label="Workspace navigation"
         onClick={(event) => { if (event.target === event.currentTarget) drawer.current?.close() }}>
         <div className="workspace-drawer-inner">
           <div className="workspace-rail-head">
-            <Link href={homeHref} aria-label="TourAligner home" onClick={() => drawer.current?.close()}><Image src="/touraligner/brand/touraligner-logo-light.svg" alt="" width={142} height={38} /></Link>
+            <Link href={homeHref} aria-label="TourAligner home" onClick={() => drawer.current?.close()}><Image src="/touraligner/brand/touraligner-logo.svg" alt="" width={142} height={38} /></Link>
             <button type="button" aria-label="Close navigation" className="workspace-icon-button" onClick={() => drawer.current?.close()}><X size={21} /></button>
           </div>
           {activeIdentity && identities.length > 0 && <div className="workspace-profile">{profileControl()}</div>}

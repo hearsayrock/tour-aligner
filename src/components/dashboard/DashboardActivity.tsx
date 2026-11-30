@@ -31,7 +31,7 @@ function ActionRows({ items, hideVenue }: { items: DashboardAction[]; hideVenue:
         return (
           <li key={item.id}>
             <Link href={href} className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-surface sm:flex-nowrap sm:px-5 ${focusClass}`}>
-              <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-tint text-rust sm:flex">
+              <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-ink sm:flex">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1 basis-full sm:basis-auto">
@@ -42,7 +42,7 @@ function ActionRows({ items, hideVenue }: { items: DashboardAction[]; hideVenue:
                   {item.profileLabel && item.profileLabel !== item.event.venues?.name && ` · ${item.profileLabel}`}
                 </span>
               </span>
-              <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-tint-text">
+              <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-ink">
                 {actionLabel(item)}<ChevronRight className="h-4 w-4" aria-hidden="true" />
               </span>
             </Link>
@@ -75,7 +75,7 @@ function ScheduleRow({ item, hideVenue, showProfiles }: { item: DashboardSchedul
         {isVenue ? (
           <span className="shrink-0 text-sm text-text-secondary sm:text-right">
             <span className="block">{acceptedCount}/{event.needed_artist_count} artists</span>
-            {event.is_accepting_artists && openSpots > 0 && <span className="mt-0.5 block text-xs text-brand-tint-text">{openSpots} open spot{openSpots === 1 ? '' : 's'}</span>}
+            {event.is_accepting_artists && openSpots > 0 && <span className="mt-0.5 block text-xs text-text-secondary">{openSpots} open spot{openSpots === 1 ? '' : 's'}</span>}
           </span>
         ) : !showProfiles && artists[0] ? (
           <Badge tone={artists[0].status === 'accepted' ? 'success' : 'warning'} className="self-start sm:self-auto">{MEMBERSHIP_STATUS_LABELS[artists[0].status]}</Badge>
@@ -108,7 +108,7 @@ export function DashboardActivityView({ activity, activeIdentity, identities, di
             <ActionRows items={actions.slice(0, 5)} hideVenue={hideVenue} />
             {actions.length > 5 && (
               <details className="border-t border-border">
-                <summary className={`cursor-pointer px-5 py-3 text-sm font-semibold text-brand-tint-text ${focusClass}`}>Show {actions.length - 5} more</summary>
+                <summary className={`cursor-pointer px-5 py-3 text-sm font-semibold text-ink ${focusClass}`}>Show {actions.length - 5} more</summary>
                 <ActionRows items={actions.slice(5)} hideVenue={hideVenue} />
               </details>
             )}

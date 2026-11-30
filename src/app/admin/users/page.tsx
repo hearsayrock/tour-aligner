@@ -38,7 +38,7 @@ export default async function AdminUsersPage() {
                 <td className="px-4 py-3">
                   <Link
                     href={`/admin/users/${user.id}`}
-                    className="text-sm text-brand-text hover:underline"
+                    className="text-sm text-ink underline underline-offset-2 hover:underline"
                   >
                     {user.email ?? '—'}
                   </Link>
@@ -53,7 +53,7 @@ export default async function AdminUsersPage() {
                       </span>
                     )}
                     {user.is_admin && (
-                      <span className="text-xs px-2 py-0.5 rounded border bg-brand/10 text-brand-text border-brand/20">
+                      <span className="text-xs px-2 py-0.5 rounded border bg-surface-2 text-ink border-border">
                         Admin
                       </span>
                     )}

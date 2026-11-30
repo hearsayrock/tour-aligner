@@ -104,7 +104,7 @@ export default async function AdminVenueDetailPage({
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-muted mb-0.5">Claimed by</p>
-              <Link href={`/admin/users/${v.profiles.id}`} className="text-sm text-brand-text hover:underline">
+              <Link href={`/admin/users/${v.profiles.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
                 {v.profiles.email ?? v.profiles.full_name ?? '—'}
               </Link>
               {claimRow && (
@@ -195,7 +195,7 @@ export default async function AdminVenueDetailPage({
                     <tr key={row.id} className="border-b border-border last:border-0 hover:bg-surface-2 transition-colors">
                       <td className="px-4 py-3">
                         {row.bands ? (
-                          <Link href={`/admin/bands/${row.bands.id}`} className="text-sm text-brand-text hover:underline">
+                          <Link href={`/admin/bands/${row.bands.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
                             {row.bands.name}
                           </Link>
                         ) : <span className="text-sm text-muted">—</span>}

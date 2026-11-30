@@ -72,7 +72,7 @@ export function ImageCropModal({ src, aspect, onComplete, onCancel }: ImageCropM
           <button
             type="button"
             onClick={onCancel}
-            className="text-sand-light hover:text-text-secondary transition-colors text-xl leading-none"
+            className="text-text-subtle hover:text-text-secondary transition-colors text-xl leading-none"
             aria-label="Close"
           >
             ×
@@ -80,7 +80,7 @@ export function ImageCropModal({ src, aspect, onComplete, onCancel }: ImageCropM
         </div>
 
         {/* Crop area */}
-        <div className="relative bg-cocoa" style={{ height: aspect >= 2 ? 220 : 340 }}>
+        <div className="relative bg-ink" style={{ height: aspect >= 2 ? 220 : 340 }}>
           <Cropper
             image={src}
             crop={crop}
@@ -119,7 +119,7 @@ export function ImageCropModal({ src, aspect, onComplete, onCancel }: ImageCropM
             <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
           </svg>
         </div>
-        <p className="text-center text-xs text-sand-light pb-3">Pinch or scroll to zoom · Drag to reposition</p>
+        <p className="text-center text-xs text-text-subtle pb-3">Pinch or scroll to zoom · Drag to reposition</p>
 
         {/* Footer */}
         <div className="px-5 py-4 border-t border-border flex justify-end gap-3">

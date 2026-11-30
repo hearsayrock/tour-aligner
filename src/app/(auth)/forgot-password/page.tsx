@@ -66,7 +66,7 @@ export default function ForgotPasswordPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-sand-light focus:outline-none focus:border-brand transition-colors"
+                  className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-placeholder focus:outline-none focus:border-brand transition-colors"
                   placeholder="you@example.com"
                 />
               </div>
@@ -86,7 +86,7 @@ export default function ForgotPasswordPage() {
       </div>
 
       <p className="text-center text-sm text-muted mt-6">
-        <Link href="/login" className="text-brand-text hover:underline">
+        <Link href="/login" className="text-ink underline underline-offset-2 hover:underline">
           Back to sign in
         </Link>
       </p>

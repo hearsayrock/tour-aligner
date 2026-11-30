@@ -136,7 +136,7 @@ export function VenueAvailabilityManager({
     <section className="space-y-6">
       {showHeader && (
         <div className="rounded-ds-3xl border border-border bg-surface p-5 shadow-[0_18px_42px_rgba(17,17,17,0.05)]">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-text">Availability calendar</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-text-secondary">Availability calendar</p>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-ink-strong">Shape the next six months</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-text-secondary">
             Click any date to set a custom bill cap, close the bill, or mark dates unavailable. Turn on bulk mode to update multiple dates at once.
@@ -205,7 +205,7 @@ export function VenueAvailabilityManager({
 
           <div className="mt-6 rounded-[24px] border border-border bg-white/80 p-4 text-sm text-text-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
             <div className="flex items-start gap-3">
-              <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-surface text-brand-dim">
+              <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-surface text-text-secondary">
                 <WandSparkles className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -286,7 +286,7 @@ export function VenueAvailabilityManager({
                 checked={closeBill}
                 onChange={(event) => setCloseBill(event.target.checked)}
                 disabled={unavailable}
-                className="mt-0.5 h-4 w-4 rounded border-border-strong text-brand-text focus:ring-brand"
+                className="mt-0.5 h-4 w-4 rounded border-border-strong text-brand focus:ring-brand"
               />
               <span>
                 <span className="block text-sm font-medium text-ink">Close this date to more bands</span>

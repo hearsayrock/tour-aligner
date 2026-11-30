@@ -74,7 +74,7 @@ export default async function AdminBandDetailPage({
         <div>
           <p className="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Owner</p>
           {b.profiles ? (
-            <Link href={`/admin/users/${b.profiles.id}`} className="text-sm text-brand-text hover:underline">
+            <Link href={`/admin/users/${b.profiles.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
               {b.profiles.email ?? b.profiles.full_name ?? '—'}
             </Link>
           ) : (
@@ -138,7 +138,7 @@ export default async function AdminBandDetailPage({
                     <tr key={row.id} className="border-b border-border last:border-0 hover:bg-surface-2 transition-colors">
                       <td className="px-4 py-3">
                         {row.venues ? (
-                          <Link href={`/admin/venues/${row.venues.id}`} className="text-sm text-brand-text hover:underline">
+                          <Link href={`/admin/venues/${row.venues.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
                             {row.venues.name}
                           </Link>
                         ) : <span className="text-sm text-muted">—</span>}

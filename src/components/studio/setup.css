@@ -1,0 +1,57 @@
+/* Artist setup. The cocoa ground comes from data-theme="cocoa" on the root. */
+.setup-phone {
+  position: absolute;
+  top: calc(var(--tads-space-2));
+  left: 50%;
+  padding: var(--tads-space-2);
+  translate: -50% 0;
+  transform-origin: top center;
+  overflow: hidden;
+  background: var(--tads-ink-black);
+  border: 1.5px solid var(--tads-border-strong);
+  border-radius: calc(var(--tads-radius-3xl) + var(--tads-space-4));
+}
+.setup-phone iframe {
+  display: block;
+  border: 0;
+  border-radius: calc(var(--tads-radius-3xl) + var(--tads-space-2));
+  pointer-events: none;
+}
+.setup-position {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--tads-radius-2xl);
+  touch-action: none;
+  user-select: none;
+}
+.setup-position img {
+  display: block;
+  max-width: 100%;
+  max-height: 20rem;
+}
+.setup-frame {
+  position: absolute;
+  cursor: grab;
+  border: 3px solid var(--tads-brand);
+  border-radius: var(--tads-radius-full);
+  /* A dark ring on both sides keeps the shape visible on bright photos. */
+  box-shadow:
+    0 0 0 2px var(--tads-ink-black),
+    inset 0 0 0 2px var(--tads-ink-black);
+}
+/* Round grips on the four sides, with a generous touch area. */
+.setup-frame span {
+  position: absolute;
+  width: var(--tads-space-6);
+  height: var(--tads-space-6);
+  translate: -50% -50%;
+  border: 6px solid transparent;
+  border-radius: var(--tads-radius-full);
+  background: var(--tads-brand) padding-box;
+}
+.setup-frame span[data-side='left'] { left: 0; top: 50%; cursor: ew-resize; }
+.setup-frame span[data-side='right'] { left: 100%; top: 50%; cursor: ew-resize; }
+.setup-frame span[data-side='top'] { left: 50%; top: 0; cursor: ns-resize; }
+.setup-frame span[data-side='bottom'] { left: 50%; top: 100%; cursor: ns-resize; }

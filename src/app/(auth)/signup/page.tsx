@@ -105,7 +105,7 @@ function SignupForm() {
             <div className="w-full border-t border-border" />
           </div>
           <div className="relative flex justify-center">
-            <span className="bg-surface px-3 text-xs text-sand-light">or continue with email</span>
+            <span className="bg-surface px-3 text-xs text-text-subtle">or continue with email</span>
           </div>
         </div>
 
@@ -121,7 +121,7 @@ function SignupForm() {
               onChange={(e) => setName(e.target.value)}
               required
               autoComplete="name"
-              className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-sand-light focus:outline-none focus:border-brand transition-colors"
+              className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-placeholder focus:outline-none focus:border-brand transition-colors"
               placeholder="Enter your name"
             />
           </div>
@@ -137,7 +137,7 @@ function SignupForm() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-sand-light focus:outline-none focus:border-brand transition-colors"
+              className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-placeholder focus:outline-none focus:border-brand transition-colors"
               placeholder="you@example.com"
             />
           </div>
@@ -154,7 +154,7 @@ function SignupForm() {
               required
               minLength={8}
               autoComplete="new-password"
-              className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-sand-light focus:outline-none focus:border-brand transition-colors"
+              className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-placeholder focus:outline-none focus:border-brand transition-colors"
               placeholder="Min. 8 characters"
             />
           </div>
@@ -171,7 +171,7 @@ function SignupForm() {
               required
               minLength={8}
               autoComplete="new-password"
-              className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-sand-light focus:outline-none focus:border-brand transition-colors"
+              className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-placeholder focus:outline-none focus:border-brand transition-colors"
               placeholder="Repeat password"
             />
           </div>
@@ -190,7 +190,7 @@ function SignupForm() {
 
       <p className="text-center text-sm text-muted mt-6">
         Already have an account?{' '}
-        <Link href={login} className="text-brand-text hover:underline">
+        <Link href={login} className="text-ink underline underline-offset-2 hover:underline">
           Sign in
         </Link>
       </p>

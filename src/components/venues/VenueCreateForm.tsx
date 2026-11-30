@@ -156,7 +156,7 @@ export function VenueCreateForm({ userId, genres }: VenueCreateFormProps) {
       {loading && <ProcessingOverlay />}
       <div className="rounded-2xl border border-border bg-white p-5 shadow-[0_14px_34px_rgba(20,20,20,0.04)] sm:p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-text">Venue profile</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-text-secondary">Venue profile</p>
           <h1 className="text-3xl font-bold tracking-tight text-ink-strong">Add your venue</h1>
           <p className="mt-2 text-sm text-text-secondary">
             It will be added to the directory and sent to admin for claim approval.

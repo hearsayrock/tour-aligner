@@ -21,7 +21,7 @@ export function ClaimButton({ venueId, venueSlug, isLoggedIn, hasPendingClaim = 
     return (
       <Link
         href={`/login?redirectTo=/venues/${venueSlug}`}
-        className="inline-block border border-brand text-brand-text text-sm font-semibold rounded-lg px-5 py-2.5 hover:bg-brand hover:text-on-brand transition-colors"
+        className="inline-block border border-edge text-ink text-sm font-semibold rounded-lg px-5 py-2.5 hover:bg-brand hover:text-on-brand transition-colors"
       >
         Claim this venue
       </Link>
@@ -55,7 +55,7 @@ export function ClaimButton({ venueId, venueSlug, isLoggedIn, hasPendingClaim = 
       <button
         onClick={handleClaim}
         disabled={status === 'loading'}
-        className="border border-brand text-brand-text text-sm font-semibold rounded-lg px-5 py-2.5 hover:bg-brand hover:text-on-brand transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="border border-edge text-ink text-sm font-semibold rounded-lg px-5 py-2.5 hover:bg-brand hover:text-on-brand transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {status === 'loading' ? 'Submitting…' : 'Claim this venue'}
       </button>

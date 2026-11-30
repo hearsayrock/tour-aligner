@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ARTIST_FONTS } from '@/lib/studio/fonts'
 import { THEME_PRESETS } from '@/lib/studio/presets'
 import {
+  artistTypes,
   fieldGroups,
   labels,
   layouts,
@@ -14,7 +15,7 @@ import {
   type Look,
 } from '@/lib/studio/model'
 import { uploadStudioPhoto } from '@/lib/studio/upload'
-import { ArtistSongsEditor } from './ArtistSongsEditor'
+import { ArtistSettings, artistSettings } from './ArtistSettings'
 import {
   createProfilePageBlock,
   PROFILE_PAGE_BLOCK_REGISTRY,
@@ -23,14 +24,14 @@ import {
 import { ArtistPageBlockInspector } from '@/components/profile-page/artist/ArtistPageBlockEditor'
 import { inputClass, buttonBaseClass } from '@/components/ui/primitives'
 const choices: Record<string, string[]> = {
-  artist_type: ['solo', 'band'],
+  artist_type: ['solo', 'band', 'duo', 'dj'],
   touring_radius: ['local', 'regional', 'national', 'international'],
   age_requirement: ['all_ages', '18_plus', '21_plus'],
   is_public: ['true', 'false'],
 }
 export function settingsTabs(kind: StudioKind) {
-  const fields = kind === 'artist' ? ['Links'] : [...Object.keys(fieldGroups[kind]), 'Genres']
-  return ['Pages', 'Look', 'Layout', 'Fonts', ...fields]
+  if (kind === 'artist') return ['Content', 'Pages', 'Look', 'Layout', 'Fonts', 'Links']
+  return ['Pages', 'Look', 'Layout', 'Fonts', ...Object.keys(fieldGroups[kind]), 'Genres']
 }
 const sectionFields: Record<string, string[]> = {
   Tagline: ['tagline'],
@@ -48,6 +49,7 @@ type Props = {
   genres: { id: string; name: string }[]
   change: (fn: (d: StudioDoc) => StudioDoc) => void
   uploading: (b: boolean) => void
+  open: (target: string) => void
 }
 export function StudioFields({
   kind,
@@ -59,6 +61,7 @@ export function StudioFields({
   genres,
   change,
   uploading,
+  open,
 }: Props) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -91,7 +94,9 @@ export function StudioFields({
   const artist = kind === 'artist'
   const categories = settingsTabs(kind)
   let content
-  if (panel === 'Pages')
+  if (artist && artistSettings.includes(panel))
+    content = <ArtistSettings panel={panel} name={name} doc={doc} change={change} open={open} />
+  else if (panel === 'Pages')
     content = pageTabs[kind].map((t) => (
       <label key={t} className="studio-page-switch">
         <span>
@@ -235,6 +240,7 @@ export function StudioFields({
             {['top', 'center', 'bottom'].map((t) => (
               <option key={t}>{t}</option>
             ))}
+            {/[ %]/.test(doc.look.focus) && <option value={doc.look.focus}>custom</option>}
           </select>
         </label>
         <label>
@@ -443,7 +449,6 @@ export function StudioFields({
         />
       </label>
     )
-  else if (artist && panel === 'Music') content = <ArtistSongsEditor doc={doc} change={change} />
   else
     content = (
       <>
@@ -469,7 +474,7 @@ export function StudioFields({
                   {key !== 'is_public' && <option value="">Choose</option>}
                   {choices[key].map((v) => (
                     <option key={v} value={v}>
-                      {v === 'true' ? 'Public' : v === 'false' ? 'Private' : v.replaceAll('_', ' ')}
+                      {v === 'true' ? 'Public' : v === 'false' ? 'Private' : (artistTypes[v] ?? v.replaceAll('_', ' '))}
                     </option>
                   ))}
                 </select>

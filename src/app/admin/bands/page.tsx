@@ -39,7 +39,7 @@ export default async function AdminBandsPage() {
               return (
                 <tr key={b.id} className="border-b border-border last:border-0 hover:bg-surface-2 transition-colors">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/bands/${b.id}`} className="text-sm text-brand-text hover:underline">
+                    <Link href={`/admin/bands/${b.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
                       {b.name}
                     </Link>
                   </td>

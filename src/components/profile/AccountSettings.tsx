@@ -125,7 +125,7 @@ export function AccountSettings({ profile, userId }: AccountSettingsProps) {
     }
   }
 
-  const inputClass = 'w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-sand-light focus:outline-none focus:border-brand transition-colors'
+  const inputClass = 'w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-placeholder focus:outline-none focus:border-brand transition-colors'
 
   return (
     <div className="max-w-xl mx-auto px-6 py-10 space-y-6">

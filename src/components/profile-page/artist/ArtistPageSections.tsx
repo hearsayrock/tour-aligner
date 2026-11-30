@@ -39,6 +39,8 @@ const TOURING_RADIUS_LABELS: Record<string, string> = {
 const ARTIST_TYPE_LABELS: Record<string, string> = {
   solo: 'Solo artist',
   band: 'Band',
+  duo: 'Duo',
+  dj: 'DJ',
 }
 
 const STREAMING = [

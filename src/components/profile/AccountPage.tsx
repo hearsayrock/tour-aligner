@@ -23,7 +23,7 @@ type Tab = 'personal' | 'settings'
 // ── Shared input style ───────────────────────────────────────
 
 const inputClass =
-  'w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-sand-light focus:outline-none focus:border-brand transition-colors'
+  'w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-placeholder focus:outline-none focus:border-brand transition-colors'
 
 // ── Toggle ───────────────────────────────────────────────────
 
@@ -146,7 +146,7 @@ export function AccountPage({ profile, email, userId, hasManagedProfile, isAdmin
             onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2.5 text-sm font-medium transition-colors -mb-px border-b-2 ${
               activeTab === tab.id
-                ? 'border-brand text-ink'
+                ? 'border-ink text-ink'
                 : 'border-transparent text-muted hover:text-ink'
             }`}
           >
@@ -277,12 +277,12 @@ function PersonalInfoTab({
           <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400 lg:col-span-2">{error}</p>
         )}
 
-        <aside className="relative min-h-[360px] overflow-hidden rounded-3xl bg-cocoa p-7 text-white shadow-[0_20px_50px_rgba(37,37,37,0.16)] sm:p-8">
-          <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full border-[26px] border-brand/50" />
+        <aside className="relative min-h-[360px] overflow-hidden rounded-3xl bg-ink p-7 text-white shadow-[0_20px_50px_rgba(37,37,37,0.16)] sm:p-8">
+          <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full border-[26px] border-white/10" />
           <div className="absolute bottom-12 right-14 h-3 w-3 rounded-full bg-brand" />
-          <div className="absolute bottom-20 right-24 h-2 w-2 rounded-full bg-warning-border" />
+          <div className="absolute bottom-20 right-24 h-2 w-2 rounded-full bg-white/40" />
           <div className="relative flex h-full flex-col">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-warning-border">Account identity</p>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/75">Account identity</p>
             <div className="mt-7 flex items-center gap-5">
             <div
               className="group relative h-24 w-24 shrink-0 cursor-pointer overflow-hidden rounded-full border-4 border-white/20 bg-white/10"
@@ -298,7 +298,7 @@ function PersonalInfoTab({
                   </div>
                 </>
               ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-white/55 group-hover:text-warning-border transition-colors">
+                <div className="absolute inset-0 flex items-center justify-center text-white/55 group-hover:text-white/75 transition-colors">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                     <circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                   </svg>
@@ -309,7 +309,7 @@ function PersonalInfoTab({
             <div>
               <h2 className="text-xl font-bold tracking-tight">{fullName || 'Your account'}</h2>
               <button type="button" onClick={() => fileInputRef.current?.click()}
-                className="mt-1 text-sm font-semibold text-warning-border transition-colors hover:text-white">
+                className="mt-1 text-sm font-semibold text-white/75 transition-colors hover:text-white">
                 {displayAvatar ? 'Change photo' : 'Upload photo'}
               </button>
               {displayAvatar && (
@@ -323,7 +323,7 @@ function PersonalInfoTab({
           </div>
             <p className="mt-7 max-w-sm text-sm leading-relaxed text-white/65">A recognizable photo and clear details help collaborators know who&apos;s behind the artist profile.</p>
             <div className="mt-auto rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="text-xs font-bold uppercase tracking-[0.13em] text-warning-border">Artist presence</p>
+              <p className="text-xs font-bold uppercase tracking-[0.13em] text-white/75">Artist presence</p>
               <p className="mt-1 text-sm font-medium text-white">Keep every profile feeling ready.</p>
               <p className="mt-1 text-xs leading-relaxed text-white/60">Your account details support every artist profile you build and share.</p>
             </div>
@@ -332,7 +332,7 @@ function PersonalInfoTab({
 
         <section className="overflow-hidden rounded-3xl border border-border bg-white shadow-[0_16px_40px_rgba(76,61,53,0.06)]">
           <div className="border-b border-border px-6 py-5 sm:px-8">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-brand-dim">The essentials</p>
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-text-secondary">The essentials</p>
             <h2 className="mt-1 text-xl font-bold text-ink">Personal information</h2>
             <p className="mt-1 text-sm text-text-secondary">Keep your contact details current for the people you work with.</p>
           </div>
@@ -345,10 +345,10 @@ function PersonalInfoTab({
             <div>
               <label className="block text-sm text-text-secondary mb-1.5">Email</label>
               <input type="email" value={email} readOnly
-                className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm text-sand-light cursor-not-allowed" />
+                className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm text-text-subtle cursor-not-allowed" />
             </div>
             <div>
-              <label className="block text-sm text-text-secondary mb-1.5">Phone <span className="text-sand-light">(optional)</span></label>
+              <label className="block text-sm text-text-secondary mb-1.5">Phone <span className="text-text-subtle">(optional)</span></label>
               <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
                 className={inputClass} placeholder="+1 (555) 000-0000" />
             </div>
@@ -367,7 +367,7 @@ function PersonalInfoTab({
             <div className="sm:col-span-2">
               <div className="mb-2 flex items-baseline justify-between gap-4">
                 <label className="block text-sm text-text-secondary">How do you use TourAligner?</label>
-                <span className="text-xs text-sand-light">{isAdmin ? 'You can update this anytime' : 'Venue access is coming soon'}</span>
+                <span className="text-xs text-text-subtle">{isAdmin ? 'You can update this anytime' : 'Venue access is coming soon'}</span>
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
             {ROLE_OPTIONS.map((opt) => {
@@ -382,17 +382,17 @@ function PersonalInfoTab({
                       isComingSoon
                         ? 'cursor-not-allowed border-border bg-surface text-text-subtle'
                         : role === opt.value
-                          ? 'border-brand bg-brand/5'
+                          ? 'border-ink bg-surface-2'
                           : 'border-border hover:border-border-strong'
                     }`}
                   >
                     {isComingSoon && (
                       <span className="absolute right-3 top-3 rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-text-subtle">Coming soon</span>
                     )}
-                    <span className={`block text-sm font-medium ${isComingSoon ? 'text-text-subtle' : role === opt.value ? 'text-brand-text' : 'text-ink'}`}>
+                    <span className={`block text-sm font-medium ${isComingSoon ? 'text-text-subtle' : role === opt.value ? 'text-ink' : 'text-ink'}`}>
                       {opt.label}
                     </span>
-                    <span className={isComingSoon ? 'text-xs text-sand-light' : 'text-xs text-muted'}>{opt.desc}</span>
+                    <span className={isComingSoon ? 'text-xs text-text-subtle' : 'text-xs text-muted'}>{opt.desc}</span>
                   </button>
                 )
             })}

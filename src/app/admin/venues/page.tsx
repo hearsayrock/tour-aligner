@@ -39,7 +39,7 @@ export default async function AdminVenuesPage() {
               return (
                 <tr key={v.id} className="border-b border-border last:border-0 hover:bg-surface-2 transition-colors">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/venues/${v.id}`} className="text-sm text-brand-text hover:underline">
+                    <Link href={`/admin/venues/${v.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
                       {v.name}
                     </Link>
                   </td>

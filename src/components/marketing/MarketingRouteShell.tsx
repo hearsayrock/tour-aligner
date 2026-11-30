@@ -30,7 +30,7 @@ export function MarketingRouteShell({
   const showFooter = !isStandalonePage
 
   return (
-    <div data-theme="cream" className={cx(useAppShell && 'app-shell-layout')}>
+    <div data-theme={useAppShell ? undefined : 'cream'} className={cx(useAppShell && 'app-shell-layout')}>
       {!isStandalonePage && (
         <div className={useAppShell ? 'hidden' : undefined}>{marketingNav}</div>
       )}

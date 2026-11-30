@@ -1,6 +1,7 @@
 import type { ProfilePageBlockDraft } from '@/components/profile-page/blocks/profile-page-blocks'
 import { DEFAULT_FONTS, type ArtistFonts } from './fonts'
 import { THEME_PRESETS } from './presets'
+import { framePattern } from './frame'
 
 export type StudioKind = 'artist' | 'venue' | 'event'
 export const layouts = ['poster', 'centered', 'top', 'right', 'cover'] as const
@@ -30,6 +31,12 @@ export type MusicService = keyof typeof musicServices
 export const musicServiceKeys = Object.keys(musicServices) as MusicService[]
 export function isMusicService(value: unknown): value is MusicService {
   return typeof value === 'string' && Object.hasOwn(musicServices, value)
+}
+export const artistTypes: Record<string, string> = {
+  band: 'Band',
+  solo: 'Solo artist',
+  duo: 'Duo',
+  dj: 'DJ',
 }
 export const socialServices = {
   website_url: 'Website',
@@ -120,6 +127,8 @@ export type ArtistSong = {
   title: string
   links: Partial<Record<MusicService, string>>
   bandcampPlayer?: string
+  /** Set only on playlist entries created from the corresponding profile link. */
+  profileLink?: MusicService
   kind?: 'spotify-embed'
   playFrom?: MusicService
 }
@@ -134,6 +143,7 @@ export function isArtistSong(value: unknown): value is ArtistSong {
   const song = value as Partial<ArtistSong>
   return (
     isMusicItemId(song.id) &&
+    (song.profileLink === undefined || isMusicService(song.profileLink)) &&
     (song.kind === undefined || song.kind === 'spotify-embed') &&
     (song.playFrom === undefined || isMusicService(song.playFrom)) &&
     typeof song.title === 'string' &&
@@ -152,13 +162,14 @@ export function isArtistSong(value: unknown): value is ArtistSong {
 function readSongs(value: unknown): ArtistSong[] {
   if (!Array.isArray(value)) return []
   // Older drafts and published songs may still contain local clip metadata.
-  return value.filter(isArtistSong).map(({ id, title, links, bandcampPlayer, kind, playFrom }) => ({
+  return value.filter(isArtistSong).map(({ id, title, links, bandcampPlayer, kind, playFrom, profileLink }) => ({
     id,
     title,
     links,
     ...(bandcampPlayer && { bandcampPlayer }),
     ...(kind && { kind }),
     ...(playFrom && { playFrom }),
+    ...(profileLink && { profileLink }),
   }))
 }
 export type Lyric = { id: string; title: string; body: string }
@@ -233,14 +244,20 @@ export function initialDocument(
       (tab) => tab === 'home' || !Array.isArray(stored.tabs) || stored.tabs.includes(tab)
     ),
     cover: urlValue(stored.cover ?? row.cover_photo_url, true),
-    coverOpacity: normalizeCoverOpacity(stored.coverOpacity),
+    // Artist heroes have their own fade behind the text, so the photo starts brighter.
+    coverOpacity: normalizeCoverOpacity(stored.coverOpacity ?? (kind === 'artist' ? 80 : undefined)),
     avatar: urlValue(stored.avatar ?? row.profile_photo_url, true),
     accent:
       typeof (stored.accent ?? raw.accent) === 'string' &&
       /^#[a-f0-9]{6}$/i.test(String(stored.accent ?? raw.accent))
         ? String(stored.accent ?? raw.accent)
         : '',
-    focus: ['top', 'center', 'bottom'].includes(stored.focus ?? '') ? stored.focus! : 'center',
+    // A named position, or a point to keep in view such as "30% 20%".
+    focus:
+      framePattern.test(stored.focus ?? '') ||
+      /^(top|center|bottom|(100|\d{1,2})% (100|\d{1,2})%)$/.test(stored.focus ?? '')
+      ? stored.focus!
+      : 'center',
     treatment: ['natural', 'mono', 'tinted'].includes(stored.treatment ?? '')
       ? stored.treatment!
       : 'natural',

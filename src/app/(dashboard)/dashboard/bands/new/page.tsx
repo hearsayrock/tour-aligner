@@ -13,5 +13,5 @@ export default async function NewArtist({
     data: { user },
   } = await db.auth.getUser()
   if (!user) redirect('/login')
-  return <ArtistSetup returnTo={inquiryReturn((await searchParams).redirectTo)} />
+  return <ArtistSetup key={user.id} userId={user.id} returnTo={inquiryReturn((await searchParams).redirectTo)} />
 }

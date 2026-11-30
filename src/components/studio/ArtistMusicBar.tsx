@@ -28,12 +28,17 @@ function ServiceIcon({ service }: { service: MusicService }) {
 export default function ArtistMusicBar({
   songs,
   controller,
+  startWith = '',
 }: {
   songs: PlayerSong[]
   controller: Ref<{ choose: (id: string) => void }>
+  /** A song picked while the player was away: open on it. */
+  startWith?: string
 }) {
-  const [selection, setSelection] = useState({ index: 0, autoplay: false })
-  const [expanded, setExpanded] = useState(true)
+  const first = songs.findIndex((song) => song.id === startWith)
+  const [selection, setSelection] = useState({ index: Math.max(first, 0), autoplay: first >= 0 })
+  // Starts as a slim bar so it never covers the page's Book, Chat and Follow buttons.
+  const [expanded, setExpanded] = useState(first >= 0)
   const [options, setOptions] = useState(false)
   const song = songs[selection.index]
   const source = song.source
@@ -71,6 +76,7 @@ export default function ArtistMusicBar({
         className="artist-dock"
         aria-label="Artist music player"
         data-music-source={source}
+        data-open={expanded || undefined}
         data-spotify-collection={
           (song.kind === 'spotify-embed' && !song.embed.includes('/embed/track/')) || undefined
         }

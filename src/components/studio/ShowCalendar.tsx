@@ -14,7 +14,7 @@ export function ShowCalendar({ today, select }: { today: string; select?: (date:
     <section className="show-calendar" aria-label="Show calendar">
       <header>
         <h3 aria-live="polite">{month.label}</h3>
-        {select && <small>Ask about a date</small>}
+        <small>Every square is open</small>
         <button disabled={!index} aria-label="Previous month" onClick={() => setIndex(index - 1)}>
           <ChevronLeft />
         </button>

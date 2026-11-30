@@ -50,7 +50,7 @@ export function ArtistCalendarWorkspace({
         </dl>}
         monthCount={6}
       />
-      <aside data-theme="cream" aria-live="polite" aria-atomic="true" className="h-fit rounded-ds-2xl border border-border bg-page p-5 text-ink xl:sticky xl:top-6">
+      <aside aria-live="polite" aria-atomic="true" className="h-fit rounded-ds-2xl border border-border bg-page p-5 text-ink xl:sticky xl:top-6">
         <p className="font-ds-mono text-xs tracking-widest uppercase text-text-secondary">Selected date</p>
         <h2 className="mt-3 border-b border-border-strong pb-4 font-ds-display text-3xl leading-none font-extrabold uppercase">{formatSelectedDate(selectedDate)}</h2>
         <CalendarActivityList items={selectedActivities} emptyMessage="No shows or Backstage activity on this date." />

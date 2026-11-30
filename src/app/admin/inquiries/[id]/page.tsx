@@ -70,7 +70,7 @@ export default async function AdminInquiryDetailPage({
         <div>
           <p className="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Band</p>
           {row.bands ? (
-            <Link href={`/admin/bands/${row.bands.id}`} className="text-sm text-brand-text hover:underline">
+            <Link href={`/admin/bands/${row.bands.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
               {row.bands.name}
             </Link>
           ) : <p className="text-sm text-ink">—</p>}
@@ -80,7 +80,7 @@ export default async function AdminInquiryDetailPage({
         <div>
           <p className="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Venue</p>
           {row.venues ? (
-            <Link href={`/admin/venues/${row.venues.id}`} className="text-sm text-brand-text hover:underline">
+            <Link href={`/admin/venues/${row.venues.id}`} className="text-sm text-ink underline underline-offset-2 hover:underline">
               {row.venues.name}
             </Link>
           ) : <p className="text-sm text-ink">—</p>}

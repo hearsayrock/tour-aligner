@@ -19,7 +19,7 @@ export function DockAvatar({
 }) {
   return (
     <span
-      className={`relative flex size-10 shrink-0 items-center justify-center overflow-hidden border border-black/5 text-sm font-semibold ${room ? 'rounded-xl bg-surface-2 text-text-secondary' : 'rounded-full bg-surface text-rust'}`}
+      className={`relative flex size-10 shrink-0 items-center justify-center overflow-hidden border border-black/5 text-sm font-semibold ${room ? 'rounded-xl bg-surface-2 text-text-secondary' : 'rounded-full bg-surface text-ink'}`}
     >
       {photo ? (
         <Image src={photo} alt="" fill sizes="40px" unoptimized className="object-cover" />
@@ -72,7 +72,7 @@ export function DockComposer({
       }}
       className="shrink-0 border-t border-border bg-white px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-3"
     >
-      <div className="rounded-xl border border-border bg-surface p-2.5 transition-shadow focus-within:border-peach focus-within:ring-2 focus-within:ring-brand/10">
+      <div className="rounded-xl border border-border bg-surface p-2.5 transition-shadow focus-within:border-ink focus-within:ring-2 focus-within:ring-brand/10">
         <textarea
           aria-label={request ? 'Chat request message' : 'Message'}
           disabled={pending}

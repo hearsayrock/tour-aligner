@@ -146,6 +146,7 @@ export function ArtistShows({
       ) : (
         <>
           <div className="artist-show-poster">
+            <p className="artist-eyebrow artist-show-count">Shows · 0 upcoming</p>
             <h2>
               <span>Nothing </span>
               <span>on the </span>

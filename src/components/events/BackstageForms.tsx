@@ -121,7 +121,7 @@ export function BackstageSettingsForm({
               key={genre.id}
               type="button"
               onClick={() => toggleGenre(genre.id)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium ${selected ? 'border-brand bg-brand-tint' : 'border-border bg-white text-text-secondary'}`}
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium ${selected ? 'border-ink bg-surface-2' : 'border-border bg-white text-text-secondary'}`}
             >
               {genre.name}
             </button>

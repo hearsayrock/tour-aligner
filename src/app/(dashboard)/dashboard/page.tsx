@@ -27,7 +27,7 @@ async function DashboardActivity({ userId, activeIdentity, identities }: {
     console.error('Failed to load dashboard activity', error)
     return (
       <Card className="flex items-start gap-3 p-5" as="div">
-        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-tint-text" aria-hidden="true" />
+        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger-text" aria-hidden="true" />
         <div role="alert">
           <p className="font-semibold text-ink">Dashboard activity could not be loaded</p>
           <p className="mt-1 text-sm text-text-secondary">Refresh the page to try again.</p>

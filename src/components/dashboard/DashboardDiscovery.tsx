@@ -38,7 +38,7 @@ export function DashboardStartingPoint({ activity, activeIdentity, identities }:
       <div className="dashboard-feature-copy">
         <h2 id="dashboard-start-title">{title}</h2>
         <p>{description}</p>
-        {draft && mode === 'draft' && <strong className="text-peach">{draft.event.title}{draft.profileLabel && ` · ${draft.profileLabel}`}</strong>}
+        {draft && mode === 'draft' && <strong className="text-surface">{draft.event.title}{draft.profileLabel && ` · ${draft.profileLabel}`}</strong>}
         <div className="dashboard-feature-actions">
           <ButtonLink href={href}>{createsEvent && <Plus size={17} aria-hidden="true" />}{label}<ArrowRight size={17} aria-hidden="true" /></ButtonLink>
           {hasArtists && mode !== 'draft' && !createsEvent && <Link href="/events" className="feature-secondary">Browse Events<ArrowUpRight size={16} aria-hidden="true" /></Link>}
@@ -84,8 +84,8 @@ export function DashboardDiscoverySection({ discovery }: { discovery: DashboardD
         <p className="rounded-2xl border border-dashed border-border px-5 py-4 text-sm leading-6 text-text-secondary">{discovery.available ? 'Explore the directory to search by location and genre.' : 'Suggestions could not be loaded. You can still explore the directory.'}</p>
       )}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        {discovery.profileHint && <Link href={discovery.profileHint.href} className="text-xs leading-5 text-text-secondary underline decoration-sand-light underline-offset-4 hover:text-brand-tint-text">{discovery.profileHint.text}</Link>}
-        {discovery.event && <Link href={`/dashboard/backstage/${discovery.event.id}`} className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brand-tint-text">Invite artists<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
+        {discovery.profileHint && <Link href={discovery.profileHint.href} className="text-xs leading-5 text-text-secondary underline decoration-border-strong underline-offset-4 hover:text-ink">{discovery.profileHint.text}</Link>}
+        {discovery.event && <Link href={`/dashboard/backstage/${discovery.event.id}`} className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-ink">Invite artists<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
       </div>
     </section>
   )

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, type ReactNode } from 'react'
 import { MessageCircle } from 'lucide-react'
 import { prepareDockChat } from '@/app/actions/chat-dock'
 import { buttonBaseClass, cx } from '@/components/ui/primitives'
@@ -12,7 +12,7 @@ type Props = {
   targetKind: 'band' | 'venue'
   targetId: string
   targetName: string
-  buttonLabel?: string
+  buttonLabel?: ReactNode
   className?: string
   tone?: 'primary' | 'secondary' | 'ghost' | 'dark'
   iconOnly?: boolean
@@ -56,9 +56,9 @@ export function PrivateChatRequestButton({
         disabled={pending}
         onClick={openChat}
         className={cx(buttonBaseClass(tone), className)}
-        aria-label={iconOnly ? buttonLabel : undefined}
+        aria-label={iconOnly && typeof buttonLabel === 'string' ? buttonLabel : undefined}
         aria-busy={pending}
-        title={iconOnly ? buttonLabel : undefined}
+        title={iconOnly && typeof buttonLabel === 'string' ? buttonLabel : undefined}
       >
         {iconOnly ? <MessageCircle className="h-4 w-4" aria-hidden="true" /> : buttonLabel}
       </button>

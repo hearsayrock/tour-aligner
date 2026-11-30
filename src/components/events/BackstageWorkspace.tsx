@@ -207,7 +207,7 @@ export async function BackstageWorkspace({
                 <details>
                   <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-5 text-sm font-semibold text-ink">
                     <span className="flex items-center gap-2">
-                      <Settings className="h-4 w-4 text-brand-text" />
+                      <Settings className="h-4 w-4 text-text-secondary" />
                       Event settings
                     </span>
                     <SlidersHorizontal className="h-4 w-4 text-muted" />
@@ -222,7 +222,7 @@ export async function BackstageWorkspace({
                 <details>
                   <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-5 text-sm font-semibold text-ink">
                     <span className="flex items-center gap-2">
-                      <ClipboardList className="h-4 w-4 text-brand-text" />
+                      <ClipboardList className="h-4 w-4 text-text-secondary" />
                       Edit logistics
                     </span>
                     <SlidersHorizontal className="h-4 w-4 text-muted" />

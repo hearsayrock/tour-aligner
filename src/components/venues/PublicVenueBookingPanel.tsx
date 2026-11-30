@@ -104,11 +104,11 @@ export function PublicVenueBookingPanel({
       <section className="rounded-[28px] border border-border bg-white p-6 shadow-[0_18px_42px_rgba(17,17,17,0.05)] sm:p-8">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-text">Availability</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-text-secondary">Availability</p>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight text-ink-black">Booking calendar</h2>
           </div>
           <div className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-page px-3 text-xs font-semibold text-text-secondary">
-            <CalendarDays className="h-4 w-4 text-brand-text" />
+            <CalendarDays className="h-4 w-4 text-text-secondary" />
             Next six months
           </div>
         </div>
@@ -176,7 +176,7 @@ export function PublicVenueBookingPanel({
 
       <section className="rounded-[28px] border border-border bg-white p-6 shadow-[0_18px_42px_rgba(17,17,17,0.05)] sm:p-8">
         <div className="mb-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-text">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-text-secondary">
             Private chat
           </p>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-ink-black">Start the booking conversation</h2>
@@ -209,14 +209,14 @@ export function PublicVenueBookingPanel({
         ) : isSignedIn && userBands.length === 0 ? (
           <p className="text-sm text-muted">
             You need an artist profile to message this venue.{' '}
-            <Link href="/dashboard/bands/new" className="text-brand-text hover:underline">
+            <Link href="/dashboard/bands/new" className="text-ink underline underline-offset-2 hover:underline">
               Create one
             </Link>
             .
           </p>
         ) : (
           <p className="text-sm text-muted">
-            <Link href={`/login?redirectTo=/venues/${venueSlug}`} className="text-brand-text hover:underline">
+            <Link href={`/login?redirectTo=/venues/${venueSlug}`} className="text-ink underline underline-offset-2 hover:underline">
               Sign in
             </Link>{' '}
             to message this venue.

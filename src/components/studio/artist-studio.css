@@ -207,10 +207,89 @@
   gap: var(--tads-space-4);
 }
 .artist-hero h1 {
-  font: var(--ta-name-weight) clamp(2.75rem, min(var(--ta-fit), 18svh), 11rem)/0.95 var(--ta-name);
+  font: var(--ta-name-weight) clamp(4rem, min(calc(35rem / var(--artist-name-fit)), calc(36svh / var(--artist-name-lines))), 14rem)/0.84 var(--ta-name);
   text-transform: var(--ta-case);
   overflow-wrap: anywhere;
-  letter-spacing: -0.035em;
+}
+.artist-hero h1 span {
+  display: block;
+}
+.artist-hero .studio-kicker {
+  color: var(--ta-accent);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  margin-bottom: var(--tads-space-3);
+}
+.artist-hero .studio-tagline {
+  font-size: clamp(1.125rem, 2cqw, 1.375rem);
+  font-weight: 400;
+}
+/* One scrim, tinted from the artist's background so any palette keeps text readable. */
+.artist-hero > .studio-art::after {
+  background: linear-gradient(90deg, var(--ta-bg), color-mix(in srgb, var(--ta-bg) 45%, transparent) 52%, color-mix(in srgb, var(--ta-bg) 28%, transparent));
+}
+.artist-next-show {
+  display: none;
+  align-items: center;
+  gap: var(--tads-space-3);
+  width: 100%;
+  padding: var(--tads-space-2) var(--tads-space-4) var(--tads-space-2) var(--tads-space-2);
+  text-align: left;
+  border: 1px solid var(--artist-edge);
+  border-radius: var(--tads-radius-2xl);
+  background: color-mix(in srgb, var(--ta-surface) 78%, transparent);
+  backdrop-filter: blur(12px);
+}
+.artist-next-show > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.artist-next-show small {
+  display: block;
+  font: 600 0.75rem/1.4 var(--font-jetbrains-mono, var(--tads-font-mono));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ta-muted);
+}
+.artist-next-date {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  text-align: center;
+  border-radius: var(--tads-radius-xl);
+  background: var(--ta-accent);
+  color: var(--ta-on-accent);
+}
+.artist-next-date small {
+  color: inherit;
+  font-size: 0.625rem;
+}
+.artist-next-date strong {
+  font: 800 1.625rem/0.9 var(--font-barlow-condensed, var(--tads-font-display));
+}
+.artist-next-date[data-empty] {
+  background: var(--ta-surface-alt);
+  color: var(--ta-text);
+}
+.artist-actions :is(button, a) {
+  min-height: 3.5rem;
+  padding-inline: var(--tads-space-8);
+  border-color: var(--ta-text);
+  font-size: 1.25rem;
+}
+.artist-actions :is(button, a):not(.artist-book) {
+  background: transparent;
+  color: var(--ta-text);
+}
+.artist-narrow-only {
+  display: none;
+}
+.studio-root[data-kind='artist'] .studio-head-action:last-child {
+  background: var(--ta-accent);
+  color: var(--ta-on-accent);
+  border-color: var(--ta-text);
 }
 .artist-hero .studio-chips,
 .artist-hero .studio-actions,
@@ -340,10 +419,7 @@
 }
 /* Reserve the dimensions of the provider's own visible player. */
 body:has([data-music-source='spotify_url']) {
-  --artist-embed-height: 152px;
-}
-body:has([data-spotify-collection]) {
-  --artist-embed-height: 352px;
+  --artist-embed-height: 80px;
 }
 body:has([data-music-source='apple_music_url']) {
   --artist-embed-height: 175px;
@@ -429,7 +505,96 @@ body:has([data-music-source='youtube_url']) {
 .artist-other-services a:hover {
   background: var(--ta-surface-alt);
 }
+/* Music tab: a plain ground, one big title, then the list. */
+.studio-root[data-kind='artist'] .studio-page[data-tab='music'] > .studio-art {
+  display: none;
+}
+.studio-root[data-kind='artist'] .studio-page[data-tab='music'] .studio-page-body {
+  max-width: 55rem;
+}
+.studio-root[data-kind='artist'] .studio-page[data-tab='music'] .studio-page-content > h2 {
+  font-size: clamp(5.25rem, 12cqw, 7.5rem);
+  line-height: var(--ta-heading-leading);
+  text-transform: var(--ta-heading-case);
+}
+.artist-eyebrow {
+  font: 600 0.75rem/1.4 var(--font-jetbrains-mono, var(--tads-font-mono));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ta-muted);
+}
+.artist-music {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--tads-space-4);
+}
+.artist-music-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tads-space-3);
+  width: 100%;
+}
+.studio-root[data-kind='artist'] .artist-accent {
+  background: var(--ta-accent);
+  color: var(--ta-on-accent);
+  border-color: var(--ta-text);
+}
+.studio-root[data-kind='artist'] .artist-outline {
+  background: transparent;
+  color: var(--ta-text);
+  border-color: var(--ta-text);
+}
+.artist-tracks {
+  width: 100%;
+}
+.artist-tracks li {
+  display: flex;
+  align-items: center;
+  gap: var(--tads-space-3);
+  min-height: 3.75rem;
+  padding-inline: var(--tads-space-3);
+  border-top: 1px solid var(--ta-surface-alt);
+}
+.artist-tracks li:last-child {
+  border-bottom: 1px solid var(--ta-surface-alt);
+}
+.artist-tracks li > span {
+  width: var(--tads-space-6);
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--ta-muted);
+}
+.artist-tracks li > :is(button, div) {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--tads-space-2);
+  text-align: left;
+}
+.artist-tracks strong,
+.artist-tracks small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.artist-tracks small {
+  font-size: 0.75rem;
+  color: var(--ta-muted);
+}
+.artist-tracks a {
+  display: grid;
+  place-items: center;
+  width: var(--tads-space-10);
+  height: var(--tads-space-10);
+}
 @container (min-width:761px) {
+  /* A long side column scrolls, so it never pushes the name and buttons below the fold. */
+  .studio-canvas:not([data-editor='true']):not([data-layout='centered'], [data-layout='cover']) .artist-hero .studio-facts {
+    max-height: calc(100svh - var(--artist-bottom) - 7rem);
+    overflow-y: auto;
+  }
   [data-layout='poster'] .artist-hero > .studio-art {
     mask-image: linear-gradient(to right, transparent, var(--tads-ink-black) 24%);
   }
@@ -463,11 +628,50 @@ body:has([data-music-source='youtube_url']) {
     grid-column: 1;
     grid-row: auto;
   }
-  .artist-hero .studio-facts {
+  /* The side column's facts stay off the phone home screen, except while editing. */
+  .studio-root[data-kind='artist'] .studio-canvas:not([data-editor='true']) .artist-hero .studio-facts {
+    display: none;
+  }
+  .studio-root[data-kind='artist'] .studio-canvas[data-editor='true'] .artist-hero .studio-facts,
+  .studio-root[data-kind='artist'] .studio-canvas[data-editor='true'] .artist-hero .studio-facts > * {
     display: grid;
   }
-  .studio-root[data-kind='artist'] .studio-canvas .artist-hero .studio-facts > * {
-    display: grid;
+  .artist-hero h1 {
+    font-size: clamp(3.5rem, calc(90cqw / var(--artist-name-fit)), 8.25rem);
+  }
+  .artist-hero > .studio-art::after {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ta-bg) 60%, transparent), transparent 22%, transparent 32%, color-mix(in srgb, var(--ta-bg) 92%, transparent) 62%, var(--ta-bg) 76%);
+  }
+  .artist-next-show {
+    display: flex;
+  }
+  .artist-actions .artist-book {
+    flex: 1;
+  }
+  .artist-actions :is(button, a) {
+    min-height: var(--tads-space-12);
+    white-space: nowrap;
+    padding-inline: var(--tads-space-4);
+    font-size: 1.125rem;
+  }
+  .artist-actions .artist-narrow-only {
+    display: revert;
+  }
+  .artist-actions .artist-wide-only {
+    display: none;
+  }
+  .studio-root[data-kind='artist'] .studio-frame:not([data-dock]) .studio-canvas {
+    --artist-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  /* Full-width pill tab bar. */
+  .studio-root[data-kind='artist'] .studio-head > nav {
+    width: calc(100% - var(--tads-space-8));
+    max-width: none;
+    padding: var(--tads-space-2);
+  }
+  .studio-root[data-kind='artist'] .studio-head > nav button {
+    flex: 1;
+    min-height: var(--tads-space-12);
   }
   [data-layout='right'] .artist-hero-body {
     grid-column: 1;
@@ -514,4 +718,590 @@ body:has([data-music-source='youtube_url']) {
   body:has(.studio-root[data-kind='artist'] [data-dock]) .chat-dock[data-collapsed='true'] {
     bottom: calc(9.25rem + var(--artist-mobile-player-height, 0px) + env(safe-area-inset-bottom));
   }
+  /* On a visited artist page the collapsed chat sits under Share, clear of the hero buttons. */
+  body:has(.studio-root[data-kind='artist']:not([data-editing]) .studio-canvas) .chat-dock[data-collapsed='true'] {
+    top: 4.5rem;
+    bottom: auto;
+  }
+}
+
+/* Open player: one slim row. The provider's own player names the track, so the dock's title steps aside.
+   Controls sit on the left, clear of the chat panel at the bottom right. */
+.artist-dock[data-open] .artist-dock-controls {
+  flex: none;
+  width: auto;
+}
+.artist-dock[data-open] .artist-now > :not(:last-child),
+.artist-dock[data-open] .artist-other-services {
+  display: none;
+}
+.artist-dock[data-open] .artist-now {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tads-space-10);
+  height: var(--tads-space-10);
+}
+.artist-dock[data-open] .artist-service-player {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  max-width: 40rem;
+}
+@container (max-width:760px) {
+  .artist-dock[data-open] {
+    flex-direction: row;
+    align-items: center;
+  }
+  .artist-dock[data-open] .artist-dock-controls {
+    flex-direction: column;
+  }
+  .artist-dock[data-open] .artist-transport {
+    display: none;
+  }
+}
+
+/* Music tab: durations, the playing row, and a provider's own song list. */
+.artist-tracks time {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ta-muted);
+}
+.artist-tracks li[data-current] {
+  background: var(--ta-surface);
+  border-radius: var(--tads-radius-xl);
+}
+.artist-tracks li[data-current] strong {
+  color: var(--ta-accent);
+}
+.artist-service-list {
+  width: 100%;
+  height: 22rem;
+  border: 0;
+  border-radius: var(--tads-radius-xl);
+}
+/* Apple preview player: one row. */
+.artist-preview {
+  gap: var(--tads-space-3);
+}
+.studio-frame .artist-preview {
+  height: auto;
+  min-height: 5.25rem;
+}
+.artist-preview-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tads-space-12);
+  height: var(--tads-space-12);
+  border-radius: var(--tads-radius-full);
+  background: var(--ta-accent);
+  color: var(--ta-on-accent);
+}
+.artist-preview-now {
+  flex: 1;
+  max-width: 32rem;
+  min-width: 0;
+}
+.artist-preview-now strong {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.artist-preview-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tads-space-1);
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: var(--ta-muted);
+}
+.artist-preview-credit:hover {
+  color: var(--ta-text);
+  text-decoration: underline;
+}
+.artist-preview-now progress {
+  display: block;
+  width: 100%;
+  height: var(--tads-space-1);
+  appearance: none;
+  background: var(--ta-surface-alt);
+}
+.artist-preview-now progress::-webkit-progress-bar {
+  background: var(--ta-surface-alt);
+}
+.artist-preview-now progress::-webkit-progress-value {
+  background: var(--ta-accent);
+}
+.artist-preview-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tads-space-10);
+  height: var(--tads-space-10);
+}
+@container (max-width:760px) {
+  .artist-preview {
+    flex-direction: row;
+  }
+  .artist-preview .artist-transport {
+    display: none;
+  }
+}
+/* Signed-in visitors have the chat panel at the bottom right: keep the preview controls clear of it. */
+@media (min-width: 761px) {
+  body:has(.chat-dock) .artist-preview {
+    padding-right: 22rem;
+  }
+}
+
+.artist-preview-art {
+  flex: none;
+  width: var(--tads-space-12);
+  height: var(--tads-space-12);
+  border-radius: var(--tads-radius-md);
+}
+
+.studio-framed {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.studio-art .studio-framed img {
+  position: absolute;
+  max-width: none;
+}
+
+.artist-track-art {
+  flex: none;
+  width: var(--tads-space-12);
+  height: var(--tads-space-12);
+  border-radius: var(--tads-radius-md);
+}
+
+/* Shows tab: plain ground, poster headline with one accent word. */
+.studio-root[data-kind='artist'] .studio-page[data-tab='shows'] > .studio-art {
+  display: none;
+}
+.studio-root[data-kind='artist'] .studio-page .artist-show-poster .artist-show-count {
+  margin: 0 0 var(--tads-space-4);
+  color: var(--ta-accent);
+}
+.studio-page .artist-show-poster h2 span:last-child {
+  color: var(--ta-accent);
+  text-shadow: 4px 4px 0 var(--ta-text);
+}
+.studio-root[data-kind='artist'] .artist-show-ticker {
+  color: color-mix(in srgb, var(--ta-accent) 75%, var(--ta-bg));
+}
+/* The sticker: a light ring all the way round, plus the same offset shadow as the accent word. */
+.studio-root[data-kind='artist'] .artist-show-sticker {
+  border: 1.5px solid var(--ta-text);
+  box-shadow: 4px 4px 0 var(--ta-text);
+}
+/* About tab: plain ground, huge title, then cards. */
+.studio-root[data-kind='artist'] .studio-page[data-tab='about'] > .studio-art {
+  display: none;
+}
+.studio-root[data-kind='artist'] .studio-page[data-tab='about'] .studio-page-body {
+  max-width: 55rem;
+}
+.studio-root[data-kind='artist'] .studio-page[data-tab='about'] .studio-page-content > h2 {
+  font-size: clamp(5.25rem, 12cqw, 7.5rem);
+  line-height: var(--ta-heading-leading);
+  text-transform: var(--ta-heading-case);
+}
+.studio-root[data-kind='artist'] .artist-description {
+  max-width: 42rem;
+  font: 400 clamp(1.375rem, 2.6cqw, 1.625rem) / 1.35 var(--ta-body);
+  color: var(--ta-text);
+}
+.studio-root[data-kind='artist'] .artist-description[data-short='true'] {
+  font: 800 clamp(3.25rem, 7cqw, 4.5rem) / 0.9 var(--ta-heading);
+  color: var(--ta-accent);
+  text-transform: var(--ta-heading-case);
+}
+.artist-story {
+  max-width: 40rem;
+  margin-top: var(--tads-space-6);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.studio-root[data-kind='artist'] .studio-page h3.artist-eyebrow {
+  margin: var(--tads-space-10) 0 var(--tads-space-3);
+  font: 600 0.75rem/1.4 var(--font-jetbrains-mono, var(--tads-font-mono));
+  color: var(--ta-muted);
+}
+.artist-facts,
+.artist-members,
+.artist-photos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tads-space-3);
+}
+.artist-facts {
+  margin-top: var(--tads-space-8);
+}
+.artist-members,
+.artist-photos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.artist-facts > div,
+.artist-members li {
+  display: flex;
+  align-items: center;
+  gap: var(--tads-space-3);
+  padding: var(--tads-space-4);
+  border-radius: var(--tads-radius-2xl);
+  background: var(--ta-surface);
+}
+.artist-facts > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--tads-space-3);
+  row-gap: 0;
+}
+.artist-facts svg {
+  grid-row: span 2;
+  box-sizing: content-box;
+  padding: var(--tads-space-3);
+  border-radius: var(--tads-radius-full);
+  background: var(--ta-surface-alt);
+  color: var(--ta-accent);
+}
+.artist-facts dd {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.artist-members li {
+  padding: var(--tads-space-3);
+}
+.artist-members li > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tads-space-10);
+  height: var(--tads-space-10);
+  border-radius: var(--tads-radius-full);
+  background: var(--ta-accent);
+  color: var(--ta-on-accent);
+  font: 800 1.375rem/1 var(--ta-heading);
+  text-transform: uppercase;
+}
+.artist-members li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.artist-members strong,
+.artist-members small {
+  display: block;
+  line-height: 1.3;
+}
+.artist-members small {
+  color: var(--ta-muted);
+}
+.artist-photos button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--tads-radius-2xl);
+}
+.artist-photos img {
+  object-fit: cover;
+  transition: transform 0.2s;
+}
+.artist-photos button:hover img {
+  transform: scale(1.03);
+}
+.artist-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tads-space-2);
+}
+.artist-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tads-space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--tads-space-4);
+  border: 1px solid color-mix(in srgb, var(--ta-text) 30%, transparent);
+  border-radius: var(--tads-radius-full);
+  font-weight: 600;
+}
+.artist-signup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tads-space-4);
+  margin-top: var(--tads-space-12);
+  padding: var(--tads-space-6);
+  border-radius: var(--tads-radius-2xl);
+  background: var(--tads-surface);
+  color: var(--tads-ink);
+}
+.studio-root[data-kind='artist'] .artist-signup p {
+  color: var(--tads-ink);
+  max-width: 24rem;
+  margin-top: var(--tads-space-3);
+}
+@container (min-width: 760px) {
+  .artist-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .artist-members {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .artist-photos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .artist-signup {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+/* Share popup, in the artist's colours. */
+.studio-root[data-kind='artist'] .artist-sheet {
+  border-color: color-mix(in srgb, var(--ta-text) 16%, transparent);
+  border-radius: var(--tads-radius-2xl);
+  background: var(--ta-surface);
+  color: var(--ta-text);
+}
+.studio-root[data-kind='artist'] .artist-sheet > header {
+  border-bottom: 0;
+  background: var(--ta-surface);
+}
+.studio-root[data-kind='artist'] .artist-sheet h2 {
+  margin: 0;
+  color: var(--ta-text);
+  font-size: 2rem;
+}
+.studio-root[data-kind='artist'] .artist-sheet .studio-icon {
+  border-radius: var(--tads-radius-full);
+  background: var(--ta-surface-alt);
+}
+.artist-share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tads-space-3);
+}
+.artist-share figure {
+  overflow: hidden;
+  margin: 0 0 var(--tads-space-2);
+  border: 1px solid color-mix(in srgb, var(--ta-text) 16%, transparent);
+  border-radius: var(--tads-radius-2xl);
+  background: var(--ta-surface-alt);
+}
+.artist-share img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  background: var(--ta-bg);
+}
+.artist-share figcaption {
+  padding: var(--tads-space-3) var(--tads-space-4);
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+}
+.artist-share figcaption span {
+  color: var(--ta-text);
+  overflow-wrap: anywhere;
+}
+.artist-share-link {
+  display: flex;
+  gap: var(--tads-space-2);
+}
+.artist-share-link input {
+  flex: 1;
+  min-width: 0;
+  height: var(--tads-space-12);
+  padding: 0 var(--tads-space-4);
+  border-radius: var(--tads-radius-full);
+  background: var(--ta-surface-alt);
+  color: var(--ta-text);
+}
+.artist-share-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tads-space-2);
+}
+.studio-root[data-kind='artist'] .artist-share-ways > * {
+  text-transform: none;
+}
+@media (min-width: 480px) {
+  .artist-share-ways {
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  }
+}
+/* Editor bar: TourAligner's own chrome in cocoa, never the artist's colours. */
+.artist-bar {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: var(--tads-page);
+  color: var(--tads-ink);
+  border-bottom: 1px solid var(--tads-border);
+}
+.artist-bar-row,
+.artist-bar-tip {
+  display: flex;
+  align-items: center;
+  gap: var(--tads-space-2);
+  padding: var(--tads-space-2) clamp(var(--tads-space-3), 2vw, var(--tads-space-6));
+}
+.artist-bar-switch {
+  display: flex;
+  margin-inline-end: auto;
+  padding: var(--tads-space-1);
+  border-radius: var(--tads-radius-full);
+  background: var(--tads-surface);
+}
+.artist-bar-switch button,
+.artist-bar-settings,
+.artist-bar-round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tads-space-2);
+  min-height: var(--tads-space-10);
+  border-radius: var(--tads-radius-full);
+}
+.artist-bar-switch button {
+  padding-inline: var(--tads-space-3);
+  font: 800 1rem/1 var(--font-barlow-condensed, var(--tads-font-display));
+  text-transform: uppercase;
+}
+.artist-bar-switch button[aria-pressed='true'] {
+  background: var(--tads-brand);
+  color: var(--tads-on-brand);
+}
+.artist-bar-switch button {
+  min-height: var(--tads-space-8);
+}
+/* Settings and Publish/Done are the same height, with the same light edge. */
+.artist-bar-main {
+  min-height: var(--tads-space-10);
+  padding-block: 0;
+}
+.artist-bar-settings {
+  flex: none;
+  padding-inline: var(--tads-space-4);
+  border: 1.5px solid var(--tads-edge);
+  font-weight: 650;
+}
+.artist-bar-round {
+  width: var(--tads-space-10);
+  flex: none;
+}
+.artist-bar-tip {
+  background: var(--tads-surface);
+  border-top: 1px solid var(--tads-border);
+  font-size: 0.875rem;
+}
+.artist-bar-tip > svg {
+  flex: none;
+  color: var(--tads-brand);
+}
+.artist-bar-tip p {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 38rem) {
+  .artist-bar-settings {
+    width: var(--tads-space-10);
+    padding: 0;
+  }
+  .artist-bar-settings span,
+  .artist-bar-device {
+    display: none;
+  }
+  .artist-bar-switch button {
+    padding-inline: var(--tads-space-2);
+  }
+}
+/* Outlines: small caps tags, as in the prototype. */
+.studio-root[data-kind='artist'] .studio-edit-tag {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* Every artist popup wears the artist's colours: the app tokens inside it point at the page theme. */
+.studio-root[data-kind='artist'] .artist-sheet {
+  --tads-page: var(--ta-bg);
+  --tads-surface: var(--ta-surface);
+  --tads-surface-2: var(--ta-surface-alt);
+  --tads-field: var(--ta-surface-alt);
+  --tads-ink: var(--ta-text);
+  --tads-ink-strong: var(--ta-text);
+  --tads-text-secondary: var(--ta-muted);
+  --tads-text-subtle: var(--ta-muted);
+  --tads-muted: var(--ta-muted);
+  --tads-placeholder: var(--ta-muted);
+  --tads-border: color-mix(in srgb, var(--ta-text) 20%, transparent);
+  --tads-border-strong: color-mix(in srgb, var(--ta-text) 32%, transparent);
+  --tads-edge: var(--ta-text);
+  --studio-selected: var(--ta-accent);
+  --studio-on-selected: var(--ta-on-accent);
+}
+.studio-root[data-kind='artist'] .artist-sheet h3 {
+  color: var(--ta-text);
+}
+.artist-empty {
+  padding: var(--tads-space-3);
+  color: var(--ta-muted);
+}
+/* A section with nothing in it yet is just its tag. */
+.studio-root[data-kind='artist'] .studio-edit-section:has(> .studio-edit-tag:only-child) {
+  min-height: var(--tads-space-6);
+  outline: 0;
+}
+/* Done would drop a half filled show, so only "Add show" and close are offered. */
+.artist-sheet:has(.artist-show-form) .studio-sheet-done {
+  display: none;
+}
+.artist-phone-stage {
+  /* The rest of the screen under the editor bar. */
+  height: calc(100svh - 3.5rem - 1px);
+  padding: var(--tads-space-3);
+  background: var(--tads-page);
+}
+.studio-frame[hidden] {
+  display: none;
+}
+/* Hangs under the editor bar, lined up with its right edge. */
+.artist-bar-menu {
+  position: fixed;
+  inset: 3.5rem clamp(var(--tads-space-3), 2vw, var(--tads-space-6)) auto auto;
+  margin: 0;
+  padding: var(--tads-space-2);
+  border: 1px solid var(--tads-border-strong);
+  border-radius: var(--tads-radius-2xl);
+  background: var(--tads-surface);
+  color: var(--tads-ink);
+  box-shadow: var(--tads-shadow-hard-sm);
+}
+.artist-bar-menu button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--tads-space-3);
+  min-height: var(--tads-space-10);
+  padding-inline: var(--tads-space-3);
+  border-radius: var(--tads-radius-lg);
+  font-weight: 650;
+}
+.artist-bar-menu button:hover {
+  background: var(--tads-surface-2);
+}
+/* The pale red stays readable on cocoa. */
+.artist-bar-menu .artist-bar-danger {
+  color: var(--tads-danger-border);
 }

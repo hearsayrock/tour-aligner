@@ -15,7 +15,7 @@ interface ProfileFormProps {
 }
 
 const inputClass =
-  'w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-sand-light focus:outline-none focus:border-brand transition-colors'
+  'w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm placeholder-placeholder focus:outline-none focus:border-brand transition-colors'
 
 const ROLE_OPTIONS: { value: Profile['primary_role']; label: string; desc: string }[] = [
   { value: 'artist', label: 'Artist', desc: 'I book gigs for my band or project' },
@@ -147,7 +147,7 @@ export function ProfileForm({ profile, email, userId }: ProfileFormProps) {
                 </div>
               </>
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center text-sand-light group-hover:text-brand-text transition-colors">
+              <div className="absolute inset-0 flex items-center justify-center text-text-subtle group-hover:text-ink transition-colors">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                 </svg>
@@ -158,16 +158,16 @@ export function ProfileForm({ profile, email, userId }: ProfileFormProps) {
           </div>
           <div>
             <button type="button" onClick={() => fileInputRef.current?.click()}
-              className="text-sm font-medium text-brand-text hover:text-brand-text transition-colors">
+              className="text-sm font-medium text-ink hover:text-ink transition-colors">
               {displayAvatar ? 'Change photo' : 'Upload photo'}
             </button>
             {displayAvatar && (
               <button type="button" onClick={() => { setAvatarFile(null); setAvatarPreview(null); setRemoveAvatar(true) }}
-                className="block text-xs text-sand-light hover:text-red-400 transition-colors mt-1">
+                className="block text-xs text-text-subtle hover:text-red-400 transition-colors mt-1">
                 Remove
               </button>
             )}
-            <p className="text-xs text-sand-light mt-1">JPG, PNG or WebP</p>
+            <p className="text-xs text-text-subtle mt-1">JPG, PNG or WebP</p>
           </div>
         </div>
       </section>
@@ -183,11 +183,11 @@ export function ProfileForm({ profile, email, userId }: ProfileFormProps) {
         <div>
           <label className="block text-sm text-text-secondary mb-1.5">Email</label>
           <input type="email" value={email} readOnly
-            className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm text-sand-light cursor-not-allowed" />
-          <p className="text-xs text-sand-light mt-1">Email can be changed in Account Settings.</p>
+            className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2.5 text-sm text-text-subtle cursor-not-allowed" />
+          <p className="text-xs text-text-subtle mt-1">Email can be changed in Account Settings.</p>
         </div>
         <div>
-          <label className="block text-sm text-text-secondary mb-1.5">Phone <span className="text-sand-light">(optional)</span></label>
+          <label className="block text-sm text-text-secondary mb-1.5">Phone <span className="text-text-subtle">(optional)</span></label>
           <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
             className={inputClass} placeholder="+1 (555) 000-0000" />
         </div>
@@ -216,11 +216,11 @@ export function ProfileForm({ profile, email, userId }: ProfileFormProps) {
               onClick={() => setRole(opt.value)}
               className={`w-full text-left px-4 py-3 rounded-xl border transition-all ${
                 role === opt.value
-                  ? 'border-brand bg-brand/5'
+                  ? 'border-ink bg-surface-2'
                   : 'border-border hover:border-border-strong'
               }`}
             >
-              <span className={`text-sm font-medium block ${role === opt.value ? 'text-brand-text' : 'text-ink'}`}>
+              <span className={`text-sm font-medium block ${role === opt.value ? 'text-ink' : 'text-ink'}`}>
                 {opt.label}
               </span>
               <span className="text-xs text-muted">{opt.desc}</span>
