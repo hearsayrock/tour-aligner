@@ -11,6 +11,7 @@ const PUBLIC_PATHS = new Set([
   '/forgot-password',
   '/reset-password',
   '/terms',
+  '/privacy',
 ])
 
 function isPublicProfile(pathname: string) {
@@ -70,7 +71,7 @@ export async function middleware(request: NextRequest) {
 
   if (process.env.NODE_ENV === 'development' && pathname === '/design-review/calendar') return response
 
-  if (pathname.startsWith('/auth/') || pathname === '/terms' || isPublicProfile(pathname)) {
+  if (pathname.startsWith('/auth/') || pathname === '/terms' || pathname === '/privacy' || isPublicProfile(pathname)) {
     log('public')
     return response
   }

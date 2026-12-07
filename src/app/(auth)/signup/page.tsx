@@ -7,6 +7,7 @@ import {localReturn} from '@/lib/studio/return-path'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { OAuthButtons } from '@/components/auth/OAuthButtons'
+import { TERMS_DOCUMENT_VERSION } from '@/lib/legal'
 import { ProcessingOverlay } from '@/components/ui/ProcessingOverlay'
 
 export default function SignupPage(){return <Suspense><SignupForm/></Suspense>}
@@ -21,10 +22,16 @@ function SignupForm() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [checkEmail, setCheckEmail] = useState(false)
+  const [agreed, setAgreed] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
+
+    if (!agreed) {
+      setError('You must agree to the Terms and Conditions to create an account.')
+      return
+    }
 
     if (password !== confirmPassword) {
       setError('Passwords do not match.')
@@ -43,6 +50,8 @@ function SignupForm() {
         emailRedirectTo: window.location.origin+login,
         data: {
           full_name: name,
+          // The database records this acceptance when the account is created.
+          terms_document_version: TERMS_DOCUMENT_VERSION,
         },
       },
     })
@@ -176,11 +185,33 @@ function SignupForm() {
             />
           </div>
 
+          <div className="flex items-start gap-2.5">
+            <input
+              id="terms"
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              required
+              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-brand"
+            />
+            <label htmlFor="terms" className="text-sm text-muted">
+              I agree to the{' '}
+              <Link
+                href="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink underline underline-offset-2"
+              >
+                Terms and Conditions
+              </Link>
+            </label>
+          </div>
+
           {error && <p className="text-sm text-danger-text">{error}</p>}
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !agreed}
             className="w-full bg-brand text-on-brand font-semibold rounded-lg py-2.5 text-sm hover:bg-brand-dim transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2"
           >
             {loading ? 'Creating account…' : 'Create account'}

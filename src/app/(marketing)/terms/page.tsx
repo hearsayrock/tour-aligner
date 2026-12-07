@@ -110,8 +110,6 @@ export function TermsDocument() {
 
         <h2 className={sectionHeading}>8. Contact</h2>
         <p className={paragraph}>Questions about these Terms may be directed to <a href="mailto:nate@touraligner.com" className="text-brand-text hover:underline">nate@touraligner.com</a>.</p>
-
-        <p className="mt-12 border-t border-border pt-6 text-sm italic leading-6 text-text-secondary">This document is a draft template and has not been reviewed by a licensed attorney. It should be reviewed by qualified legal counsel in your jurisdiction before publication, particularly regarding liability limitations, governing law, and compliance with applicable consumer protection or data privacy laws.</p>
     </article>
   )
 }
