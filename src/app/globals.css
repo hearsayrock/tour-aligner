@@ -22,6 +22,18 @@ body {
   color: var(--tads-ink);
 }
 
+/* No one-word last lines: headings share their words evenly, paragraphs avoid a lone last word.
+   In the base layer so a text-wrap utility on one element still wins. */
+@layer base {
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
 /* The quiet dashboard owns event creation when its starting card is visible.
    Keep navigation available while loading or if the dashboard fails to load. */
 .app-shell-layout:has([data-dashboard-create-event]) [data-nav-create-event] {
@@ -236,3 +248,11 @@ textarea {
 .auth-page h1 {font: 800 2.4rem/1 var(--font-barlow-condensed); text-transform: uppercase;}
 .auth-page > div > div:has(form) {border: 1px solid var(--tads-edge); border-radius: var(--tads-radius-2xl); box-shadow: var(--tads-shadow-hard);}
 @media (prefers-reduced-motion: reduce) { .app-shell-main {transition: none !important;} }
+
+/* On phones the header's chat button replaces the floating Chats pill. */
+@media (max-width: 767px) {
+  body:has(.workspace-mobile-bar) .chat-dock[data-collapsed='true'] {
+    display: none;
+  }
+}
+

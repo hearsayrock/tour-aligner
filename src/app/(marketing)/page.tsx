@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import {
+  ArrowRight,
   CalendarRange,
   CheckCircle2,
   Compass,
@@ -8,11 +9,12 @@ import {
   Radar,
 } from 'lucide-react'
 import { WaitlistButton } from '@/components/marketing/WaitlistButton'
+import { ButtonLink } from '@/components/ui/primitives'
 
 export const metadata: Metadata = {
   title: 'TourAligner',
   description:
-    'TourAligner helps independent artists build stronger booking profiles, join the launch waitlist, and get ready for a cleaner way to route tours and book live shows.',
+    'Create your free artist profile (EPK) now and join the waitlist for TourAligner, a simpler way for artists and venues to connect and book live shows.',
 }
 
 const pillars = [
@@ -74,7 +76,7 @@ const audiences = [
 
 function Hero() {
   return (
-    <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-cocoa pt-24">
+    <section className="relative isolate flex min-h-svh items-end overflow-hidden bg-cocoa pt-24">
       <Image
         src="/landing-hero-crowd.jpg"
         alt="Concert crowd raising their hands toward a lit stage"
@@ -93,22 +95,27 @@ function Hero() {
             Get ready for tour
           </h1>
 
-          <p className="mt-6 max-w-4xl text-lg leading-8 text-white/82 sm:text-xl lg:mt-[clamp(1.5rem,2.3svh,2.5rem)] lg:max-w-[clamp(56rem,48vw,76rem)] lg:text-[clamp(1.25rem,min(1.05vw,1.85svh),1.625rem)] lg:leading-[1.6]">
+          <p className="mt-6 max-w-4xl text-xl leading-8 text-white/82 sm:text-2xl sm:leading-[1.6] lg:mt-[clamp(1.5rem,2.3svh,2.5rem)] lg:max-w-[clamp(56rem,48vw,76rem)]">
             The problem with the current booking system is that there is no system.  With TourAligner your profile, venues, dates and messages are all in one place. Look, know, play the show.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:mt-[clamp(2rem,3svh,3rem)]">
-            <WaitlistButton
-              label="Join Wait List"
-              icon
-              className="min-h-[52px] px-6 py-3.5 lg:min-h-[clamp(3.25rem,5svh,4rem)] lg:px-[clamp(1.5rem,1.5vw,2.25rem)] lg:py-[clamp(0.875rem,1.3svh,1.125rem)] lg:text-[clamp(0.875rem,0.75vw,1.125rem)]"
-            />
+          <div className="mt-8 flex flex-col items-start gap-4 lg:mt-[clamp(2rem,3svh,3rem)]">
+            <ButtonLink
+              href="/signup"
+              className="min-h-[52px] px-6 py-3.5 lg:min-h-[clamp(3.25rem,5svh,4rem)] lg:px-[clamp(1.5rem,1.5vw,2.25rem)] lg:py-[clamp(0.875rem,1.3svh,1.125rem)] text-xl"
+            >
+              Create your free profile
+              <ArrowRight size={16} />
+            </ButtonLink>
+            <p className="text-base text-white/82 sm:text-lg">
+              Not ready yet? <WaitlistButton label="Join the waiting list" link /> and we’ll let you know when it’s time to book shows easier.
+            </p>
           </div>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-3 lg:mt-[clamp(2rem,3svh,3rem)] lg:gap-[clamp(0.75rem,0.8vw,1.25rem)]">
             {[
-              'Early access for independent artists',
-              'Build your artist profile before launch',
+              'Build your free EPK today',
+              'Easier booking, coming soon',
               'Torch the DM booking grind',
             ].map((item) => (
               <div
@@ -128,6 +135,61 @@ function Hero() {
   )
 }
 
+function WhereWeAre() {
+  return (
+    <section className="bg-surface py-20 sm:py-24">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="max-w-6xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand-text">
+            Where we&apos;re at
+          </p>
+          <h2 className="mt-4 max-w-5xl font-ds-display text-4xl font-extrabold leading-none tracking-tight text-ink sm:text-6xl">
+            Build your profile now. Book shows easier soon.
+          </h2>
+          <p className="mt-5 max-w-3xl text-xl font-semibold leading-snug text-ink sm:text-2xl">
+            The booking side of TourAligner isn’t open yet. Your artist profile is, and it’s free.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          <div className="flex flex-col rounded-ds-2xl border border-border bg-page p-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-text-secondary">
+              Right now
+            </p>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight text-ink-black">
+              Create your EPK, free
+            </h3>
+            <p className="mt-4 text-sm leading-7 text-text-secondary">
+              Build your artist profile with your music, photos, shows and links, then share one page instead of a pile of screenshots and DMs.
+            </p>
+            <div className="mt-6">
+              <ButtonLink href="/signup">
+                Create your free profile
+                <ArrowRight size={16} />
+              </ButtonLink>
+            </div>
+          </div>
+
+          <div className="flex flex-col rounded-ds-2xl border border-border bg-page p-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-text-secondary">
+              Coming soon
+            </p>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight text-ink-black">
+              Book shows without the runaround
+            </h3>
+            <p className="mt-4 text-sm leading-7 text-text-secondary">
+              When the full platform launches, artists and venues connect in one place. Check dates, message each other, and lock in the show without chasing replies.
+            </p>
+            <p className="mt-6 text-sm leading-7 text-text-secondary">
+              <WaitlistButton label="Join the waiting list" link className="text-ink" /> and we’ll let you know when it’s open.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function Pillars() {
   return (
     <section id="product" className="bg-page py-20 sm:py-24">
@@ -137,8 +199,11 @@ function Pillars() {
             Why it works
           </p>
           <h2 className="mt-4 max-w-5xl font-ds-display text-4xl font-extrabold leading-none tracking-tight text-ink sm:text-6xl">
-            Independent artists are doing more than making music. They’re chasing replies, sharing links, proving they belong on the bill, and trying to turn momentum into booked dates.
+            Independent artists are doing more than making music.
           </h2>
+          <p className="mt-5 max-w-3xl text-xl font-semibold leading-snug text-ink sm:text-2xl">
+            They’re chasing replies, sharing links, proving they belong on the bill, and trying to turn momentum into booked dates.
+          </p>
         </div>
 
         <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -236,7 +301,7 @@ function FinalCta() {
     <section className="bg-white pb-24 pt-20 sm:pb-28 sm:pt-16">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-ds-3xl border border-edge bg-cocoa px-6 py-12 text-white shadow-[0_28px_80px_rgba(17,17,17,0.14)] sm:px-10 sm:py-14">
-          <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="relative flex flex-col gap-8 xl:flex-row xl:items-end xl:justify-between">
             <div className="max-w-3xl">
               
               <h2 className="mt-4 font-[var(--font-barlow)] text-4xl font-black uppercase leading-[0.95] tracking-[-0.03em] text-white sm:text-5xl">
@@ -245,12 +310,14 @@ function FinalCta() {
               
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <WaitlistButton
-                label="Join Wait List"
-                icon
-                className="px-6 py-3.5"
-              />
+            <div className="flex flex-col items-start gap-4 xl:items-end">
+              <ButtonLink href="/signup" className="whitespace-nowrap px-6 py-3.5">
+                Create your free profile
+                <ArrowRight size={16} />
+              </ButtonLink>
+              <p className="text-base text-white/82">
+                Not ready yet? <WaitlistButton label="Join the waiting list" link />
+              </p>
             </div>
           </div>
         </div>
@@ -263,6 +330,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <WhereWeAre />
       <Pillars />
       <WorkflowSection />
       <AudienceSection />

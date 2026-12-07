@@ -42,7 +42,7 @@ function ProfileRow({
         href={studioHref}
         className="flex min-h-[104px] min-w-0 flex-1 items-center gap-4 px-5 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
       >
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-surface-2 text-text-secondary shadow-sm">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-sage-light text-cocoa shadow-sm">
           {profilePhotoUrl ? (
             <Image
               src={profilePhotoUrl}

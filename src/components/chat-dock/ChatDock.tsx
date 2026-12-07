@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
+  ArrowLeft,
   ChevronDown,
   ChevronUp,
   LoaderCircle,
@@ -27,7 +28,12 @@ import {
 import { createDockConversationCache } from '@/lib/chat-dock-cache'
 import { fetchDockConversation } from '@/lib/chat-dock-fetch'
 import { createClient } from '@/lib/supabase/client'
-import { subscribeChatDock, subscribeChatDockLocation } from '@/lib/chat-dock-events'
+import {
+  setChatDockSummary,
+  subscribeChatDock,
+  subscribeChatDockLocation,
+  subscribeChatInbox,
+} from '@/lib/chat-dock-events'
 import { DockNewChat } from './DockNewChat'
 import { DockThread } from './DockThread'
 import { DockWindow } from './DockWindow'
@@ -369,6 +375,49 @@ export function ChatDock({
   const unreadChats = inbox?.chats.filter((chat) => chat.unread && !chat.archived).length ?? 0
   const unreadBooking = inbox?.backstages.filter((room) => room.unread).length ?? 0
   const unread = unreadChats + unreadBooking
+
+  // Header buttons elsewhere on the page show the unread count and open the inbox.
+  useEffect(() => {
+    setChatDockSummary({ available: !hidden, unread })
+    return () => setChatDockSummary({ available: false, unread: 0 })
+  }, [hidden, unread])
+  useEffect(() => subscribeChatInbox(() => setExpanded(true)), [])
+
+  // On a phone each screen (inbox, then a chat) is one step in the browser history,
+  // so the back swipe goes from a chat to the list, then back to the page.
+  const depth = mobile && !hidden ? (activeWindow ? (expanded ? 2 : 1) : expanded ? 1 : 0) : 0
+  const pushedSteps = useRef(0)
+  const skipPop = useRef(false)
+  const activeRef = useRef(activeWindow)
+  useEffect(() => {
+    activeRef.current = activeWindow
+  })
+  useEffect(() => {
+    while (pushedSteps.current < depth) {
+      window.history.pushState({ chatDock: pushedSteps.current + 1 }, '', window.location.href)
+      pushedSteps.current += 1
+    }
+    if (pushedSteps.current > depth) {
+      const back = pushedSteps.current - depth
+      pushedSteps.current = depth
+      skipPop.current = true
+      window.history.go(-back)
+    }
+  }, [depth])
+  useEffect(() => {
+    function onBack() {
+      if (skipPop.current) {
+        skipPop.current = false
+        return
+      }
+      if (pushedSteps.current === 0) return
+      pushedSteps.current -= 1
+      if (activeRef.current) setActiveWindow(null)
+      else setExpanded(false)
+    }
+    window.addEventListener('popstate', onBack)
+    return () => window.removeEventListener('popstate', onBack)
+  }, [])
   const chats =
     inbox?.chats.filter(
       (chat) =>
@@ -576,7 +625,11 @@ export function ChatDock({
             aria-controls="chat-dock-content"
             onClick={() => setExpanded(!expanded)}
           >
-            {expanded ? <ChevronDown className="size-[18px]" /> : <ChevronUp className="size-[18px]" />}
+            {expanded ? (
+              mobile ? <ArrowLeft className="size-[18px]" /> : <ChevronDown className="size-[18px]" />
+            ) : (
+              <ChevronUp className="size-[18px]" />
+            )}
           </button>
         </div>
         <div id="chat-dock-content" className={expanded ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>

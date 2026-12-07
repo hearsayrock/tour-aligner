@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { EnvironmentBadge } from '@/components/layout/EnvironmentBadge'
 import { NavAccountMenu } from '@/components/ui/NavAccountMenu'
 import { SignedOutMobileMenu } from '@/components/marketing/SignedOutMobileMenu'
-import { WaitlistButton } from '@/components/marketing/WaitlistButton'
+import { ButtonLink } from '@/components/ui/primitives'
 import { isStagingEnvironment } from '@/lib/deployment-environment'
 
 export function Navbar({ userId }: { userId: string | null }) {
@@ -47,7 +47,9 @@ export function Navbar({ userId }: { userId: string | null }) {
               >
                 Sign in
               </Link>
-              <WaitlistButton label="Join Wait List" />
+              <ButtonLink href="/signup" className="min-h-10 shrink-0 whitespace-nowrap px-4 py-2 text-base">
+                Create profile
+              </ButtonLink>
             </>
           )}
         </nav>

@@ -11,6 +11,8 @@ type WaitlistButtonProps = {
   label?: string
   className?: string
   icon?: boolean
+  /** A plain underlined link instead of the orange button. */
+  link?: boolean
   onOpenChange?: (open: boolean) => void
 }
 
@@ -21,6 +23,7 @@ export function WaitlistButton({
   label = 'Join Wait List',
   className,
   icon = false,
+  link = false,
   onOpenChange,
 }: WaitlistButtonProps) {
   const [open, setOpen] = useState(false)
@@ -69,7 +72,9 @@ export function WaitlistButton({
           setModalOpen(true)
         }}
         className={cx(
-          'inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-bold text-on-brand transition-colors hover:bg-brand-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
+          link
+            ? 'font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-4'
+            : 'inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-bold text-on-brand transition-colors hover:bg-brand-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
           className
         )}
       >

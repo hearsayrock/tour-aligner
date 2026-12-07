@@ -2,14 +2,16 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { WaitlistButton } from '@/components/marketing/WaitlistButton'
+import { ButtonLink } from '@/components/ui/primitives'
 
 export function SignedOutMobileMenu() {
   const [open, setOpen] = useState(false)
 
   return (
     <div className="flex items-center gap-2 md:hidden">
-      <WaitlistButton label="Join Wait List" onOpenChange={(modalOpen) => modalOpen && setOpen(false)} />
+      <ButtonLink href="/signup" className="min-h-10 shrink-0 whitespace-nowrap px-4 py-2 text-base">
+        Create profile
+      </ButtonLink>
 
       <button
         onClick={() => setOpen((o) => !o)}

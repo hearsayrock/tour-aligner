@@ -28,12 +28,13 @@ Allowed exceptions, each with a one-line comment saying why:
 - HTML email templates and other places CSS variables cannot work. Copy the token's value from `tokens.json` and name the token in a comment.
 - Colours inside image or SVG files.
 
-## The app is neutral. Warm colours are for marketing.
+## The app is neutral, with a few warm touches. Warm colours are mostly for marketing.
 
 **This is the most important taste rule.** The product (dashboard, inbox, calendar, settings, events, venues, admin, sign-in) must read as clean white, gray and ink with one spot of orange. It must not look vintage, beige or brown.
 
 - **Use the Light theme in the app.** That is the default: set no `data-theme` at all. Do not add `data-theme="cream"` or `data-theme="cocoa"` to any app screen, layout, sidebar, header or panel. Those two are for marketing pages and decks, and only when the designer asks.
-- **These tokens are marketing only.** Do not use them in app screens: `cream`, `cocoa`, `cocoa-2`, `peach`, `terracotta`, `rust`, `sand`, `sand-light`, `sage-light`, `warm-border`, `warm-text`.
+- **These tokens are marketing only, apart from the touches below.** Do not use them in app screens: `cream`, `cocoa`, `cocoa-2`, `peach`, `terracotta`, `rust`, `sand`, `sand-light`, `sage-light`, `warm-border`, `warm-text`.
+- **Approved warm touches in the app (designer's call, Dec 2026).** Keep them small and few. The sidebar's selected row is `sand-light`, its group labels are `warm-text` and its right edge is `sand-light`. The line under page titles is `sand`. Profile icon tiles (Your Studios, the profile picker) are `sage-light` with a `cocoa` icon. Add another only when the designer asks. Never a page ground, panel, band, button or large fill, and never more than one new warm element per screen.
 - **`brand` orange means "do this".** The one primary button on a view, and little else. Selected navigation, tabs and rows use neutrals (`ink`, `surface-2`, `border-strong`).
 - **`brand-text` is not a decoration colour.** Eyebrows, labels, icons, headings and counts use `ink`, `text-secondary` or `text-subtle`. Use `brand-text` only where something must read as an orange link.
 - **`brand-tint` is rare.** Brand badges and one small highlight. Never a panel, band, card or selected state.

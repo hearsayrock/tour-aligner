@@ -51,3 +51,35 @@ export function subscribeChatDockLocation(onOpen: (request: DockLocationRequest)
   receive()
   return () => window.removeEventListener('popstate', receive)
 }
+
+// Header buttons live outside the dock. They need to know that a dock exists, how
+// many conversations are unread, and how to open the inbox.
+const OPEN_INBOX_EVENT = 'touraligner:open-inbox'
+type DockSummary = { available: boolean; unread: number }
+let summary: DockSummary = { available: false, unread: 0 }
+const summaryListeners = new Set<() => void>()
+
+export function setChatDockSummary(next: DockSummary) {
+  if (next.available === summary.available && next.unread === summary.unread) return
+  summary = next
+  summaryListeners.forEach((listener) => listener())
+}
+
+export function subscribeChatDockSummary(listener: () => void) {
+  summaryListeners.add(listener)
+  return () => {
+    summaryListeners.delete(listener)
+  }
+}
+
+export const readChatDockSummary = () => summary
+export const emptyChatDockSummary: DockSummary = { available: false, unread: 0 }
+
+export function openChatInbox() {
+  window.dispatchEvent(new Event(OPEN_INBOX_EVENT))
+}
+
+export function subscribeChatInbox(onOpen: () => void) {
+  window.addEventListener(OPEN_INBOX_EVENT, onOpen)
+  return () => window.removeEventListener(OPEN_INBOX_EVENT, onOpen)
+}

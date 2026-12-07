@@ -46,7 +46,7 @@ export function ButtonLink({
 
 export function buttonBaseClass(tone: ButtonTone = 'primary') {
   return cx(
-    'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-[1.5px] px-5 py-2 font-ds-display text-base leading-none font-extrabold tracking-wide uppercase motion-safe:transition-[transform,box-shadow,background-color] motion-safe:hover:-translate-x-0.5 motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-hard-sm',
+    'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-[1.5px] px-5 py-2 font-ds-display text-lg leading-none font-extrabold tracking-wide uppercase motion-safe:transition-[transform,box-shadow,background-color] motion-safe:hover:-translate-x-0.5 motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-hard-sm',
     'focus-visible:outline-edge focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-50',
     buttonToneClass[tone]
   )

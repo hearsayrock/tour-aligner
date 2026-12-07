@@ -19,6 +19,7 @@ import {
   Search,
 } from 'lucide-react'
 import { IdentitySwitcher } from '@/components/dashboard/IdentitySwitcher'
+import { ChatHeaderButton } from '@/components/chat-dock/ChatHeaderButton'
 import { EnvironmentBadge } from '@/components/layout/EnvironmentBadge'
 import { NavAccountMenu } from '@/components/ui/NavAccountMenu'
 import { cx } from '@/components/ui/primitives'
@@ -300,7 +301,7 @@ export function DashboardNav({
         <button type="button" aria-label="Open navigation" aria-haspopup="dialog" className="workspace-icon-button" onClick={() => drawer.current?.showModal()}><Menu size={22} /></button>
         <Link href={homeHref} aria-label="TourAligner home"><Image src="/touraligner/brand/touraligner-logo.svg" alt="" width={126} height={35} priority /></Link>
         {showStagingBadge && <EnvironmentBadge />}
-        <div className="ml-auto"><NavAccountMenu {...accountProps} /></div>
+        <div className="ml-auto flex items-center gap-1"><ChatHeaderButton /><NavAccountMenu {...accountProps} /></div>
       </header>
       <dialog ref={drawer} className="workspace-drawer" aria-label="Workspace navigation"
         onClick={(event) => { if (event.target === event.currentTarget) drawer.current?.close() }}>
