@@ -14,6 +14,10 @@ export const typeSizes = Object.fromEntries(
   ),
 );
 
+export const fieldRadius = Number.parseFloat(
+  tokens.radius.tokens.find(({ name }) => name === 'radius-lg')!.value,
+);
+
 export const pillRadius = Number.parseFloat(
   tokens.radius.tokens.find(({ name }) => name === 'radius-full')!.value,
 );

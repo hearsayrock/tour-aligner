@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { cookies } from 'next/headers'
+import { insertBackstageReply } from '@/lib/backstage-message'
 import { createClient } from '@/lib/supabase/server'
 import { getManagedUserData } from '@/lib/managed-user-data'
 import {
@@ -19,13 +20,19 @@ import {
   isPrivateChatArchived,
 } from '@/lib/private-chat'
 import {
+  backstageDockMessage,
+  DOCK_MESSAGE_PAGE_SIZE,
+  isDockMessageCursor,
+  type DockMessageCursor,
+  type DockSelection,
+  type DockConversation,
   canChatInBackstage,
   hasUnreadBackstage,
   type ChatProfile,
   type DockBackstage,
   type DockPrivateChat,
 } from '@/lib/chat-dock'
-import type { PrivateChatThread } from '@/types/database'
+import type { BackstageMessage, PrivateChatMessage, PrivateChatThread } from '@/types/database'
 
 export async function getChatDockContext() {
   const supabase = await createClient()
@@ -74,34 +81,7 @@ export async function requireChatDockContext(expectedIdentity: string) {
       data: { user },
     } = await supabase.auth.getUser()
     if (!user) throw new ChatDockAccessError('Sign in to use chats.')
-    const profile =
-      selected.kind === 'band'
-        ? await supabase
-            .from('bands')
-            .select('id, name, slug')
-            .eq('id', selected.id)
-            .eq('user_id', user.id)
-            .eq('is_active', true)
-            .maybeSingle()
-        : await supabase
-            .from('venues')
-            .select('id, name, slug')
-            .eq('id', selected.id)
-            .eq('claimed_by_user_id', user.id)
-            .eq('is_active', true)
-            .maybeSingle()
-    if (profile.error || !profile.data)
-      throw new ChatDockAccessError('Your selected profile changed. Reopen the chat to continue.')
-    return {
-      supabase,
-      userId: user.id,
-      identity: {
-        kind: selected.kind,
-        id: profile.data.id,
-        name: profile.data.name,
-        href: `/${selected.kind === 'band' ? 'bands' : 'venues'}/${profile.data.slug}`,
-      },
-    }
+    return requireOwnedChatProfile(supabase, user.id, selected)
   }
   // No explicit selection can still resolve to a single managed profile. Keep
   // the existing resolution rules for that case and for stale selection cookies.
@@ -111,6 +91,41 @@ export async function requireChatDockContext(expectedIdentity: string) {
     throw new ChatDockAccessError('Your selected profile changed. Reopen the chat to continue.')
   }
   return { ...context, identity: context.identity }
+}
+
+export async function requireOwnedChatProfile(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  selected: Pick<ManagedIdentity, 'kind' | 'id'>
+) {
+  const profile =
+    selected.kind === 'band'
+      ? await supabase
+          .from('bands')
+          .select('id, name, slug')
+          .eq('id', selected.id)
+          .eq('user_id', userId)
+          .eq('is_active', true)
+          .maybeSingle()
+      : await supabase
+          .from('venues')
+          .select('id, name, slug')
+          .eq('id', selected.id)
+          .eq('claimed_by_user_id', userId)
+          .eq('is_active', true)
+          .maybeSingle()
+  if (profile.error || !profile.data)
+    throw new ChatDockAccessError('Your selected profile changed. Reopen the chat to continue.')
+  return {
+    supabase,
+    userId,
+    identity: {
+      kind: selected.kind,
+      id: profile.data.id,
+      name: profile.data.name,
+      href: `/${selected.kind === 'band' ? 'bands' : 'venues'}/${profile.data.slug}`,
+    },
+  }
 }
 
 type Context = Awaited<ReturnType<typeof requireChatDockContext>>
@@ -264,6 +279,95 @@ export async function loadDockBackstages(
       }
     })
     .sort((a, b) => (b.lastMessageAt ?? b.date).localeCompare(a.lastMessageAt ?? a.date))
+}
+
+export async function loadMessages(
+  context: Context,
+  kind: DockSelection['kind'],
+  id: string,
+  cursor?: DockMessageCursor
+) {
+  if (cursor && !isDockMessageCursor(cursor)) throw new Error('Could not load messages. Try again.')
+  let query = context.supabase
+    .from(kind === 'private' ? 'private_chat_messages' : 'backstage_messages')
+    .select('*')
+    .eq(kind === 'private' ? 'thread_id' : 'event_id', id)
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .limit(DOCK_MESSAGE_PAGE_SIZE + 1)
+  if (cursor)
+    query = query.or(
+      `created_at.lt.${cursor.createdAt},and(created_at.eq.${cursor.createdAt},id.lt.${cursor.id})`
+    )
+  const { data, error } = await query
+  if (error) throw new Error('Could not load messages. Try again.')
+  const rows = (data ?? []) as Array<PrivateChatMessage | BackstageMessage>
+  const page = rows.slice(0, DOCK_MESSAGE_PAGE_SIZE).reverse()
+  const oldest = page[0]
+  return {
+    messages: page,
+    hasMoreMessages: rows.length > DOCK_MESSAGE_PAGE_SIZE,
+    nextCursor: oldest ? { createdAt: oldest.created_at, id: oldest.id } : null,
+  }
+}
+
+export async function loadBackstageConversation(
+  context: Context,
+  eventId: string,
+  cursor?: DockMessageCursor
+): Promise<Extract<DockConversation, { kind: 'backstage' }>> {
+  const [backstage] = await loadDockBackstages(context, eventId)
+  if (!backstage) throw new ChatDockAccessError('This Backstage is not available for the selected profile.')
+  // User-level RLS can grant access through another managed profile. Enforce the
+  // selected profile's membership before returning any room messages.
+  if (!backstage.canChat)
+    return {
+      kind: 'backstage',
+      backstage,
+      messages: [],
+      artistNames: {},
+      hasMoreMessages: false,
+      nextCursor: null,
+    }
+  const [page, memberships] = await Promise.all([
+    loadMessages(context, 'backstage', eventId, cursor),
+    context.supabase
+      .from('event_artist_memberships')
+      .select('band_id, bands(name)')
+      .eq('event_id', eventId),
+  ])
+  if (memberships.error) throw new Error('Could not load Backstage messages. Try again.')
+  const artistNames = Object.fromEntries(
+    ((memberships.data ?? []) as unknown as Array<{ band_id: string; bands: { name: string } | null }>).map(
+      (row) => [row.band_id, row.bands?.name ?? 'Artist']
+    )
+  )
+  return {
+    kind: 'backstage',
+    ...page,
+    backstage,
+    artistNames,
+    messages: (page.messages as BackstageMessage[]).map((message) =>
+      backstageDockMessage(message, context.identity, backstage.venueName, artistNames)
+    ),
+  }
+}
+
+// Both adapters supply an owned active identity. The event check also scopes
+// admin and multi-profile users, whose database visibility may be broader.
+export async function postBackstageMessage(
+  context: Context,
+  eventId: string,
+  text: string,
+  requestId?: string
+) {
+  const body = text.trim()
+  if (!body) throw new Error('Message cannot be empty.')
+  const [room] = await loadDockBackstages(context, eventId)
+  if (!room?.canChat) throw new ChatDockAccessError('This profile cannot post in this Backstage.')
+
+  await insertBackstageReply(context, eventId, body, requestId)
+  return room
 }
 
 export function toChatProfile(

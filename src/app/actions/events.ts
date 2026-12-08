@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { slugify } from '@/lib/events'
+import { postBackstageMessage } from '@/lib/chat-dock-server'
 import { ACTIVE_IDENTITY_COOKIE, resolveActiveIdentity, type ManagedIdentity } from '@/lib/managed-identity'
 import { normalizeEventPageLayout } from '@/components/events/event-page-config'
 import type { Event, EventArtistMembership, Json } from '@/types/database'
@@ -938,67 +939,17 @@ export async function sendBackstageMessage(input: {
   const { supabase, userId } = await getUserId()
   if (!userId) return { error: 'You must be signed in.' }
 
-  const body = normalizeText(input.body)
-  if (!body) return { error: 'Message cannot be empty.' }
-
-  const { data: event } = await supabase
-    .from('events')
-    .select('id, slug, venue_id, venues(claimed_by_user_id)')
-    .eq('id', input.eventId)
-    .single()
-
-  const rawVenue = Array.isArray(event?.venues) ? event?.venues[0] : event?.venues
-  const isVenueLeader = rawVenue?.claimed_by_user_id === userId
-
-  if (isVenueLeader && !input.bandId) {
-    const activeIdentity = await getActiveManagedIdentity(supabase, userId)
-    if (activeIdentity.kind !== 'venue' || activeIdentity.id !== event?.venue_id) {
-      return { error: 'Switch to the venue profile before posting as the venue.' }
-    }
-
-    const { error } = await supabase.from('backstage_messages').insert({
-      event_id: input.eventId,
-      sender_user_id: userId,
-      sender_kind: 'venue',
-      body,
-    })
-    if (error) return { error: error.message }
-    eventPaths(input.eventId, event?.slug)
+  const identity = await getActiveManagedIdentity(supabase, userId)
+  if (identity.kind === 'all') return { error: 'Select a profile before posting in Backstage.' }
+  if (identity.kind === 'band' ? input.bandId !== identity.id : !!input.bandId)
+    return { error: 'Switch to the profile you want to post from.' }
+  try {
+    const room = await postBackstageMessage({ supabase, userId, identity }, input.eventId, input.body)
+    eventPaths(input.eventId, room.slug)
     return { success: true }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'Could not send your message. Try again.' }
   }
-
-  if (!input.bandId) return { error: 'Choose an artist profile to message from.' }
-  const activeIdentity = await getActiveManagedIdentity(supabase, userId)
-  if (activeIdentity.kind !== 'band') {
-    return { error: 'Select one artist profile before posting in Backstage.' }
-  }
-  if (activeIdentity.id !== input.bandId) {
-    return { error: `You are currently acting as ${activeIdentity.name}. Switch identities before posting from another artist profile.` }
-  }
-
-  const { data: membership } = await supabase
-    .from('event_artist_memberships')
-    .select('id, status, bands(user_id)')
-    .eq('event_id', input.eventId)
-    .eq('band_id', input.bandId)
-    .single()
-
-  const rawBand = Array.isArray(membership?.bands) ? membership?.bands[0] : membership?.bands
-  if (!membership || rawBand?.user_id !== userId || !['accepted', 'removal_requested'].includes(membership.status)) {
-    return { error: 'Only accepted artists can post in Backstage.' }
-  }
-
-  const { error } = await supabase.from('backstage_messages').insert({
-    event_id: input.eventId,
-    sender_user_id: userId,
-    sender_kind: 'artist',
-    sender_band_id: input.bandId,
-    body,
-  })
-
-  if (error) return { error: error.message }
-  eventPaths(input.eventId, event?.slug)
-  return { success: true }
 }
 
 export async function markBackstageRead(eventId: string): Promise<ActionResult> {

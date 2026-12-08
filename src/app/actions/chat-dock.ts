@@ -6,12 +6,11 @@ import {
   loadDockPrivateChats,
   loadDockBackstages,
   toChatProfile,
+  loadMessages,
+  loadBackstageConversation,
 } from '@/lib/chat-dock-server'
 import {
-  backstageDockMessage,
   privateDockMessage,
-  DOCK_MESSAGE_PAGE_SIZE,
-  isDockMessageCursor,
   type DockMessageCursor,
   type ChatProfile,
   type DockConversation,
@@ -19,7 +18,7 @@ import {
   type DockResult,
   type DockSelection,
 } from '@/lib/chat-dock'
-import type { BackstageMessage, PrivateChatMessage } from '@/types/database'
+import type { PrivateChatMessage } from '@/types/database'
 
 function failure(error: unknown) {
   return {
@@ -28,35 +27,6 @@ function failure(error: unknown) {
   }
 }
 
-async function loadMessages(
-  context: Awaited<ReturnType<typeof requireChatDockContext>>,
-  kind: DockSelection['kind'],
-  id: string,
-  cursor?: DockMessageCursor
-) {
-  if (cursor && !isDockMessageCursor(cursor)) throw new Error('Could not load messages. Try again.')
-  let query = context.supabase
-    .from(kind === 'private' ? 'private_chat_messages' : 'backstage_messages')
-    .select('*')
-    .eq(kind === 'private' ? 'thread_id' : 'event_id', id)
-    .order('created_at', { ascending: false })
-    .order('id', { ascending: false })
-    .limit(DOCK_MESSAGE_PAGE_SIZE + 1)
-  if (cursor)
-    query = query.or(
-      `created_at.lt.${cursor.createdAt},and(created_at.eq.${cursor.createdAt},id.lt.${cursor.id})`
-    )
-  const { data, error } = await query
-  if (error) throw new Error('Could not load messages. Try again.')
-  const rows = (data ?? []) as Array<PrivateChatMessage | BackstageMessage>
-  const page = rows.slice(0, DOCK_MESSAGE_PAGE_SIZE).reverse()
-  const oldest = page[0]
-  return {
-    messages: page,
-    hasMoreMessages: rows.length > DOCK_MESSAGE_PAGE_SIZE,
-    nextCursor: oldest ? { createdAt: oldest.created_at, id: oldest.id } : null,
-  }
-}
 
 export async function getDockInbox(expectedIdentity: string): Promise<DockResult<DockInbox>> {
   try {
@@ -164,45 +134,7 @@ export async function getDockConversation(
         },
       }
     }
-    const [backstage] = await loadDockBackstages(context, selection.id)
-    if (!backstage) throw new Error('This Backstage is not available for the selected profile.')
-    // User-level RLS can grant access through another managed profile. Enforce the
-    // selected profile's membership before returning any room messages.
-    if (!backstage.canChat)
-      return {
-        data: {
-          kind: 'backstage',
-          backstage,
-          messages: [],
-          artistNames: {},
-          hasMoreMessages: false,
-          nextCursor: null,
-        },
-      }
-    const [page, memberships] = await Promise.all([
-      loadMessages(context, 'backstage', selection.id, cursor),
-      context.supabase
-        .from('event_artist_memberships')
-        .select('band_id, bands(name)')
-        .eq('event_id', selection.id),
-    ])
-    if (memberships.error) throw new Error('Could not load Backstage messages. Try again.')
-    const artistNames = Object.fromEntries(
-      ((memberships.data ?? []) as unknown as Array<{ band_id: string; bands: { name: string } | null }>).map(
-        (row) => [row.band_id, row.bands?.name ?? 'Artist']
-      )
-    )
-    return {
-      data: {
-        kind: 'backstage',
-        ...page,
-        backstage,
-        artistNames,
-        messages: (page.messages as BackstageMessage[]).map((message) =>
-          backstageDockMessage(message, context.identity, backstage.venueName, artistNames)
-        ),
-      },
-    }
+    return { data: await loadBackstageConversation(context, selection.id, cursor) }
   } catch (error) {
     return failure(error)
   }

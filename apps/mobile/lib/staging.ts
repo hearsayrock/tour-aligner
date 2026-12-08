@@ -1,15 +1,19 @@
-// Pin the Week 1 preview to the linked staging project, including on physical devices.
-const healthUrl = 'https://zdfmylywoewtncrnqvod.supabase.co/auth/v1/health';
+import 'react-native-url-polyfill/auto';
+import { createClient } from '@supabase/supabase-js';
+import * as SecureStore from 'expo-secure-store';
 
-export async function checkStaging(signal: AbortSignal) {
-  const publicKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-  if (!publicKey) throw new Error('Missing staging public key');
+const storage = {
+  getItem: SecureStore.getItemAsync,
+  setItem: (key: string, value: string) => SecureStore.setItemAsync(key, value, {
+    keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+  }),
+  removeItem: SecureStore.deleteItemAsync,
+};
 
-  const response = await fetch(healthUrl, {
-    signal,
-    headers: { apikey: publicKey, 'Cache-Control': 'no-cache' },
-  });
-  if (!response.ok || (await response.json()).name !== 'GoTrue') {
-    throw new Error('Staging health check failed');
-  }
-}
+const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+export const staging = key ? createClient('https://zdfmylywoewtncrnqvod.supabase.co', key, {
+  auth: {
+    storage, userStorage: storage, persistSession: true,
+    autoRefreshToken: true, detectSessionInUrl: false,
+  },
+}) : null;

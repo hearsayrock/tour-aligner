@@ -2,6 +2,28 @@
 
 Planning baseline: staging commit `9e9bc1d`, December 8, 2026. This is a proposed delivery plan. The estimates assume one experienced Expo engineer, one web/Supabase engineer, and part-time product, design, and device QA support.
 
+## Week 2 staging walkthrough
+
+The iPhone pilot uses Expo Go and the existing staging Supabase project `zdfmylywoewtncrnqvod`. The Next.js checkout serves the native API at `/api/mobile/v1`. Set `EXPO_PUBLIC_MOBILE_API_URL` in `apps/mobile/.env.local` to the origin serving those routes. For local development on trusted Wi-Fi, use the PC's private LAN IPv4 address and port. The phone sends its staging access token to that origin. Use HTTPS for a hosted API.
+
+From the repo root, run `npm run build` and `npm run start -- --hostname <PC-LAN-IP> --port 3100` with the staging web environment. In a second terminal run `npm --prefix apps/mobile run start -- --lan`. Scan the Expo QR code with the iPhone. The mobile account session is stored in the iOS Keychain. Reopening the app asks the signed-in user to choose a profile again.
+
+Staging inventory checked December 8, 2026. The following existing cases use one account that manages both a venue and artists, so account-level access alone would give the wrong answer.
+
+| Event | Selected profile | Membership and expected group-chat access |
+| --- | --- | --- |
+| Punk rock theater, August 21 | Capitol Theatre | Host venue, can read and post |
+| Punk rock theater, August 21 | Mattrix22 | Accepted artist, can read and post |
+| Punk rock theater, August 21 | Yellow F5 | Applied, room absent |
+| Test meeting Event, July 10 | Yellow F5 | Invited, invitation visible with no conversation or composer |
+| Friday night indie ball, June 5 | Yellow F5 | Removed, room absent |
+
+On December 8, the physical iPhone signed in with email and password. Yellow F5 could not see *Punk rock theater*. After switching to Mattrix22, the phone displayed the Capitol Theatre website post while the room was open. The website showed one reply from Mattrix22, and a read-only staging query confirmed one saved copy under that artist.
+
+After fully closing Expo Go, the iPhone returned to the profile picker without asking for a password. Yellow F5 had no listing for *Friday night indie ball* and saw the invitation notice for *Test meeting Event*. The test account had already accepted the current Terms. The missing and outdated Terms cases were exercised with API fixtures.
+
+Never Donts also has a removal-requested membership on *Friday night indie ball*, which retains group-chat access. Android, signed iOS builds, and closed-app notifications are deferred for this pilot.
+
 ## What the first release should deliver
 
 An artist can see their upcoming shows, open a show’s Backstage, receive a message from the venue while the app is closed, reply as the correct artist, and find the saved load-in and parking details when reception drops. The venue can use either the website or the app for the conversation. Both see the same messages and read state. Build this journey on a physical iPhone and Android phone before investing in the rest of the mobile product.

@@ -1,0 +1,55 @@
+import 'server-only'
+import { createClient } from '@supabase/supabase-js'
+import { NextResponse } from 'next/server'
+import type { Database } from '@/types/database'
+import { ChatDockAccessError } from '@/lib/chat-dock-server'
+import { TERMS_DOCUMENT_KEY, TERMS_DOCUMENT_VERSION } from '@/lib/legal'
+
+const stagingUrl = 'https://zdfmylywoewtncrnqvod.supabase.co'
+
+export class MobileError extends Error {
+  constructor(readonly status: number, message: string) { super(message) }
+}
+
+export const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export async function mobileResponse(run: () => Promise<unknown>) {
+  const headers = { 'Cache-Control': 'private, no-store' }
+  try {
+    return NextResponse.json(await run(), { headers })
+  } catch (error) {
+    const status = error instanceof MobileError ? error.status : error instanceof ChatDockAccessError ? 403 : 503
+    const message = error instanceof MobileError || error instanceof ChatDockAccessError
+      ? error.message : 'Could not reach Backstage. Try again.'
+    return NextResponse.json({ error: message }, { status, headers })
+  }
+}
+
+export async function requestObject(request: Request): Promise<Record<string, unknown>> {
+  const data: unknown = await request.json().catch(() => null)
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new MobileError(400, 'Invalid request.')
+  return data as Record<string, unknown>
+}
+
+export async function mobileAccount(request: Request) {
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL !== stagingUrl)
+    throw new MobileError(503, 'The mobile staging API is unavailable.')
+  const token = /^Bearer (\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1]
+  if (!token) throw new MobileError(401, 'Sign in to use Backstage.')
+  const supabase = createClient<Database>(stagingUrl, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  })
+  const { data, error } = await supabase.auth.getUser(token)
+  if (error && (!error.status || error.status >= 500)) throw new Error('Authentication unavailable')
+  if (error || !data.user) throw new MobileError(401, 'Sign in again to use Backstage.')
+  return { supabase, userId: data.user.id }
+}
+
+export async function acceptedTerms({ supabase, userId }: Awaited<ReturnType<typeof mobileAccount>>) {
+  const { data, error } = await supabase.from('legal_document_acceptances').select('id')
+    .eq('user_id', userId).eq('document_key', TERMS_DOCUMENT_KEY)
+    .eq('document_version', TERMS_DOCUMENT_VERSION).maybeSingle()
+  if (error) throw new Error('Terms check unavailable')
+  return Boolean(data)
+}

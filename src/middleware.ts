@@ -46,6 +46,8 @@ function chatReadError(response: NextResponse, error: string, status: number) {
 }
 
 export async function middleware(request: NextRequest) {
+  // Native routes validate a bearer token and the Terms directly, without web cookies.
+  if (request.nextUrl.pathname.startsWith('/api/mobile/v1/')) return NextResponse.next()
   const startedAt = performance.now()
   const sessionStartedAt = performance.now()
   const { response, supabase, user } = await updateSession(request)
