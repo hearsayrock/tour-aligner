@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "TourAligner Staging",
+    "slug": "ta-mobile-client",
+    "owner": "touraligner",
+    "version": "0.1.0",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e4eeb38a-3e9d-498a-becc-8a1fd13966d1"
+      }
+    }
+  }
+}
