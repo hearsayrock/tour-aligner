@@ -13,6 +13,8 @@ export function Button({ label, onPress, primary, disabled }: {
 export const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.page },
   content: { flexGrow: 1, padding: spacing['space-6'], gap: spacing['space-3'] },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing['space-2'] },
+  selected: { backgroundColor: colors['surface-2'], borderColor: colors.ink },
   group: { gap: spacing['space-3'] },
   thread: { padding: spacing['space-4'], gap: spacing['space-2'] },
   wordmark: { height: spacing['space-10'], width: spacing['space-10'] * (250 / 69), marginBottom: spacing['space-4'] },

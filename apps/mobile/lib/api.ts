@@ -28,27 +28,63 @@ export function apiOrigin() {
   return url.origin;
 }
 
-export async function api<T>(userId: string, path: string, body?: object, method = body ? 'POST' : 'GET'): Promise<T> {
-  const origin = apiOrigin();
-  const session = (await staging?.auth.getSession())?.data.session;
-  if (!session || session.user.id !== userId) throw new ApiError(401, 'Sign in again to use Backstage.');
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
-  try {
-    const response = await fetch(`${origin}/api/mobile/v1/${path}`, {
-      method,
-      headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
-      ...(body && { body: JSON.stringify(body) }),
-      signal: controller.signal,
-      redirect: 'error',
+type Session = NonNullable<Awaited<ReturnType<NonNullable<typeof staging>['auth']['getSession']>>['data']['session']>;
+let refreshing: { token: string; promise: Promise<Session | null> } | null = null;
+
+async function recoverSession(rejected: Session, endpoint: string) {
+  const auth = staging!.auth;
+  const current = (await auth.getSession()).data.session;
+  if (!current || current.user.id !== rejected.user.id) {
+    console.info(endpoint, '401: session ended or account changed');
+    return null;
+  }
+  if (current.access_token !== rejected.access_token) {
+    console.info(endpoint, '401: session already refreshed');
+    return current;
+  }
+  if (refreshing?.token !== rejected.access_token) {
+    const promise = auth.refreshSession().then(({ data, error }) => {
+      console.info(endpoint, error ? `401: refresh failed (${error.name}, ${error.status ?? 'no status'})` :
+        data.session ? '401: session refreshed' : '401: refresh returned no session');
+      if (error && (!error.status || error.status >= 500))
+        throw new Error('Could not refresh your session. Check your connection and try again.');
+      return data.session?.user.id === rejected.user.id ? data.session : null;
+    }).finally(() => {
+      if (refreshing?.token === rejected.access_token) refreshing = null;
     });
-    const data = await response.json();
-    if (!response.ok) throw new ApiError(response.status, data.error ?? 'Could not load Backstage.');
-    return data;
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    throw new Error('Could not reach the staging website. Check your connection and try again.');
-  } finally { clearTimeout(timeout); }
+    refreshing = { token: rejected.access_token, promise };
+  }
+  return refreshing.promise;
+}
+
+export async function api<T>(userId: string, path: string, body?: object, method = body ? 'POST' : 'GET'): Promise<T> {
+  const url = new URL(`${apiOrigin()}/api/mobile/v1/${path}`);
+  const endpoint = `${method} ${url.pathname}${url.searchParams.has('eventId') ? ' (event)' : ''}`;
+  let session = (await staging?.auth.getSession())?.data.session;
+  if (!session || session.user.id !== userId) throw new ApiError(401, 'Sign in again to continue.');
+  async function send(token: string) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(url.toString(), {
+        method, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        ...(body && { body: JSON.stringify(body) }), signal: controller.signal, redirect: 'error',
+      });
+      return { response, data: await response.json() };
+    } catch {
+      throw new Error('Could not reach the staging website. Check your connection and try again.');
+    } finally { clearTimeout(timeout); }
+  }
+  let result = await send(session.access_token);
+  if (result.response.status === 401) {
+    console.info(endpoint, 'HTTP 401; checking session refresh');
+    session = await recoverSession(session, endpoint);
+    if (!session) throw new ApiError(401, 'Sign in again to continue.');
+    result = await send(session.access_token);
+    console.info(endpoint, 'after refresh: HTTP', result.response.status);
+  }
+  if (!result.response.ok) throw new ApiError(result.response.status, result.data.error ?? 'Could not load this page.');
+  return result.data;
 }
 
 export function errorText(error: unknown) {

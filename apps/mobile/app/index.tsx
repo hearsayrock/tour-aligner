@@ -12,7 +12,11 @@ export default function MobileApp() {
   useEffect(() => {
     if (!staging) return;
     const auth = staging.auth;
-    const { data } = auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
+    const { data } = auth.onAuthStateChange((event, session) => {
+      if (__DEV__ && (event === 'TOKEN_REFRESHED' || event === 'SIGNED_OUT'))
+        console.info('Staging auth', event);
+      setUserId(session?.user.id ?? null);
+    });
     const update = (state: string) => {
       if (state === 'active') void auth.startAutoRefresh();
       else void auth.stopAutoRefresh();

@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { CalendarDays, MapPin, Music2, Search } from 'lucide-react'
 import { ProfileSelectionModal } from '@/components/dashboard/ProfileSelectionModal'
 import { createClient } from '@/lib/supabase/server'
+import { availableEvents } from '@/lib/available-events'
 import { formatEventDate, getAcceptedMemberships, getOpenArtistNeed } from '@/lib/events'
 import { ACTIVE_IDENTITY_COOKIE, resolveActiveIdentity, type ManagedIdentity } from '@/lib/managed-identity'
 import { Badge, ButtonLink, EmptyState, PageHeader, inputClass } from '@/components/ui/primitives'
@@ -13,7 +14,8 @@ export const metadata = {
   description: 'Find public Events looking for artists on TourAligner.',
 }
 
-type PublicEvent = Event & {
+type PublicEvent = Pick<Event, 'id' | 'title' | 'slug' | 'event_date' | 'start_time' | 'status' |
+  'description' | 'artist_need_description' | 'attendee_capacity' | 'needed_artist_count'> & {
   venues: {
     name: string
     slug: string
@@ -179,21 +181,7 @@ export default async function EventsPage({
     ? ((eventIdResult.data ?? []) as Array<{ event_id: string }>).map((row) => row.event_id)
     : null
 
-  const todayIso = new Date().toISOString().slice(0, 10)
-
-  let query = supabase
-    .from('events')
-    .select(`
-      *,
-      venues(name, slug, location_city, location_state),
-      event_genres(genres(id, name)),
-      event_artist_memberships(status)
-    `)
-    .eq('is_public', true)
-    .eq('is_accepting_artists', true)
-    .in('status', ['draft', 'active'])
-    .gte('event_date', todayIso)
-    .order('event_date', { ascending: true })
+  let query = availableEvents(supabase)
 
   if (matchingEventIds) {
     query = matchingEventIds.length > 0 ? query.in('id', matchingEventIds) : query.eq('id', '00000000-0000-0000-0000-000000000000')

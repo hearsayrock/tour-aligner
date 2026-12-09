@@ -1,8 +1,8 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import type { Changes, StudioKind } from './model'
-export async function loadDraft(kind: StudioKind, id: string) {
-  const db = await createClient()
+export async function loadDraft(kind: StudioKind, id: string, client?: Awaited<ReturnType<typeof createClient>>) {
+  const db = client ?? await createClient()
   const { data, error } = await db
     .from('studio_drafts')
     .select('revision,changes')

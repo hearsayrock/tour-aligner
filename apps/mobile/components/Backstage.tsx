@@ -4,20 +4,25 @@ import { randomUUID } from 'expo-crypto';
 import { api, ApiError, errorText, type Conversation, type Message, type Profile, type Room } from '../lib/api';
 import { groupRooms } from '../lib/show-list';
 import { useResource } from '../lib/use-resource';
+import { AvailableEvents, VenueEvents } from './VenueEvents';
 import { Button, s } from './controls';
 
 type Props = { userId: string; profile: Profile; changeProfile: () => void; onDenied: () => void };
 
 export function Backstage({ userId, profile, changeProfile, onDenied }: Props) {
+  const [screen, setScreen] = useState<'rooms' | 'available' | 'manage'>('rooms');
   const [room, setRoom] = useState<Room | null>(null);
   const path = `backstage?kind=${profile.kind}&profileId=${encodeURIComponent(profile.id)}`;
+  const back = () => setScreen('rooms');
+  if (screen === 'manage') return <VenueEvents {...{ userId, profile, back, onDenied }} />;
+  if (screen === 'available') return <AvailableEvents {...{ userId, profile, back, onDenied }} />;
   if (room) return <Thread key={room.id} {...{ room, userId, profile, path, onDenied }}
     back={() => setRoom(null)} />;
-  return <EventList {...{ userId, profile, path, changeProfile, onDenied }} open={setRoom} />;
+  return <EventList {...{ userId, profile, path, changeProfile, onDenied }} open={setRoom} browse={() => setScreen(profile.kind === 'venue' ? 'manage' : 'available')} />;
 }
 
-function EventList({ userId, profile, path, changeProfile, onDenied, open }: Props & {
-  path: string; open: (room: Room) => void;
+function EventList({ userId, profile, path, changeProfile, onDenied, open, browse }: Props & {
+  path: string; browse: () => void; open: (room: Room) => void;
 }) {
   const load = useCallback(() => api<{ rooms: Room[] }>(userId, path), [userId, path]);
   const { data, error, refresh } = useResource(load, onDenied, true);
@@ -27,6 +32,7 @@ function EventList({ userId, profile, path, changeProfile, onDenied, open }: Pro
   return <ScrollView contentContainerStyle={s.content}>
     <Text accessibilityRole="header" style={s.title}>Backstage</Text>
     <Text style={s.text}>{profile.name}</Text>
+    <Button label={profile.kind === 'venue' ? 'Venue events' : 'Available events'} onPress={browse} />
     <Button label="Switch profile" onPress={changeProfile} />
     {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
     {!data && !error && <Text style={s.meta}>Loading events…</Text>}

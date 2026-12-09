@@ -1,16 +1,5 @@
-import { loadBackstageConversation, loadDockBackstages, postBackstageMessage, readBackstageMessage, requireOwnedChatProfile } from '@/lib/chat-dock-server'
-import { acceptedTerms, mobileAccount, MobileError, mobileResponse, requestObject, uuid } from '@/lib/mobile-api'
-
-async function selectedContext(request: Request) {
-  const account = await mobileAccount(request)
-  if (!await acceptedTerms(account)) throw new MobileError(428, 'Accept the current Terms to use Backstage.')
-  const params = new URL(request.url).searchParams
-  const kind = params.get('kind')
-  const id = params.get('profileId') ?? ''
-  if ((kind !== 'band' && kind !== 'venue') || !uuid.test(id))
-    throw new MobileError(400, 'Choose an artist or venue profile.')
-  return requireOwnedChatProfile(account.supabase, account.userId, { kind, id })
-}
+import { loadBackstageConversation, loadDockBackstages, postBackstageMessage, readBackstageMessage } from '@/lib/chat-dock-server'
+import { selectedContext, MobileError, mobileResponse, requestObject, uuid } from '@/lib/mobile-api'
 
 export function GET(request: Request) {
   return mobileResponse(async () => {

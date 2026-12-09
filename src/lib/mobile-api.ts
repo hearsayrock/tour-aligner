@@ -2,7 +2,7 @@ import 'server-only'
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import type { Database } from '@/types/database'
-import { ChatDockAccessError } from '@/lib/chat-dock-server'
+import { ChatDockAccessError, requireOwnedChatProfile } from '@/lib/chat-dock-server'
 import { TERMS_DOCUMENT_KEY, TERMS_DOCUMENT_VERSION } from '@/lib/legal'
 
 const stagingUrl = 'https://zdfmylywoewtncrnqvod.supabase.co'
@@ -20,7 +20,7 @@ export async function mobileResponse(run: () => Promise<unknown>) {
   } catch (error) {
     const status = error instanceof MobileError ? error.status : error instanceof ChatDockAccessError ? 403 : 503
     const message = error instanceof MobileError || error instanceof ChatDockAccessError
-      ? error.message : 'Could not reach Backstage. Try again.'
+      ? error.message : 'Could not load this page. Try again.'
     return NextResponse.json({ error: message }, { status, headers })
   }
 }
@@ -35,14 +35,14 @@ export async function mobileAccount(request: Request) {
   if (process.env.NEXT_PUBLIC_SUPABASE_URL !== stagingUrl)
     throw new MobileError(503, 'The mobile staging API is unavailable.')
   const token = /^Bearer (\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1]
-  if (!token) throw new MobileError(401, 'Sign in to use Backstage.')
+  if (!token) throw new MobileError(401, 'Sign in to continue.')
   const supabase = createClient<Database>(stagingUrl, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { headers: { Authorization: `Bearer ${token}` } },
   })
   const { data, error } = await supabase.auth.getUser(token)
   if (error && (!error.status || error.status >= 500)) throw new Error('Authentication unavailable')
-  if (error || !data.user) throw new MobileError(401, 'Sign in again to use Backstage.')
+  if (error || !data.user) throw new MobileError(401, 'Sign in again to continue.')
   return { supabase, userId: data.user.id }
 }
 
@@ -52,4 +52,15 @@ export async function acceptedTerms({ supabase, userId }: Awaited<ReturnType<typ
     .eq('document_version', TERMS_DOCUMENT_VERSION).maybeSingle()
   if (error) throw new Error('Terms check unavailable')
   return Boolean(data)
+}
+
+export async function selectedContext(request: Request) {
+  const account = await mobileAccount(request)
+  if (!await acceptedTerms(account)) throw new MobileError(428, 'Accept the current Terms to continue.')
+  const params = new URL(request.url).searchParams
+  const kind = params.get('kind')
+  const id = params.get('profileId') ?? ''
+  if ((kind !== 'band' && kind !== 'venue') || !uuid.test(id))
+    throw new MobileError(400, 'Choose an artist or venue profile.')
+  return requireOwnedChatProfile(account.supabase, account.userId, { kind, id })
 }
