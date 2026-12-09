@@ -4,7 +4,7 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start --go",
+    "start": "node scripts/start.cjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
@@ -27,6 +27,7 @@
     "react-native-url-polyfill": "3.0.0"
   },
   "devDependencies": {
+    "@expo/env": "2.6.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",

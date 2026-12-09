@@ -6,7 +6,7 @@ Planning baseline: staging commit `9e9bc1d`, December 8, 2026. This is a propose
 
 The iPhone pilot uses Expo Go and the existing staging Supabase project `zdfmylywoewtncrnqvod`. The Next.js checkout serves the native API at `/api/mobile/v1`. Set `EXPO_PUBLIC_MOBILE_API_URL` in `apps/mobile/.env.local` to the origin serving those routes. For local development on trusted Wi-Fi, use the PC's private LAN IPv4 address and port. The phone sends its staging access token to that origin. Use HTTPS for a hosted API.
 
-From the repo root, run `npm run build` and `npm run start -- --hostname <PC-LAN-IP> --port 3100` with the staging web environment. In a second terminal run `npm --prefix apps/mobile run start -- --lan`. Scan the Expo QR code with the iPhone. The mobile account session is stored in the iOS Keychain. Reopening the app asks the signed-in user to choose a profile again.
+From the repo root, run `npm --prefix apps/mobile start` with the staging web environment configured. The launcher checks the mobile bootstrap endpoint. If the configured private LAN address belongs to this PC and the API is offline, it starts Next.js there. Once the API responds, Expo displays the QR code. Scan it on an iPhone connected to the same trusted network. Ctrl+C stops the servers the launcher started. An existing API server keeps running. The mobile account session is stored in the iOS Keychain. Reopening the app asks the signed-in user to choose a profile again.
 
 Staging inventory checked December 8, 2026. The following existing cases use one account that manages both a venue and artists, so account-level access alone would give the wrong answer.
 
