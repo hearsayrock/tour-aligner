@@ -39,6 +39,7 @@ export function DockThread({
   revision,
   isAdmin,
   active,
+  selected,
   cache,
   seed,
   controls,
@@ -54,6 +55,7 @@ export function DockThread({
   revision: string
   isAdmin: boolean
   active: boolean
+  selected: boolean
   cache: DockConversationCache
   seed: DockConversation | null
   controls?: React.ReactNode
@@ -144,6 +146,7 @@ export function DockThread({
       reload={reload}
       isAdmin={isAdmin}
       active={active}
+      selected={selected}
       controls={controls}
       onOpenBackstage={onOpenBackstage}
     />
@@ -160,6 +163,7 @@ function DockConversationView({
   reload,
   isAdmin,
   active,
+  selected,
   loading,
   onMessages,
   onEarlier,
@@ -175,6 +179,7 @@ function DockConversationView({
   reload: () => Promise<void>
   isAdmin: boolean
   active: boolean
+  selected: boolean
   loading: boolean
   onMessages: (messages: DockMessage[]) => void
   onEarlier: () => Promise<void>
@@ -281,36 +286,52 @@ function DockConversationView({
   }, [messages.length, active])
 
   useEffect(() => {
-    if (!latestId || !canRead || !active || loading) return
-    if (lastMarkedMessage.current === latestId || (!initiallyUnread && latestId === latestLoadedId)) return
+    if (!latestId || !canRead || !active || loading || (!isPrivate && !selected)) return
+    if (isPrivate && !initiallyUnread && latestId === latestLoadedId) return
     let cancelled = false
-    let marked = false
+    let pendingId: string | undefined
+    const rows = Array.from(scrollRef.current?.querySelectorAll<HTMLElement>('[data-backstage-message]') ?? [])
+    const visible = new Set<Element>()
     async function markRead() {
-      if (marked || document.visibilityState !== 'visible' || !document.hasFocus()) return
-      marked = true
+      if (cancelled || document.visibilityState !== 'visible' || !document.hasFocus()) return
+      const messageId = isPrivate ? latestId : rows.findLast(row => visible.has(row))?.dataset.backstageMessage
+      if (!messageId || messageId === pendingId || messageId === lastMarkedMessage.current) return
+      pendingId = messageId
       try {
         const result = isPrivate
           ? await markPrivateChatRead(id, identity.kind, identity.id)
-          : await markBackstageRead(id)
-        if (result.error) marked = false
-        else if (!cancelled) {
-          lastMarkedMessage.current = latestId ?? null
+          : await markBackstageRead(id, messageId, `${identity.kind}:${identity.id}`)
+        if (!result.error && !cancelled && pendingId === messageId) {
+          lastMarkedMessage.current = messageId
           onRead()
         }
       } catch {
-        marked = false
+        // Retry on the next focus or visibility change.
+      } finally {
+        if (pendingId === messageId) pendingId = undefined
       }
     }
-    void markRead()
+    const observer = isPrivate ? null : new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && entry.intersectionRect.height > 0 && entry.intersectionRect.width > 0)
+          visible.add(entry.target)
+        else visible.delete(entry.target)
+      }
+      void markRead()
+    })
+    for (const row of rows) observer?.observe(row)
+    if (isPrivate) void markRead()
     window.addEventListener('focus', markRead)
     document.addEventListener('visibilitychange', markRead)
     return () => {
       cancelled = true
+      observer?.disconnect()
       window.removeEventListener('focus', markRead)
       document.removeEventListener('visibilitychange', markRead)
     }
   }, [
     latestId,
+    messages.length,
     latestLoadedId,
     initiallyUnread,
     id,
@@ -320,6 +341,7 @@ function DockConversationView({
     canRead,
     onRead,
     active,
+    selected,
     loading,
   ])
 
@@ -580,6 +602,7 @@ function DockConversationView({
         )}
         {visibleMessages.map((message, index) => {
           const previous = visibleMessages[index - 1]
+          const readId = !isPrivate && !message.id.startsWith('temp-') ? message.id : undefined
           const newDay =
             !previous ||
             new Date(previous.created_at).toDateString() !== new Date(message.created_at).toDateString()
@@ -591,10 +614,12 @@ function DockConversationView({
                 </p>
               )}
               {message.system ? (
-                <LinkifiedText
-                  text={message.body}
-                  className="mx-auto max-w-[95%] rounded-lg bg-surface-2 px-3 py-2 text-center text-[10px] leading-relaxed text-text-subtle"
-                />
+                <div data-backstage-message={readId}>
+                  <LinkifiedText
+                    text={message.body}
+                    className="mx-auto max-w-[95%] rounded-lg bg-surface-2 px-3 py-2 text-center text-[10px] leading-relaxed text-text-subtle"
+                  />
+                </div>
               ) : (
                 <div className={`flex flex-col ${message.own ? 'items-end' : 'items-start'}`}>
                   {(!previous || previous.sender !== message.sender || previous.system || newDay) && (
@@ -602,7 +627,7 @@ function DockConversationView({
                       {message.own ? 'You' : message.sender}
                     </p>
                   )}
-                  <div
+                  <div data-backstage-message={readId}
                     className={`max-w-[86%] rounded-2xl px-3 py-2 ${message.own ? 'rounded-br-md bg-ink text-white' : 'rounded-bl-md border border-border bg-white text-ink'}`}
                   >
                     <LinkifiedText

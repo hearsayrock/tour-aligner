@@ -24,6 +24,8 @@ function room(id: string, messages: DockMessage[] = [], more = false): DockConve
       venueName: 'Venue',
       photo: null,
       date: '2026-11-01',
+      startTime: '18:00:00',
+      status: 'active',
       membershipId: 'membership',
       slug: 'test-event',
       membershipStatus: 'accepted',

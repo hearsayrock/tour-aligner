@@ -1,6 +1,6 @@
 import type { ManagedIdentity } from '@/lib/managed-identity'
 import type { InboxPrivateChatThread } from '@/lib/private-chat'
-import type { BackstageMessage, EventArtistMembership, PrivateChatMessage } from '@/types/database'
+import type { BackstageMessage, Event, EventArtistMembership, PrivateChatMessage } from '@/types/database'
 
 export type ChatProfile = {
   kind: 'band' | 'venue'
@@ -26,6 +26,8 @@ export type DockBackstage = {
   venueName: string
   photo: string | null
   date: string
+  startTime: string
+  status: Event['status']
   membershipId: string | null
   membershipStatus: EventArtistMembership['status'] | null
   canChat: boolean
@@ -117,9 +119,12 @@ export function canChatInBackstage(
 }
 
 export function hasUnreadBackstage(lastMessageAt: string | null, lastReadAt: string | null) {
-  return (
-    !!lastMessageAt && (!lastReadAt || new Date(lastMessageAt).getTime() > new Date(lastReadAt).getTime())
-  )
+  if (!lastMessageAt || !lastReadAt) return !!lastMessageAt
+  // Date.parse handles offsets but discards the last three Postgres microsecond digits.
+  const millis = Date.parse(lastMessageAt) - Date.parse(lastReadAt)
+  if (millis !== 0) return millis > 0
+  const fraction = (value: string) => (value.match(/\.(\d+)/)?.[1] ?? '').padEnd(6, '0')
+  return fraction(lastMessageAt) > fraction(lastReadAt)
 }
 
 export function chatDockHidden(pathname: string) {

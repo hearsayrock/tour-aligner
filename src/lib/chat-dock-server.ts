@@ -2,6 +2,7 @@ import 'server-only'
 
 import { cookies } from 'next/headers'
 import { insertBackstageReply } from '@/lib/backstage-message'
+import { advanceBackstageRead } from '@/lib/backstage-read'
 import { createClient } from '@/lib/supabase/server'
 import { getManagedUserData } from '@/lib/managed-user-data'
 import {
@@ -213,6 +214,8 @@ type EventRow = {
   title: string
   venue_id: string
   event_date: string
+  start_time: string
+  status: DockBackstage['status']
   venues: { name: string; profile_photo_url: string | null } | null
   backstage_messages: Array<{ body: string; created_at: string }>
 }
@@ -237,7 +240,7 @@ export async function loadDockBackstages(
   let query = supabase
     .from('events')
     .select(
-      'id, slug, title, venue_id, event_date, venues(name, profile_photo_url), backstage_messages(body, created_at)'
+      'id, slug, title, venue_id, event_date, start_time, status, venues(name, profile_photo_url), backstage_messages(body, created_at)'
     )
     .order('event_date', { ascending: false })
     .order('created_at', { referencedTable: 'backstage_messages', ascending: false })
@@ -268,14 +271,14 @@ export async function loadDockBackstages(
         venueName: event.venues?.name ?? 'Venue',
         photo: event.venues?.profile_photo_url ?? null,
         date: event.event_date,
+        startTime: event.start_time,
+        status: event.status,
         membershipId: membership?.id ?? null,
         membershipStatus: membership?.status ?? null,
         canChat,
         preview: latest?.body ?? '',
         lastMessageAt: latest?.created_at ?? null,
-        unread:
-          membership?.status === 'invited' ||
-          hasUnreadBackstage(latest?.created_at ?? null, readLookup.get(event.id) ?? null),
+        unread: hasUnreadBackstage(latest?.created_at ?? null, readLookup.get(event.id) ?? null),
       }
     })
     .sort((a, b) => (b.lastMessageAt ?? b.date).localeCompare(a.lastMessageAt ?? a.date))
@@ -368,6 +371,12 @@ export async function postBackstageMessage(
 
   await insertBackstageReply(context, eventId, body, requestId)
   return room
+}
+
+export async function readBackstageMessage(context: Context, eventId: string, messageId: string) {
+  const [room] = await loadDockBackstages(context, eventId)
+  if (!room?.canChat) throw new ChatDockAccessError('This Backstage is not available for the selected profile.')
+  await advanceBackstageRead(context, eventId, messageId)
 }
 
 export function toChatProfile(

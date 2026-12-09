@@ -1,4 +1,4 @@
-import { loadBackstageConversation, loadDockBackstages, postBackstageMessage, requireOwnedChatProfile } from '@/lib/chat-dock-server'
+import { loadBackstageConversation, loadDockBackstages, postBackstageMessage, readBackstageMessage, requireOwnedChatProfile } from '@/lib/chat-dock-server'
 import { acceptedTerms, mobileAccount, MobileError, mobileResponse, requestObject, uuid } from '@/lib/mobile-api'
 
 async function selectedContext(request: Request) {
@@ -18,7 +18,8 @@ export function GET(request: Request) {
     const eventId = new URL(request.url).searchParams.get('eventId')
     if (eventId === null) {
       const rooms = await loadDockBackstages(context)
-      return { rooms: rooms.map(({ id, title, date, venueName, canChat }) => ({ id, title, date, venueName, canChat })) }
+      return { rooms: rooms.map(({ id, title, date, startTime, status, venueName, canChat, unread }) =>
+        ({ id, title, date, startTime, status, venueName, canChat, unread })) }
     }
     if (!uuid.test(eventId)) throw new MobileError(400, 'Choose an event.')
     const { backstage, messages } = await loadBackstageConversation(context, eventId)
@@ -35,5 +36,16 @@ export function POST(request: Request) {
     if (typeof body !== 'string' || !body.trim()) throw new MobileError(400, 'Message cannot be empty.')
     await postBackstageMessage(context, eventId, body, requestId)
     return { id: requestId }
+  })
+}
+
+export function PATCH(request: Request) {
+  return mobileResponse(async () => {
+    const context = await selectedContext(request)
+    const { eventId, messageId } = await requestObject(request)
+    if (typeof eventId !== 'string' || !uuid.test(eventId) || typeof messageId !== 'string' || !uuid.test(messageId))
+      throw new MobileError(400, 'Choose a Backstage message.')
+    await readBackstageMessage(context, eventId, messageId)
+    return { success: true }
   })
 }

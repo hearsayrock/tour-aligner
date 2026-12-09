@@ -2,10 +2,14 @@ import { staging } from './staging';
 
 export type Profile = { kind: 'band' | 'venue'; id: string; name: string };
 export type Bootstrap = { profiles: Profile[]; termsVersion: string | null };
-export type Room = { id: string; title: string; venueName: string; date: string; canChat: boolean };
+export type Room = {
+  id: string; title: string; venueName: string; date: string; startTime: string;
+  status: 'draft' | 'active' | 'completed' | 'cancelled'; canChat: boolean; unread: boolean;
+};
+export type Message = { id: string; sender: string; body: string; system: boolean; own: boolean };
 export type Conversation = {
   canChat: boolean;
-  messages: { id: string; sender: string; body: string; system: boolean; own: boolean }[];
+  messages: Message[];
 };
 
 export class ApiError extends Error {
@@ -24,7 +28,7 @@ export function apiOrigin() {
   return url.origin;
 }
 
-export async function api<T>(userId: string, path: string, body?: object): Promise<T> {
+export async function api<T>(userId: string, path: string, body?: object, method = body ? 'POST' : 'GET'): Promise<T> {
   const origin = apiOrigin();
   const session = (await staging?.auth.getSession())?.data.session;
   if (!session || session.user.id !== userId) throw new ApiError(401, 'Sign in again to use Backstage.');
@@ -32,7 +36,7 @@ export async function api<T>(userId: string, path: string, body?: object): Promi
   const timeout = setTimeout(() => controller.abort(), 20000);
   try {
     const response = await fetch(`${origin}/api/mobile/v1/${path}`, {
-      method: body ? 'POST' : 'GET',
+      method,
       headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
       ...(body && { body: JSON.stringify(body) }),
       signal: controller.signal,

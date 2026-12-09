@@ -523,6 +523,7 @@ export function ChatDock({
               revision={revision}
               isAdmin={isAdmin}
               active={visible}
+              selected={activeWindow === window.id}
               cache={conversationCache}
               seed={seed}
               controls={controls}

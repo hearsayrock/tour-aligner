@@ -18,6 +18,7 @@ export const s = StyleSheet.create({
   wordmark: { height: spacing['space-10'], width: spacing['space-10'] * (250 / 69), marginBottom: spacing['space-4'] },
   title: { color: colors['ink-strong'], fontFamily: 'BarlowCondensed_800ExtraBold', fontSize: typeSizes['display-md'], textTransform: 'uppercase' },
   text: { color: colors.ink, fontFamily: 'Figtree_400Regular', fontSize: typeSizes.body },
+  section: { color: colors.ink, fontFamily: 'Figtree_400Regular', fontSize: typeSizes.heading },
   meta: { color: colors['text-secondary'], fontFamily: 'Figtree_400Regular', fontSize: typeSizes.body },
   error: { color: colors['danger-text'], fontFamily: 'Figtree_400Regular', fontSize: typeSizes.body },
   input: { minHeight: spacing['space-12'], padding: spacing['space-3'], borderWidth: 1, borderColor: colors['border-strong'], borderRadius: fieldRadius, color: colors.ink, backgroundColor: colors.surface, fontFamily: 'Figtree_400Regular', fontSize: typeSizes.body },

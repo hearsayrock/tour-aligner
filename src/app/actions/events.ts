@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { slugify } from '@/lib/events'
-import { postBackstageMessage } from '@/lib/chat-dock-server'
+import { postBackstageMessage, readBackstageMessage, requireChatDockContext } from '@/lib/chat-dock-server'
 import { ACTIVE_IDENTITY_COOKIE, resolveActiveIdentity, type ManagedIdentity } from '@/lib/managed-identity'
 import { normalizeEventPageLayout } from '@/components/events/event-page-config'
 import type { Event, EventArtistMembership, Json } from '@/types/database'
@@ -952,17 +952,11 @@ export async function sendBackstageMessage(input: {
   }
 }
 
-export async function markBackstageRead(eventId: string): Promise<ActionResult> {
-  const { supabase, userId } = await getUserId()
-  if (!userId) return { error: 'You must be signed in.' }
-
-  const { error } = await supabase.from('backstage_read_states').upsert({
-    event_id: eventId,
-    user_id: userId,
-    last_read_at: new Date().toISOString(),
-  })
-
-  if (error) return { error: error.message }
-  revalidatePath(`/dashboard/backstage/${eventId}`)
-  return { success: true }
+export async function markBackstageRead(eventId: string, messageId: string, profile: string): Promise<ActionResult> {
+  try {
+    await readBackstageMessage(await requireChatDockContext(profile), eventId, messageId)
+    return { success: true }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'Could not update your read status. Try again.' }
+  }
 }
