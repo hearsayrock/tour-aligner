@@ -71,7 +71,7 @@ export default async function NewEventPage() {
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
         <PageHeader
           backHref="/dashboard/backstage"
-          backLabel="Back to Backstages"
+          backLabel="Back to My Events"
           eyebrow="Event Studio"
           title="Create Event"
         />
@@ -90,7 +90,7 @@ export default async function NewEventPage() {
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <PageHeader
         backHref="/dashboard/backstage"
-        backLabel="Back to Backstages"
+        backLabel="Back to My Events"
         eyebrow="Event setup"
         title="Create Event"
       />

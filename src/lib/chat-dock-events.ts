@@ -45,7 +45,9 @@ export function subscribeChatDockLocation(onOpen: (request: DockLocationRequest)
     url.searchParams.delete('chat')
     url.searchParams.delete('chats')
     url.searchParams.delete('backstageChat')
-    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+    // Let Next update its own URL too. Passing its internal history state makes
+    // a profile refresh replay the consumed link and reopen the previous chat.
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
   }
   window.addEventListener('popstate', receive)
   receive()

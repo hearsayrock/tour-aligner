@@ -1,68 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { AppState, FlatList, Text, TextInput, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { api, ApiError, errorText, type Conversation, type Message, type Profile, type Room } from '../lib/api';
-import { groupRooms } from '../lib/show-list';
 import { useResource } from '../lib/use-resource';
-import { AvailableEvents, VenueEvents } from './VenueEvents';
-import { Button, RefreshButton, pressableRow, s } from './controls';
-import { ArtistInvitation, EventCalendar, EventLineup } from './EventInvitations';
-
-type Props = { userId: string; profile: Profile; changeProfile: () => void; onDenied: () => void };
-
-export function Backstage({ userId, profile, changeProfile, onDenied }: Props) {
-  const [screen, setScreen] = useState<'rooms' | 'available' | 'manage' | 'calendar' | 'lineup'>('rooms');
-  const [room, setRoom] = useState<Room | null>(null);
-  const path = `backstage?kind=${profile.kind}&profileId=${encodeURIComponent(profile.id)}`;
-  const back = () => setScreen('rooms');
-  if (screen === 'manage') return <VenueEvents {...{ userId, profile, back, onDenied }} />;
-  if (screen === 'available') return <AvailableEvents {...{ userId, profile, back, onDenied }} />;
-  if (screen === 'calendar') return <EventCalendar {...{ userId, profile, back, onDenied }} />;
-  if (room && screen === 'lineup') return <EventLineup {...{ room, userId, profile, back, onDenied }} />;
-  if (room && !room.canChat) return <ArtistInvitation {...{ room, userId, profile, onDenied }} back={() => setRoom(null)} />;
-  if (room) return <Thread key={room.id} {...{ room, userId, profile, path, onDenied }}
-    lineup={() => setScreen('lineup')} back={() => setRoom(null)} />;
-  return <EventList {...{ userId, profile, path, changeProfile, onDenied }} open={setRoom}
-    calendar={() => setScreen('calendar')} browse={() => setScreen(profile.kind === 'venue' ? 'manage' : 'available')} />;
-}
-
-function EventList({ userId, profile, path, changeProfile, onDenied, open, browse, calendar }: Props & {
-  path: string; browse: () => void; calendar: () => void; open: (room: Room) => void;
-}) {
-  const load = useCallback(() => api<{ rooms: Room[] }>(userId, path), [userId, path]);
-  const { data, error, refresh } = useResource(load, onDenied, true);
-  const now = new Date();
-  const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
-  const sections = groupRooms(data?.rooms ?? [], today);
-  return <ScrollView contentContainerStyle={s.content}>
-    <Text accessibilityRole="header" style={s.title}>Backstage</Text>
-    <Text style={s.text}>{profile.name}</Text>
-    <Button label={profile.kind === 'venue' ? 'Venue events' : 'Available events'} onPress={browse} />
-    <Button label="Event calendar" onPress={calendar} />
-    <Button label="Switch profile" onPress={changeProfile} />
-    {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
-    {!data && !error && <Text style={s.meta}>Loading events…</Text>}
-    {data?.rooms.length === 0 && <Text style={s.meta}>No Backstage events for this profile.</Text>}
-    {sections.filter(section => section.rooms.length > 0).map(section => <View key={section.title} style={s.group}>
-      <Text accessibilityRole="header" style={s.section}>{section.title}</Text>
-      {section.rooms.map(item => <Pressable accessibilityRole="button" key={item.id} style={pressableRow(s.row)}
-        onPress={() => open(item)}>
-        <Text style={s.text}>{item.title}</Text>
-        <Text style={s.meta}>{item.venueName} · {new Date(item.date + 'T12:00:00').toLocaleDateString(undefined,
-          { month: 'short', day: 'numeric', year: 'numeric' })}</Text>
-        {item.canChat && item.unread && <Text style={s.text}>Unread messages</Text>}
-        <Text style={s.meta}>{item.canChat ? 'Open Backstage' : 'View invitation'}</Text>
-      </Pressable>)}
-    </View>)}
-    <RefreshButton label="Refresh events" refresh={refresh} />
-  </ScrollView>;
-}
+import { Button, s } from './controls';
 
 // A tall message is visible when it covers part of the viewport, even if it cannot fit in full.
 const viewabilityConfig = { viewAreaCoveragePercentThreshold: 10 };
 
-function Thread({ room, userId, profile, path, back, onDenied, lineup }: {
-  room: Room; userId: string; profile: Profile; path: string; back: () => void; onDenied: () => void; lineup: () => void;
+export function EventBackstage({ room, userId, profile, path, back, onDenied, lineup, logistics }: {
+  room: Room; userId: string; profile: Profile; path: string; back: () => void; onDenied: () => void; lineup: () => void; logistics: () => void;
 }) {
   const load = useCallback(() => api<Conversation>(userId, path + '&eventId=' + room.id), [userId, path, room.id]);
   const { data, error, refresh } = useResource(load, onDenied, true);
@@ -137,13 +84,14 @@ function Thread({ room, userId, profile, path, back, onDenied, lineup }: {
   }
 
   return <View style={[s.page, s.thread]}>
-    <Button label="Back to events" onPress={back} disabled={sending} />
+    <Button label="Back to Dashboard" onPress={back} disabled={sending} />
     <Text accessibilityRole="header" style={s.title}>{room.title}</Text>
     <Text style={s.meta}>{room.venueName} · {room.date}</Text>
     {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
     {!data && <Text style={s.meta}>{error ? 'Checking again…' : 'Loading messages…'}</Text>}
-    {data && !data.canChat && <Text style={s.text}>Return to events to review your invitation.</Text>}
+    {data && !data.canChat && <Text style={s.text}>Return to the Dashboard to review your invitation.</Text>}
     {data?.canChat && <>
+      <Button label="Pinned logistics" onPress={logistics} disabled={sending} />
       <Button label={profile.kind === 'venue' ? 'Lineup, applications and invitations' : 'Lineup'} onPress={lineup} disabled={sending} />
       {!data.messages.length && <Text style={s.meta}>No messages yet.</Text>}
       <FlatList inverted data={messages} keyExtractor={item => item.id}

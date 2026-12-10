@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Image, KeyboardAvoidingView, Linking, Pressable, ScrollView, StatusBar, Text, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Backstage } from '../components/Backstage';
+import { Dashboard } from '../components/Dashboard';
 import { Button, RefreshButton, pressableRow, s } from '../components/controls';
 import { api, apiOrigin, errorText, type Bootstrap, type Profile } from '../lib/api';
 import { staging } from '../lib/staging';
@@ -92,7 +92,7 @@ function Account({ userId }: { userId: string }) {
   }
   const profile = data?.profiles.find(p => p.id === selected?.id && p.kind === selected.kind);
   if (profile && !data?.termsVersion)
-    return <Backstage key={profile.kind + profile.id} {...{ profile, userId }}
+    return <Dashboard key={profile.kind + profile.id} {...{ profile, userId }}
       changeProfile={() => { setSelected(null); setActionError(''); void refresh(); }} onDenied={reset} />;
 
   return <ScrollView contentContainerStyle={s.content}>

@@ -1,6 +1,7 @@
 'use server'
 
 import { submitEventApplication, reviewEventApplication } from '@/lib/event-applications'
+import { isLogisticsPatch, type LogisticsEdits } from '@/lib/show-logistics'
 import { eventPaths } from '@/lib/event-paths'
 import { managesEvent } from '@/lib/event-editor'
 import { cookies } from 'next/headers'
@@ -359,45 +360,17 @@ export async function updateEventSettings(input: {
   return { success: true }
 }
 
-export async function updateEventLogistics(input: {
-  eventId: string
-  loadIn: string
-  soundcheck: string
-  setTimes: string
-  backline: string
-  artistShouldBring: string
-  parkingAccess: string
-  notes: string
-}): Promise<ActionResult> {
+export async function updateEventLogistics(input: { eventId: string; fields: LogisticsEdits }): Promise<ActionResult> {
   const { supabase, userId } = await getUserId()
   if (!userId) return { error: 'You must be signed in.' }
-
-  const event = await ensureEventOwner(supabase, input.eventId, userId)
-  if (!event) return { error: 'Only the venue leader can update logistics.' }
-
-  const { error } = await supabase
-    .from('event_logistics')
-    .upsert({
-      event_id: input.eventId,
-      load_in: normalizeText(input.loadIn) || null,
-      soundcheck: normalizeText(input.soundcheck) || null,
-      set_times: normalizeText(input.setTimes) || null,
-      backline: normalizeText(input.backline) || null,
-      artist_should_bring: normalizeText(input.artistShouldBring) || null,
-      parking_access: normalizeText(input.parkingAccess) || null,
-      notes: normalizeText(input.notes) || null,
-    }, { onConflict: 'event_id' })
-
-  if (error) return { error: error.message }
-
-  await supabase.from('backstage_messages').insert({
-    event_id: input.eventId,
-    sender_user_id: userId,
-    sender_kind: 'system',
-    body: 'Venue updated the pinned logistics.',
+  const selected = await getActiveManagedIdentity(supabase, userId)
+  if (selected.kind !== 'venue') return { error: 'Only the host venue can edit logistics.' }
+  if (!isLogisticsPatch(input.fields)) return { error: 'Check the logistics fields.' }
+  const { data: slug, error } = await supabase.rpc('save_show_logistics', {
+    p_event_id: input.eventId, p_venue_id: selected.id, p_fields: input.fields,
   })
-
-  eventPaths(input.eventId, event.slug)
+  if (error) return { error: error.message }
+  eventPaths(input.eventId, slug)
   return { success: true }
 }
 

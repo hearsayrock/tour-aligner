@@ -39,7 +39,7 @@ const NAV_GROUPS = [
     links: [
       { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
       { label: 'Your Studios', href: '/dashboard/profiles', icon: Layers3 },
-      { label: 'Backstages', href: '/dashboard/backstage', icon: CalendarRange },
+      { label: 'My Events', href: '/dashboard/backstage', icon: CalendarRange },
       { label: 'Calendar', href: '/dashboard/calendar', icon: CalendarDays },
     ],
   },

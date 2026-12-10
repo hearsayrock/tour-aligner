@@ -28,7 +28,7 @@ export function AvailableEvents({ userId, profile, back, onDenied }: Props) {
     });
   }
   return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
-    <Button label="Back to Backstage" onPress={back} disabled={action.busy} />
+    <Button label="Back to Dashboard" onPress={back} disabled={action.busy} />
     <Text accessibilityRole="header" style={s.title}>Available events</Text>
     <Text style={s.meta}>{profile.name}</Text>
     {(error || action.error) ? <Text accessibilityRole="alert" style={s.error}>{error || action.error}</Text> : null}
@@ -75,7 +75,7 @@ export function VenueEvents({ userId, profile, back, onDenied }: Props) {
       <EditSavedEvent key={selected + version} {...props} id={selected} />;
   }
   return <ScrollView contentContainerStyle={s.content}>
-    <Button label="Back to Backstage" onPress={back} />
+    <Button label="Back to Dashboard" onPress={back} />
     <Text accessibilityRole="header" style={s.title}>Venue events</Text>
     <Text style={s.meta}>{profile.name}</Text>
     {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}

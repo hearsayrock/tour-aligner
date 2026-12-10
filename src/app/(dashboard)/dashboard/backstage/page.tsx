@@ -18,7 +18,7 @@ import { ACTIVE_IDENTITY_COOKIE, resolveRequiredActiveIdentity, type ManagedIden
 import type { Event, EventArtistMembership } from '@/types/database'
 import { loadBackstageAttention } from '@/lib/backstage-attention'
 
-export const metadata = { title: 'Backstages' }
+export const metadata = { title: 'My Events' }
 
 type EventCardRecord = Event & {
   venues: {
@@ -158,13 +158,13 @@ export default async function BackstageListPage({
     return (
       <div className="workspace-page">
         <PageHeader
-          eyebrow="Backstages"
+          eyebrow="My Events"
           title="Choose a profile"
-          description="Backstages are filtered by one artist or venue profile. Use the profile selector to choose the profile you want to browse."
+          description="Choose an artist or venue to see its events."
         />
         <ProfileSelectionModal
-          title="Select a profile to view Backstages"
-          body="Backstages are filtered by one artist or venue profile. Use the profile selector in the nav to choose the profile you want to browse."
+          title="Select a profile to view its events"
+          body="Choose the artist or venue whose events you want to see."
           identities={identities}
         />
       </div>
@@ -234,8 +234,8 @@ export default async function BackstageListPage({
   return (
     <div className="workspace-page">
       <PageHeader
-        title="Backstages"
-        description={`${total} ${past ? 'past' : 'upcoming'} Backstage${total === 1 ? '' : 's'} for the selected profile.`}
+        title="My Events"
+        description={`${total} ${past ? 'past' : 'upcoming'} event${total === 1 ? '' : 's'} for the selected profile.`}
         actions={
           <div className="flex flex-wrap gap-2">
             {venueIds.length > 0 && (
@@ -284,7 +284,7 @@ export default async function BackstageListPage({
       )}
 
       <nav
-        aria-label="Backstage dates"
+        aria-label="Event dates"
         className="mb-6 flex w-fit gap-1 rounded-full border border-border bg-surface-2 p-1"
       >
         {[
@@ -304,7 +304,7 @@ export default async function BackstageListPage({
 
       {total === 0 ? (
         <EmptyState
-          title={past ? 'No past Backstages' : 'No upcoming Backstages'}
+          title={past ? 'No past events' : 'No upcoming events'}
           description={
             past
               ? 'Past events linked to this profile will appear here.'
@@ -312,12 +312,12 @@ export default async function BackstageListPage({
           }
           action={
             past ? (
-              <ButtonLink href="/dashboard/backstage" tone="secondary">View upcoming Backstages</ButtonLink>
+              <ButtonLink href="/dashboard/backstage" tone="secondary">View upcoming events</ButtonLink>
             ) : (
               <div className="flex flex-wrap justify-center gap-2">
                 {venueIds.length > 0 && <ButtonLink href="/dashboard/events/new">Create Event</ButtonLink>}
                 <ButtonLink href="/events" tone="secondary">Browse Available Events</ButtonLink>
-                <ButtonLink href="/dashboard/backstage?view=past" tone="secondary">View past Backstages</ButtonLink>
+                <ButtonLink href="/dashboard/backstage?view=past" tone="secondary">View past events</ButtonLink>
               </div>
             )
           }
@@ -327,7 +327,7 @@ export default async function BackstageListPage({
           {venueEventRows.length > 0 && (
             <section>
               <SectionHeading
-                title="Venue Backstages"
+                title="Venue events"
                 description="Events where the selected venue owns the booking workflow."
               />
               <div className="space-y-4">
@@ -341,7 +341,7 @@ export default async function BackstageListPage({
           {artistEvents.length > 0 && (
             <section>
               <SectionHeading
-                title="Artist Backstages"
+                title="Artist events"
                 description="Events where the selected artist has applied, been invited, or joined."
               />
               <div className="space-y-4">

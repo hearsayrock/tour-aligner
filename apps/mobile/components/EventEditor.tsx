@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { localDate, SchedulePicker } from './SchedulePicker';
 import { randomUUID } from 'expo-crypto';
 import type { EventEditor as SavedEditor, EventFields, GenreOption } from '../../../src/lib/event-editor';
 import { api, ApiError, errorText, type Profile } from '../lib/api';
@@ -11,10 +11,6 @@ type Props = {
   existing?: { id: string; editor: SavedEditor }; back: () => void; created: (id: string) => void;
   reload: () => void; onDenied: () => void;
 };
-
-function localDate(date: Date) {
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
-}
 
 function Schedule({ fields, change, disabled }: {
   fields: EventFields; change: (key: keyof EventFields, value: string) => void; disabled: boolean;
@@ -31,17 +27,9 @@ function Schedule({ fields, change, disabled }: {
       disabled={disabled} onPress={() => setMode('date')} />
     <Button label={validTime ? 'Show start time · ' + time.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : 'Choose show start time'}
       disabled={disabled} onPress={() => setMode('time')} />
-    {mode && !disabled && <View>
-      <DateTimePicker mode={mode} value={mode === 'date' ? pickerDay : pickerTime}
-        display={Platform.OS === 'ios' ? 'spinner' : 'default'} themeVariant="light"
-        accessibilityLabel={mode === 'date' ? 'Event date' : 'Show start time'}
-        onDismiss={() => setMode(null)} onValueChange={(_, value) => {
-          if (Platform.OS !== 'ios') setMode(null);
-          if (mode === 'date') change('event_date', localDate(value));
-          else change('start_time', [value.getHours(), value.getMinutes()].map(n => String(n).padStart(2, '0')).join(':'));
-        }} />
-      {Platform.OS === 'ios' && <Button label="Done" onPress={() => setMode(null)} />}
-    </View>}
+    {mode && !disabled && <SchedulePicker mode={mode} value={mode === 'date' ? pickerDay : pickerTime}
+      label={mode === 'date' ? 'Event date' : 'Show start time'} close={() => setMode(null)}
+      onChange={value => change(mode === 'date' ? 'event_date' : 'start_time', value)} />}
   </>;
 }
 

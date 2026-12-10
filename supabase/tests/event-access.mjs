@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { checkEventApplications } from './event-applications.mjs'
+import { checkCalendarAndLogistics } from './calendar-and-logistics.mjs'
 
 const { PGlite } = await import(pathToFileURL(process.argv[2]).href)
 const db = new PGlite()
@@ -201,6 +202,12 @@ try {
 
   await db.exec(read('../migrations/20261210004521_mobile_event_applications.sql'))
   await checkEventApplications({ db, rows, value, as, id, venue, venueOwner, band, artist, declinedBand, otherArtist })
+  await db.exec(read('../migrations/20260529224432_venue_event_unavailable_dates.sql'))
+  await db.exec('grant select, insert, update, delete on venue_unavailable_dates to authenticated; grant select on bookings to authenticated')
+  await db.exec(read('../migrations/20261210190722_mobile_calendar_and_show_logistics.sql'))
+  await checkCalendarAndLogistics({ db, rows, value, as, id, venue, venueOwner, band, artist, declinedBand, otherArtist })
+  await db.exec(read('../rollback/20261210190722_mobile_calendar_and_show_logistics_rollback.sql'))
+  assert.equal(await value("select to_regprocedure('save_show_logistics(uuid,uuid,jsonb)')"), null)
   await db.exec(read('../rollback/20261210004521_mobile_event_applications_rollback.sql'))
   assert.equal(await value("select to_regprocedure('submit_event_application(uuid,uuid,text)')"), null)
   assert.equal(await value("select to_regprocedure('review_event_application(uuid,uuid,uuid,text,text)')"), null)

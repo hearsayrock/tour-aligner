@@ -119,8 +119,8 @@ export function DashboardActivityView({ activity, activeIdentity, identities, di
       {hasDecisions && startingPoint}
 
       {upcoming.length > 0 && (
-        <section aria-label="Upcoming Backstages">
-          <SectionHeading title="Upcoming Backstages" action={<Link href="/dashboard/backstage" className="text-sm font-semibold text-text-secondary hover:text-ink">View all</Link>} />
+        <section aria-label="Upcoming events">
+          <SectionHeading title="Upcoming events" action={<Link href="/dashboard/backstage" className="text-sm font-semibold text-text-secondary hover:text-ink">View all</Link>} />
           <Card as="div" className="overflow-hidden">
             <ul className="divide-y divide-border">
               {upcoming.slice(0, 6).map((item) => <ScheduleRow key={item.event.id} item={item} hideVenue={hideVenue} showProfiles={profileKind === 'all'} />)}
@@ -169,7 +169,7 @@ export function DashboardActivityView({ activity, activeIdentity, identities, di
             </Link>
             <Link href="/dashboard/backstage">
               {actions.length ? <Mail aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />}
-              <span><b>Backstages</b><small>{actions.length ? `${actions.length} ${actions.length === 1 ? 'item needs' : 'items need'} attention` : 'You’re all caught up.'}</small></span><ArrowUpRight aria-hidden="true" />
+              <span><b>My Events</b><small>{actions.length ? `${actions.length} ${actions.length === 1 ? 'item needs' : 'items need'} attention` : 'You’re all caught up.'}</small></span><ArrowUpRight aria-hidden="true" />
             </Link>
           </div>
         </section>

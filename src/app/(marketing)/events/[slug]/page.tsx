@@ -350,7 +350,7 @@ export default async function EventDetailPage({
             {application}
             {user && (
               <Link className="studio-back" href={canViewBackstage ? '/dashboard/backstage' : '/events'}>
-                {canViewBackstage ? 'All Backstages' : 'Available events'}
+                {canViewBackstage ? 'My Events' : 'Available events'}
               </Link>
             )}
           </div>

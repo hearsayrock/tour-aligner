@@ -16,7 +16,7 @@ function profileQuery(profile: Profile) {
   return `kind=${profile.kind}&profileId=${encodeURIComponent(profile.id)}`;
 }
 
-export function ArtistInvitation({ userId, profile, room, back, onDenied }: RoomProps) {
+export function ArtistInvitation({ userId, profile, room, back, onDenied, logistics }: RoomProps & { logistics: () => void }) {
   const path = `invitations?${profileQuery(profile)}&eventId=${room.id}&view=invitation`;
   const load = useCallback(() => api<Invitation>(userId, path), [userId, path]);
   const { data, error, refresh } = useResource(load, onDenied);
@@ -29,7 +29,7 @@ export function ArtistInvitation({ userId, profile, room, back, onDenied }: Room
     });
   }
   return <ScrollView contentContainerStyle={s.content}>
-    <Button label="Back to events" onPress={back} disabled={action.busy} />
+    <Button label="Back to Dashboard" onPress={back} disabled={action.busy} />
     <Text accessibilityRole="header" style={s.title}>{room.title}</Text>
     <Text style={s.text}>{room.venueName} · {room.date} · {room.startTime.slice(0, 5)}</Text>
     <Text style={s.meta}>Invited artist · {profile.name}</Text>
@@ -37,6 +37,7 @@ export function ArtistInvitation({ userId, profile, room, back, onDenied }: Room
     {!data && !error && <Text style={s.meta}>Loading invitation…</Text>}
     {data?.status === 'invited' && <>
       <Text style={s.text}>This venue invited you to Backstage. Chat opens once you accept.</Text>
+      <Button label="Pinned logistics" onPress={logistics} disabled={action.busy} />
       {data.note ? <Text style={s.text}>{data.note}</Text> : null}
       <Button primary label="Accept invite" disabled={action.busy} onPress={() => respond('accepted')} />
       <Button label="Decline" disabled={action.busy} onPress={() => respond('declined')} />
@@ -163,25 +164,3 @@ const lineupStyles = StyleSheet.create({
   note: { borderTopWidth: 1, borderColor: colors.border, paddingTop: spacing['space-3'], gap: spacing['space-1'] },
   noteLabel: { fontFamily: 'Figtree_700Bold', fontSize: typeSizes.caption, color: colors['text-secondary'] },
 });
-
-type CalendarEntry = { id: string; title: string; date: string; subtitle: string; statusLabel: string; meta?: string };
-
-export function EventCalendar({ userId, profile, back, onDenied }: ScreenProps) {
-  const path = 'calendar?' + profileQuery(profile);
-  const load = useCallback(() => api<{ events: CalendarEntry[] }>(userId, path), [userId, path]);
-  const { data, error, refresh } = useResource(load, onDenied);
-  return <ScrollView contentContainerStyle={s.content}>
-    <Button label="Back to events" onPress={back} />
-    <Text accessibilityRole="header" style={s.title}>Event calendar</Text>
-    <Text style={s.meta}>{profile.name}</Text>
-    {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
-    {!data && !error && <Text style={s.meta}>Loading calendar…</Text>}
-    {data?.events.length === 0 && <Text style={s.meta}>No events on your calendar.</Text>}
-    {data?.events.map(entry => <View key={entry.id} style={s.row}>
-      <Text style={s.meta}>{entry.date} · {entry.statusLabel}</Text>
-      <Text style={s.text}>{entry.title}</Text><Text style={s.meta}>{entry.subtitle}</Text>
-      {entry.meta && <Text style={s.meta}>{entry.meta}</Text>}
-    </View>)}
-    <RefreshButton label="Refresh calendar" refresh={refresh} />
-  </ScrollView>;
-}

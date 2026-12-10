@@ -1133,6 +1133,8 @@ export interface Database {
     }
     Views: Record<string, never>
     Functions: {
+      read_show_logistics: { Args: { p_event_id: string; p_profile_kind: string; p_profile_id: string }; Returns: Json }
+      save_show_logistics: { Args: { p_event_id: string; p_venue_id: string; p_fields: Json }; Returns: string }
       create_studio_artist: { Args: { entity: string; artist_name: string; payload: Json }; Returns: string }
       write_studio: { Args: { k: string; entity: string; expected: number; operation: string; payload?: Json }; Returns: number }
       studio_owner: { Args: { k: string; entity: string }; Returns: boolean }

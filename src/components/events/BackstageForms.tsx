@@ -10,6 +10,7 @@ import {
   updateEventSettings,
   updateMembershipStatus,
 } from '@/app/actions/events'
+import { logisticsFields, logisticsLabels, type LogisticsEdits } from '@/lib/show-logistics'
 import type { Event, EventArtistMembership, EventLogistics, Genre } from '@/types/database'
 
 type BandOption = {
@@ -156,13 +157,7 @@ export function BackstageSettingsForm({
 
 export function BackstageLogisticsForm({ eventId, logistics }: { eventId: string; logistics: EventLogistics | null }) {
   const router = useRouter()
-  const [loadIn, setLoadIn] = useState(logistics?.load_in ?? '')
-  const [soundcheck, setSoundcheck] = useState(logistics?.soundcheck ?? '')
-  const [setTimes, setSetTimes] = useState(logistics?.set_times ?? '')
-  const [backline, setBackline] = useState(logistics?.backline ?? '')
-  const [artistShouldBring, setArtistShouldBring] = useState(logistics?.artist_should_bring ?? '')
-  const [parkingAccess, setParkingAccess] = useState(logistics?.parking_access ?? '')
-  const [notes, setNotes] = useState(logistics?.notes ?? '')
+  const [edits, setEdits] = useState<LogisticsEdits>({})
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -173,44 +168,30 @@ export function BackstageLogisticsForm({ eventId, logistics }: { eventId: string
     setSaved(false)
 
     startTransition(async () => {
-      const result = await updateEventLogistics({
-        eventId,
-        loadIn,
-        soundcheck,
-        setTimes,
-        backline,
-        artistShouldBring,
-        parkingAccess,
-        notes,
-      })
-
+      const result = await updateEventLogistics({ eventId, fields: edits })
       if (result.error) {
         setError(result.error)
         return
       }
+      setEdits({})
       setSaved(true)
       router.refresh()
     })
   }
 
-  const fields = [
-    ['Load-in', loadIn, setLoadIn],
-    ['Soundcheck', soundcheck, setSoundcheck],
-    ['Set times', setTimes, setSetTimes],
-    ['Backline / gear', backline, setBackline],
-    ['Artists should bring', artistShouldBring, setArtistShouldBring],
-    ['Parking / access', parkingAccess, setParkingAccess],
-    ['General notes', notes, setNotes],
-  ] as const
-
   return (
     <form onSubmit={submit} className="space-y-4">
-      {fields.map(([label, value, setter]) => (
-        <label key={label} className="block">
-          <span className={labelClass}>{label}</span>
+      {logisticsFields.map((field) => (
+        <label key={field} className="block">
+          <span className={labelClass}>{logisticsLabels[field]}</span>
           <textarea
-            value={value}
-            onChange={(event) => setter(event.target.value)}
+            disabled={isPending}
+            value={edits[field] ?? logistics?.[field] ?? ''}
+            onChange={(event) => {
+              const value = event.target.value
+              setSaved(false)
+              setEdits(current => ({ ...current, [field]: value }))
+            }}
             rows={2}
             className={`${inputClass} resize-y`}
           />

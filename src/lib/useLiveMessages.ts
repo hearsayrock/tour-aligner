@@ -51,6 +51,7 @@ export function useLiveMessages<TMessage extends LiveMessage>({
   // the React-recommended way to reset state on identity change, rather than an effect.
   const [messages, setMessages] = useState<TMessage[]>(initialMessages)
   const [pending, setPending] = useState<TMessage[]>([])
+  const pendingSequence = useRef(0)
 
   const mapIncomingRef = useRef(mapIncoming)
   const isOwnMessageRef = useRef(isOwnMessage)
@@ -141,11 +142,11 @@ export function useLiveMessages<TMessage extends LiveMessage>({
   }, [table, threadId, foreignKey, pollIntervalMs, enabled, instanceId, catchUpLimit])
 
   const addOptimistic = useCallback((partial: Omit<TMessage, 'id' | 'created_at'>) => {
-    const tempId = `temp-${crypto.randomUUID()}`
+    const tempId = `temp-${instanceId}-${++pendingSequence.current}`
     const message = { ...partial, id: tempId, created_at: new Date().toISOString() } as TMessage
     setPending((current) => [...current, message])
     return tempId
-  }, [])
+  }, [instanceId])
 
   const removeOptimistic = useCallback((tempId: string) => {
     setPending((current) => current.filter((message) => message.id !== tempId))

@@ -57,13 +57,15 @@ test('chat links accept supported commands and reject malformed identifiers', ()
 
 test('chat links wait for a profile and preserve unrelated URL state when consumed', () => {
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  let routerUrl = 'https://touraligner.test/events/show?backstageChat=00000000-0000-0000-0000-000000000001&view=backstage#show'
   const browser = Object.assign(new EventTarget(), {
-    location: { href: 'https://touraligner.test/dashboard/profiles?chats=open&filter=artists#profile' },
+    location: { href: routerUrl },
     history: {
-      state: { navigation: true },
+      state: { __NA: true },
       replaceState(state: unknown, _unused: string, path: string) {
-        assert.deepEqual(state, { navigation: true })
         browser.location.href = new URL(path, browser.location.href).href
+        // Next skips updating its router URL for framework-owned history writes.
+        if (!(state as { __NA?: boolean } | null)?.__NA) routerUrl = browser.location.href
       },
     },
   })
@@ -78,11 +80,18 @@ test('chat links wait for a profile and preserve unrelated URL state when consum
       return true
     })
     assert.equal(opened, 0)
-    assert.match(browser.location.href, /chats=open/)
+    assert.match(browser.location.href, /backstageChat=/)
     ready = true
     browser.dispatchEvent(new Event('popstate'))
     assert.equal(opened, 1)
-    assert.equal(browser.location.href, 'https://touraligner.test/dashboard/profiles?filter=artists#profile')
+    assert.equal(browser.location.href, 'https://touraligner.test/events/show?view=backstage#show')
+    unsubscribe()
+    browser.location.href = routerUrl
+    unsubscribe = subscribeChatDockLocation(() => {
+      opened += 1
+      return true
+    })
+    assert.equal(opened, 1, 'switching profiles must not reopen a consumed chat link')
     browser.dispatchEvent(new Event('popstate'))
     assert.equal(opened, 1, 'consumed commands do not reopen chats')
     unsubscribe()

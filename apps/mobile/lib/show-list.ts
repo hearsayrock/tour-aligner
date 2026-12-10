@@ -8,7 +8,7 @@ export function groupRooms(rooms: Room[], today: string) {
     { title: 'Next show', rooms: upcoming.slice(0, 1) },
     { title: 'Upcoming shows', rooms: upcoming.slice(1) },
     { title: 'Invitations', rooms: ordered.filter(room => !room.canChat) },
-    { title: 'Other Backstages', rooms: ordered.filter(room => room.canChat && room.date >= today && room.status !== 'active') },
+    { title: 'Other events', rooms: ordered.filter(room => room.canChat && room.date >= today && room.status !== 'active') },
     { title: 'Past shows', rooms: ordered.filter(room => room.canChat && room.date < today).reverse() },
   ];
 }

@@ -547,6 +547,7 @@ export function VenueEventCalendarWorkspace({
     [unavailableDates]
   )
   const selectedUnavailableDate = unavailableDatesByDate.get(selectedDate)
+  const canManageAvailability = selectedEvents.length === 0 || !!selectedUnavailableDate
 
   function jumpToToday() {
     setVisibleMonthIndex(0)
@@ -699,7 +700,7 @@ export function VenueEventCalendarWorkspace({
 
         <div>
           <p className="mb-3 text-sm font-semibold text-ink">Actions</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2 sm:auto-cols-fr sm:grid-flow-col">
             <button
               type="button"
               disabled={!!selectedUnavailableDate}
@@ -712,17 +713,19 @@ export function VenueEventCalendarWorkspace({
             >
               Create Event
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveAction((current) => (current === 'unavailable' ? null : 'unavailable'))}
-              className={`rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${
-                activeAction === 'unavailable'
-                  ? 'border-border-strong bg-surface-2 text-ink'
-                  : 'border-border bg-white text-ink hover:border-border'
-              }`}
-            >
-              {selectedUnavailableDate ? 'Edit Availability' : 'Mark Unavailable'}
-            </button>
+            {canManageAvailability && (
+              <button
+                type="button"
+                onClick={() => setActiveAction((current) => (current === 'unavailable' ? null : 'unavailable'))}
+                className={`rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${
+                  activeAction === 'unavailable'
+                    ? 'border-border-strong bg-surface-2 text-ink'
+                    : 'border-border bg-white text-ink hover:border-border'
+                }`}
+              >
+                {selectedUnavailableDate ? 'Edit Availability' : 'Mark Unavailable'}
+              </button>
+            )}
           </div>
           {selectedUnavailableDate && (
             <p className="mt-2 rounded-2xl border border-border bg-field px-3 py-2 text-xs font-medium text-text-secondary">
@@ -731,7 +734,7 @@ export function VenueEventCalendarWorkspace({
           )}
         </div>
 
-        {activeAction === 'unavailable' && (
+        {canManageAvailability && activeAction === 'unavailable' && (
           <MarkUnavailableForm
             key={`unavailable-${venue.id}-${selectedDate}-${selectedUnavailableDate?.id ?? 'open'}`}
             venueId={venue.id}
