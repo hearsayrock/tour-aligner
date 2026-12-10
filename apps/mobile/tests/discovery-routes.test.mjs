@@ -57,11 +57,13 @@ function mockHTTP(input, options) {
       if (table === 'venues' && q.get('slug') === 'eq.studio-venue') return single({ ...row,
         claimed_by_user_id: 'private owner', venue_genres: [{ genres: { name: 'Rock' } }, { genres: { name: 'Blues' } }],
         profile_theme: { studio: { preset: 'desert', layout: 'cover', coverOpacity: 30, treatment: 'tinted',
+          cover: '/touraligner/samples/paper.svg',
           accent: '#448855', focus: 'frame 5 6 50 70', tabs: ['home'] } } });
       if (table === 'bands' && q.get('slug') === 'eq.studio-artist') return single({ ...row,
         name: 'Night Shift', artist_type: 'solo', set_length_min: 55, touring_radius: 'international',
         band_genres: [{ genres: { name: 'Punk' } }, { genres: { name: 'Blues' } }],
         profile_theme: { studio: { preset: 'paper', accent: '#4477bb', focus: 'frame 0 0 50 50', layout: 'right',
+          cover: 'https://example.org/photo.jpg',
           treatment: 'mono', coverOpacity: 64, fonts: { name: 'pirata-one', body: 'inter', heading: 'anton' },
           tabs: ['home', 'shows'], songs: [{ title: 'Hidden track' }], story: 'Hidden story' } } });
       return single({ ...row, band_genres: [], venue_genres: [], profile_theme: {
@@ -253,7 +255,8 @@ test('native pages hide unpublished destinations and preserve selected event mem
 test('a public artist page carries the Studio phone design without hidden sections or actions', async () => {
   const res = await publicPages.GET(request(artist, { directory: 'artists', slug: 'studio-artist' }, null, false));
   assert.equal(res.status, 200);
-  const { artist: design, tabs, songs, story, following } = await res.json();
+  const { artist: design, tabs, songs, story, following, cover } = await res.json();
+  assert.equal(cover, 'https://example.org/photo.jpg');
   assert.deepEqual(design.words, ['Night', 'Shift']);
   assert.equal(design.kicker, 'Solo artist · Austin, TX');
   assert.deepEqual(design.chips, ['Blues', 'Punk', '55 min set', 'International']);
@@ -270,7 +273,8 @@ test('a public artist page carries the Studio phone design without hidden sectio
 test('venue Studio projects its saved look and published tabs for visitors', async () => {
   const res = await publicPages.GET(request(artist, { directory: 'venues', slug: 'studio-venue' }, null, false));
   assert.equal(res.status, 200);
-  const { studio, tabs, genres, claimedVenue, canContact, calendar, claimed_by_user_id } = await res.json();
+  const { studio, tabs, genres, claimedVenue, canContact, calendar, claimed_by_user_id, cover } = await res.json();
+  assert.equal(cover, '/api/mobile/v1/studio-art/paper.webp');
   assert.equal(studio.kicker, 'Venue');
   assert.equal(studio.place, 'Austin, TX');
   assert.deepEqual([studio.light, studio.layout, studio.opacity, studio.treatment, studio.palette.accent, studio.focus],
@@ -283,6 +287,7 @@ test('event Studio uses the venue, show date and saved fonts while keeping appli
   const res = await publicPages.GET(request(host, { directory: 'events', slug: 'studio-event' }, null, false));
   assert.equal(res.status, 200);
   const page = await res.json();
+  assert.equal(page.cover, '/api/mobile/v1/studio-art/paper.webp');
   assert.equal(page.studio.kicker, 'Dec 18, 2026');
   assert.equal(page.studio.place, 'Aces High Saloon · Salt Lake City, UT');
   assert.deepEqual([page.studio.layout, page.studio.focus, page.studio.opacity, page.studio.palette.accent], ['top', '20% 80%', 0.72, '#443355']);

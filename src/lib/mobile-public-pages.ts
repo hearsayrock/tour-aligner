@@ -7,7 +7,7 @@ import { eventIsAvailable, getEventProfileAccess, MEMBERSHIP_STATUS_LABELS } fro
 import { MobileError, type mobileDatabase, type selectedContext } from './mobile-api'
 import { contactOptions } from './mobile-contact'
 import { artistTypes, initialDocument, labels, musicServices, socialServices, urlValue, type StudioDoc } from './studio/model'
-import { getPreset } from './studio/presets'
+import { getPreset, HERO_SAMPLES } from './studio/presets'
 import { artistMusic, listeningLinks } from './studio/songs'
 import { buildVenueDateGenreFocusMap } from './venue-booking-date'
 import { buildVenueCalendarMonths, getVenueCalendarRange } from './venue-calendar'
@@ -17,7 +17,10 @@ type DB = ReturnType<typeof mobileDatabase>
 type Viewer = Awaited<ReturnType<typeof selectedContext>> | null
 function publicHeader(id: string, name: string, subtitle: string, genres: string[], doc: StudioDoc): PublicPageData {
   const { heroArt, theme } = getPreset(doc.look.preset)
-  return { id, name, subtitle, tagline: doc.fields.tagline ?? '', genres, cover: doc.look.cover || heroArt, avatar: doc.look.avatar,
+  const cover = doc.look.cover || heroArt
+  const sample = HERO_SAMPLES.find(({ src }) => src === cover)
+  return { id, name, subtitle, tagline: doc.fields.tagline ?? '', genres,
+    cover: sample ? `/api/mobile/v1/studio-art/${sample.id}.webp` : cover, avatar: doc.look.avatar,
     background: theme.background, ink: theme.text, accent: doc.look.accent || theme.accent, tabs: doc.look.tabs,
     description: doc.look.tabs.includes('about') ? doc.fields.description : '',
     story: '', facts: [], links: doc.look.tabs.includes('about') ? links(doc, socialServices) : [], music: [], songs: [], blocks: [], lyrics: [], shows: [],
