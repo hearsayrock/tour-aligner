@@ -10,19 +10,21 @@ export function useResource<T>(load: () => Promise<T>, onDenied?: () => void, po
   const sequence = useRef(0);
   const mounted = useRef(false);
   const refresh = useCallback(async () => {
-    if (!mounted.current) return;
+    if (!mounted.current) return false;
     const version = ++sequence.current;
-    await Promise.resolve().then(load).then(result => {
-      if (!mounted.current || sequence.current !== version) return;
+    return Promise.resolve().then(load).then(result => {
+      if (!mounted.current || sequence.current !== version) return false;
       setData(result);
       setError('');
+      return true;
     }, err => {
-      if (!mounted.current || sequence.current !== version) return;
+      if (!mounted.current || sequence.current !== version) return false;
       if (err instanceof ApiError && [401, 403, 428].includes(err.status)) {
         setData(null);
         onDenied?.();
       }
       setError(errorText(err));
+      return false;
     });
   }, [load, onDenied]);
   useEffect(() => {
@@ -48,4 +50,32 @@ export function useResource<T>(load: () => Promise<T>, onDenied?: () => void, po
     };
   }, [poll, refresh]);
   return { data, error, refresh };
+}
+
+export function useProfileAction(onDenied: () => void) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const locked = useRef(false);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  async function run(action: () => Promise<void>) {
+    if (locked.current) return;
+    locked.current = true;
+    setBusy(true);
+    setError('');
+    try { await action(); }
+    catch (err) {
+      if (mounted.current) {
+        if (err instanceof ApiError && [401, 403, 428].includes(err.status)) onDenied();
+        else setError(errorText(err));
+      }
+    } finally {
+      locked.current = false;
+      if (mounted.current) setBusy(false);
+    }
+  }
+  return { busy, error, run };
 }

@@ -1,13 +1,40 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, fieldRadius, pillRadius, spacing, typeSizes } from '../lib/theme';
 
-export function Button({ label, onPress, primary, disabled }: {
-  label: string; onPress: () => void; primary?: boolean; disabled?: boolean;
+export function Button({ label, onPress, primary, disabled, busy }: {
+  label: string; onPress: () => void; primary?: boolean; disabled?: boolean; busy?: boolean;
 }) {
-  return <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled }}
-    disabled={disabled} onPress={onPress} style={[s.button, primary && s.primary, disabled && s.disabled]}>
-    <Text style={[s.buttonText, primary && s.primaryLabel]}>{label}</Text>
+  return <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled, busy }}
+    disabled={disabled} onPress={onPress} style={({ pressed }) => [
+      s.button, primary && s.primary, pressed && (primary ? s.primaryPressed : s.buttonPressed), disabled && s.disabled,
+    ]}>
+    {({ pressed }) => <Text accessibilityLiveRegion="polite" style={[
+      s.buttonText, primary && s.primaryLabel, pressed && !primary && s.pressedLabel,
+    ]}>{label}</Text>}
   </Pressable>;
+}
+
+export function pressableRow(style: StyleProp<ViewStyle>) {
+  return ({ pressed }: { pressed: boolean }) => [style, pressed && s.rowPressed];
+}
+
+export function RefreshButton({ label, refresh, disabled }: {
+  label: string; refresh: () => Promise<boolean>; disabled?: boolean;
+}) {
+  const [state, setState] = useState<'idle' | 'refreshing' | 'done'>('idle');
+  useEffect(() => {
+    if (state !== 'done') return;
+    const timer = setTimeout(() => setState('idle'), 2000);
+    return () => clearTimeout(timer);
+  }, [state]);
+  async function run() {
+    setState('refreshing');
+    setState(await refresh() ? 'done' : 'idle');
+  }
+  const busy = state === 'refreshing';
+  return <Button label={busy ? 'Refreshing…' : state === 'done' ? 'Refreshed' : label}
+    disabled={disabled || busy} busy={busy} onPress={() => void run()} />;
 }
 
 export const s = StyleSheet.create({
@@ -27,6 +54,10 @@ export const s = StyleSheet.create({
   button: { minHeight: spacing['space-12'], justifyContent: 'center', alignItems: 'center', paddingHorizontal: spacing['space-4'], paddingVertical: spacing['space-2'], borderWidth: 1.5, borderColor: colors.edge, borderRadius: pillRadius, backgroundColor: colors.surface },
   primary: { backgroundColor: colors.brand },
   primaryLabel: { color: colors['on-brand'] },
+  primaryPressed: { backgroundColor: colors['brand-dim'] },
+  buttonPressed: { backgroundColor: colors.ink },
+  pressedLabel: { color: colors.page },
+  rowPressed: { backgroundColor: colors['surface-2'], opacity: 0.7 },
   disabled: { opacity: 0.5 },
   buttonText: { color: colors.ink, fontFamily: 'BarlowCondensed_800ExtraBold', fontSize: typeSizes['button-md'], textTransform: 'uppercase' },
   row: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border, paddingVertical: spacing['space-3'], gap: spacing['space-1'] },

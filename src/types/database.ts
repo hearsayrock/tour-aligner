@@ -1310,6 +1310,14 @@ export interface Database {
         Args: { p_event_id: string; p_band_id: string; p_note: string }
         Returns: undefined
       }
+      submit_event_application: {
+        Args: { p_event_id: string; p_band_id: string; p_note: string }
+        Returns: { event_slug: string; membership_status: EventArtistMembership['status'] }[]
+      }
+      review_event_application: {
+        Args: { p_event_id: string; p_venue_id: string; p_membership_id: string; p_response: 'accepted' | 'declined'; p_note?: string }
+        Returns: string
+      }
       send_event_invitation: {
         Args: { p_event_id: string; p_band_id: string; p_note: string; p_first_invite_only: boolean }
         Returns: EventArtistMembership['status'] | null

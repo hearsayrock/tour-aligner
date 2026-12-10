@@ -24,12 +24,13 @@ import {
   getVenueProfileAppearance,
   parseVenueProfileTheme,
 } from '@/components/profile-page/venue/venue-page-config'
-import { Badge, Card, SectionHeading } from '@/components/ui/primitives'
+import { Badge, ButtonLink, Card, SectionHeading } from '@/components/ui/primitives'
 import {
   eventBackstageHref,
   eventIsAvailable,
   formatEventDateLong,
   getAcceptedMemberships,
+  getEventProfileAccess,
   hasEventBackstageAccess,
   type EventGenreSummary,
   type EventMembershipSummary,
@@ -145,15 +146,9 @@ export default async function EventDetailPage({
             membership.band_id === identity.id && hasEventBackstageAccess(membership.status)
         )
   )
-  if (!event.is_public && backstageIdentities.length === 0) notFound()
-
   const cookieStore = await cookies()
   const identity = resolveActiveIdentity(cookieStore.get(ACTIVE_IDENTITY_COOKIE)?.value, identities)
-  const viewerMembership =
-    identity.kind === 'band'
-      ? (memberships.find((membership) => membership.band_id === identity.id) ?? null)
-      : null
-  const isVenueLeader = identity.kind === 'venue' && identity.id === event.venue_id
+  const { viewerMembership, isVenueLeader, canViewBackstage } = getEventProfileAccess(identity, event.venue_id, memberships)
   const applicationMembership = viewerMembership && {
     id: viewerMembership.id,
     status: viewerMembership.status,
@@ -161,10 +156,6 @@ export default async function EventDetailPage({
     invitation_note: viewerMembership.status === 'invited' ? viewerMembership.invitation_note : null,
   }
   const isInvited = applicationMembership?.status === 'invited'
-  const canChat =
-    isVenueLeader ||
-    viewerMembership?.status === 'accepted' ||
-    viewerMembership?.status === 'removal_requested'
   const isEditing = isVenueLeader && edit === '1'
   const inviteProfiles =
     invitationLink && !isInvited
@@ -176,13 +167,16 @@ export default async function EventDetailPage({
             )
         )
       : []
-  const switcherProfiles =
-    inviteProfiles.length > 0 || canChat || isInvited ? inviteProfiles : backstageIdentities
-  const canViewBackstage = backstageIdentities.length > 0
-  const backstageActive = canViewBackstage && (view === 'backstage' || invitationLink)
-  const loadLogistics =
-    backstageActive && !isEditing && switcherProfiles.length === 0 && (canChat || isInvited)
-  if (!isEditing && canChat && backstageChat === event.id && view !== 'backstage') {
+  if (!canViewBackstage && backstageChat) redirect(invitationLink ? eventHref + '?invite=1' : eventHref)
+  if (!event.is_public && !canViewBackstage && !isInvited) {
+    const choices = inviteProfiles.length ? inviteProfiles : backstageIdentities
+    if (!choices.length) notFound()
+    return <EventProfileSwitcher identities={choices} />
+  }
+  const reviewInvitation = (invitationLink || view === 'backstage') && (isInvited || inviteProfiles.length > 0)
+  const backstageActive = canViewBackstage && !reviewInvitation && (view === 'backstage' || invitationLink)
+  const loadLogistics = !isEditing && (backstageActive || (reviewInvitation && isInvited))
+  if (!isEditing && canViewBackstage && backstageChat === event.id && view !== 'backstage') {
     redirect(eventBackstageHref(slug, { chatId: event.id }))
   }
   const acceptedMemberships = getAcceptedMemberships(memberships)
@@ -264,7 +258,7 @@ export default async function EventDetailPage({
 
   const showApplication =
     event.is_public &&
-    !canViewBackstage &&
+    !canViewBackstage && !isInvited &&
     identity.kind !== 'venue' &&
     (Boolean(viewerMembership) || eventIsAvailable(event))
   const hero = (
@@ -272,7 +266,7 @@ export default async function EventDetailPage({
   )
   const showIdentityMenu = identities.length > 1
   const viewControls =
-    canViewBackstage || showIdentityMenu ? (
+    canViewBackstage || isInvited || showIdentityMenu ? (
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 pt-6 lg:px-8">
         {canViewBackstage && (
           <EventViewNav
@@ -280,6 +274,9 @@ export default async function EventDetailPage({
             backstageHref={backstageHref}
             backstageActive={backstageActive}
           />
+        )}
+        {isInvited && !reviewInvitation && (
+          <ButtonLink href={eventHref + '?invite=1'} tone="secondary">View invitation</ButtonLink>
         )}
         {showIdentityMenu && (
           <div className="ml-auto flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-1 text-sm text-text-secondary">
@@ -317,7 +314,7 @@ export default async function EventDetailPage({
     </div>
   )
 
-  if (!backstageActive || isEditing) {
+  if ((!backstageActive && !reviewInvitation) || isEditing) {
     const { data: allGenres, error: genreError } = isEditing
       ? await supabase.from('genres').select('id,name').order('name')
       : { data: genres, error: null }
@@ -380,51 +377,49 @@ export default async function EventDetailPage({
         minHeight: 0,
       }}
     >
-      {backstageActive && (
-        <div className="mx-auto max-w-7xl space-y-4 px-6 pb-10 pt-6 lg:px-8">
-          {switcherProfiles.length > 0 && <EventProfileSwitcher identities={switcherProfiles} />}
-          {logisticsError && (
-            <Card className="p-5">
-              <p role="alert" className="text-sm text-red-600">
-                Could not load Backstage logistics. Refresh the page to try again.
-              </p>
-            </Card>
-          )}
-          {isInvited && (
-            <Card className="p-5">
-              <SectionHeading title="Backstage invitation" />
-              <ApplyEventForm
-                eventId={event.id}
-                bands={[]}
-                existingMembership={applicationMembership}
-                acceptHref={backstageHref}
-                declineHref={event.is_public ? eventHref : '/dashboard/backstage'}
-              />
-            </Card>
-          )}
-          {isInvited && !logisticsError && (
-            <Card className="p-5">
-              <SectionHeading
-                title="Pinned Logistics"
-                description="Review the show details before you respond."
-              />
-              <EventLogisticsDisplay logistics={logistics} />
-            </Card>
-          )}
-          {canChat && switcherProfiles.length === 0 && identity.kind !== 'all' && !logisticsError && (
-            <BackstageWorkspace
-              event={event}
-              venueName={overview.venue}
-              memberships={memberships}
-              selectedGenreIds={genres.map((genre) => genre.id)}
-              logistics={logistics}
-              activeIdentity={identity}
-              viewerMembership={viewerMembership}
-              isVenueLeader={isVenueLeader}
+      <div className="mx-auto max-w-7xl space-y-4 px-6 pb-10 pt-6 lg:px-8">
+        {inviteProfiles.length > 0 && <EventProfileSwitcher identities={inviteProfiles} />}
+        {logisticsError && (
+          <Card className="p-5">
+            <p role="alert" className="text-sm text-red-600">
+              Could not load Backstage logistics. Refresh the page to try again.
+            </p>
+          </Card>
+        )}
+        {isInvited && (
+          <Card className="p-5">
+            <SectionHeading title="Backstage invitation" />
+            <ApplyEventForm
+              eventId={event.id}
+              bands={[]}
+              existingMembership={applicationMembership}
+              acceptHref={backstageHref}
+              declineHref={event.is_public ? eventHref : '/dashboard/backstage'}
             />
-          )}
-        </div>
-      )}
+          </Card>
+        )}
+        {isInvited && !logisticsError && (
+          <Card className="p-5">
+            <SectionHeading
+              title="Pinned Logistics"
+              description="Review the show details before you respond."
+            />
+            <EventLogisticsDisplay logistics={logistics} />
+          </Card>
+        )}
+        {backstageActive && identity.kind !== 'all' && !logisticsError && (
+          <BackstageWorkspace
+            event={event}
+            venueName={overview.venue}
+            memberships={memberships}
+            selectedGenreIds={genres.map((genre) => genre.id)}
+            logistics={logistics}
+            activeIdentity={identity}
+            viewerMembership={viewerMembership}
+            isVenueLeader={isVenueLeader}
+          />
+        )}
+      </div>
     </ProfilePageCanvas>
   )
 }

@@ -1,5 +1,6 @@
 'use server'
 
+import { submitEventApplication, reviewEventApplication } from '@/lib/event-applications'
 import { eventPaths } from '@/lib/event-paths'
 import { managesEvent } from '@/lib/event-editor'
 import { cookies } from 'next/headers'
@@ -66,49 +67,6 @@ async function ensureEventOwner(
   if (!event || rawVenue?.claimed_by_user_id !== userId) return null
 
   return event as Pick<Event, 'id' | 'venue_id' | 'slug' | 'title' | 'event_date'>
-}
-
-async function sendEventPrivateChat(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  input: {
-    senderKind: 'band' | 'venue'
-    senderId: string
-    recipientKind: 'band' | 'venue'
-    recipientId: string
-    body: string
-  }
-) {
-  const { data, error } = await supabase.rpc('request_private_chat', {
-    p_sender_kind: input.senderKind,
-    p_sender_id: input.senderId,
-    p_recipient_kind: input.recipientKind,
-    p_recipient_id: input.recipientId,
-    p_body: input.body,
-  })
-
-  if (error) return { error: error.message }
-
-  const result = data as { thread_id?: string; action?: string } | null
-  if (!result?.thread_id || !result.action) {
-    return { error: 'Unable to start the private chat.' }
-  }
-
-  if (result.action === 'incoming_pending') {
-    return { error: 'A private chat request from this profile is waiting in Chats. Respond there before continuing.' }
-  }
-
-  if (result.action === 'existing') {
-    const { error: messageError } = await supabase.rpc('send_private_chat_message', {
-      p_thread_id: result.thread_id,
-      p_sender_kind: input.senderKind,
-      p_sender_id: input.senderId,
-      p_body: input.body,
-    })
-
-    if (messageError) return { error: messageError.message }
-  }
-
-  return { threadId: result.thread_id }
 }
 
 export async function createEvent(input: CreateEventInput): Promise<ActionResult<{
@@ -459,62 +417,9 @@ export async function applyToEvent(input: {
     return { error: `You are currently acting as ${activeIdentity.name}. Switch identities before applying from another artist profile.` }
   }
 
-  const { data: band } = await supabase
-    .from('bands')
-    .select('id, name, user_id')
-    .eq('id', input.bandId)
-    .eq('user_id', userId)
-    .single()
-
-  if (!band) return { error: 'Choose an artist profile you manage.' }
-
-  const { data: event } = await supabase
-    .from('events')
-    .select('id, venue_id, slug, title, is_public, is_accepting_artists, status')
-    .eq('id', input.eventId)
-    .single()
-
-  if (!event?.is_public || !event.is_accepting_artists || !['draft', 'active'].includes(event.status)) {
-    return { error: 'This event is not accepting applications.' }
-  }
-
-  const now = new Date().toISOString()
-  const { data: existing } = await supabase
-    .from('event_artist_memberships')
-    .select('id, status')
-    .eq('event_id', input.eventId)
-    .eq('band_id', input.bandId)
-    .maybeSingle()
-
-  if (existing?.status === 'accepted' || existing?.status === 'removal_requested') {
-    return { error: 'This artist is already in Backstage for this event.' }
-  }
-  if (existing?.status === 'applied') return { error: 'This artist has already applied.' }
-
-  const privateChatResult = await sendEventPrivateChat(supabase, {
-    senderKind: 'band',
-    senderId: input.bandId,
-    recipientKind: 'venue',
-    recipientId: event.venue_id,
-    body: `Application for ${event.title}\n\n${normalizeText(input.note)}`,
-  })
-  if (privateChatResult.error) return privateChatResult
-
-  const payload = {
-    event_id: input.eventId,
-    band_id: input.bandId,
-    status: 'applied' as const,
-    source: 'application' as const,
-    applied_at: now,
-  }
-
-  const { error } = existing
-    ? await supabase.from('event_artist_memberships').update(payload).eq('id', existing.id)
-    : await supabase.from('event_artist_memberships').insert(payload)
-
+  const { data, error } = await submitEventApplication(supabase, input.eventId, activeIdentity.id, input.note)
   if (error) return { error: error.message }
-
-  eventPaths(input.eventId, event.slug)
+  eventPaths(input.eventId, data.event_slug)
   return { success: true }
 }
 
@@ -553,6 +458,7 @@ export async function updateMembershipStatus(input: {
   membershipId: string
   status: EventArtistMembership['status']
   note?: string
+  reviewEventId?: string
 }): Promise<ActionResult> {
   const { supabase, userId } = await getUserId()
   if (!userId) return { error: 'You must be signed in.' }
@@ -586,31 +492,25 @@ export async function updateMembershipStatus(input: {
   const update: Partial<EventArtistMembership> = { status: input.status }
   let message: string | null = null
 
-  if (input.status === 'accepted') {
-    if (isActiveArtistOwner && membership.status === 'invited' && !isActiveVenueLeader) {
-      const { error } = await supabase.rpc('accept_event_invite', {
-        p_membership_id: input.membershipId,
-      })
+  if (input.status === 'accepted' || input.status === 'declined') {
+    if (input.reviewEventId) {
+      if (!isActiveVenueLeader || membership.event_id !== input.reviewEventId) {
+        return { error: 'Choose the venue that hosts this event.' }
+      }
+      const { data: slug, error } = await reviewEventApplication(supabase, membership.event_id,
+        activeIdentity.id, membership.id, input.status, input.note)
       if (error) return { error: error.message }
-      eventPaths(membership.event_id, membership.events.slug)
+      eventPaths(membership.event_id, slug)
       return { success: true }
     }
-
-    if (!isActiveVenueLeader && !(isActiveArtistOwner && membership.status === 'invited')) {
-      return { error: 'You do not have permission to accept this artist.' }
+    if (!isActiveArtistOwner || membership.status !== 'invited') {
+      return { error: 'Only the host venue can review an application.' }
     }
-    update.accepted_at = now
-    message = `${membership.bands?.name ?? 'Artist'} joined Backstage.`
-  } else if (input.status === 'declined') {
-    if (isActiveArtistOwner && membership.status === 'invited') {
-      const { error } = await supabase.rpc('decline_event_invite', { p_membership_id: input.membershipId })
-      if (error) return { error: error.message }
-      eventPaths(membership.event_id, membership.events.slug)
-      return { success: true }
-    }
-    if (!isActiveVenueLeader) return { error: 'Only the active venue profile can decline artists.' }
-    update.declined_at = now
-    message = `Venue declined ${membership.bands?.name ?? 'this artist'} for this event.`
+    const rpc = input.status === 'accepted' ? 'accept_event_invite' : 'decline_event_invite'
+    const { error } = await supabase.rpc(rpc, { p_membership_id: membership.id })
+    if (error) return { error: error.message }
+    eventPaths(membership.event_id, membership.events.slug)
+    return { success: true }
   } else if (input.status === 'removed') {
     if (!isActiveVenueLeader) return { error: 'Only the active venue profile can remove artists.' }
     update.removed_at = now

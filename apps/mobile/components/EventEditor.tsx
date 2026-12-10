@@ -4,7 +4,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { randomUUID } from 'expo-crypto';
 import type { EventEditor as SavedEditor, EventFields, GenreOption } from '../../../src/lib/event-editor';
 import { api, ApiError, errorText, type Profile } from '../lib/api';
-import { Button, s } from './controls';
+import { Button, pressableRow, s } from './controls';
 
 type Props = {
   userId: string; profile: Profile; path: string; genres: GenreOption[]; capacity: number | null;
@@ -123,7 +123,7 @@ export function EventEditor({ userId, profile, path, genres, capacity, existing,
     <View style={s.choices}>{genres.map(genre => {
       const checked = selected.includes(genre.id);
       return <Pressable key={genre.id} disabled={busy} accessibilityRole="checkbox" accessibilityState={{ checked, disabled: busy }}
-        style={[s.button, checked && s.selected]} onPress={() => {
+        style={pressableRow([s.button, checked && s.selected])} onPress={() => {
           setSelected(ids => checked ? ids.filter(id => id !== genre.id) : [...ids, genre.id]);
           setNotice('');
           setEdited(true);

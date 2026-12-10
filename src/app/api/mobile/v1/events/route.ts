@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache'
 import { availableEvents } from '@/lib/available-events'
+import { MEMBERSHIP_STATUS_LABELS } from '@/lib/events'
 import { editorFromEvent, managesEvent, mergeEventEdits, type EventForm } from '@/lib/event-editor'
 import { MobileError, mobileResponse, requestObject, selectedContext, uuid } from '@/lib/mobile-api'
 import { loadDraft } from '@/lib/studio/server'
@@ -51,13 +52,18 @@ export function GET(request: Request) {
     if (params.get('view') === 'available') {
       const { data, error } = await availableEvents(db)
       if (error) throw error
-      return { events: data.map(event => ({
-        id: event.id, title: event.title, event_date: event.event_date, start_time: event.start_time,
-        description: event.description, attendee_capacity: event.attendee_capacity,
-        needed_artist_count: event.needed_artist_count, artist_need_description: event.artist_need_description,
-        venue: related(event.venues)?.name ?? 'Unknown venue',
-        genres: event.event_genres.flatMap(row => related(row.genres)?.name ?? []),
-      })) }
+      return { events: data.map(event => {
+        const membership = context.identity.kind === 'band'
+          ? event.event_artist_memberships.find(member => member.band_id === context.identity.id) : undefined
+        return {
+          id: event.id, title: event.title, event_date: event.event_date, start_time: event.start_time,
+          description: event.description, attendee_capacity: event.attendee_capacity,
+          needed_artist_count: event.needed_artist_count, artist_need_description: event.artist_need_description,
+          venue: related(event.venues)?.name ?? 'Unknown venue',
+          membershipLabel: membership ? MEMBERSHIP_STATUS_LABELS[membership.status] : null,
+          genres: event.event_genres.flatMap(row => related(row.genres)?.name ?? []),
+        }
+      }) }
     }
     const venueId = requireVenue(context)
     const eventId = params.get('eventId')

@@ -18,6 +18,10 @@ export const fieldRadius = Number.parseFloat(
   tokens.radius.tokens.find(({ name }) => name === 'radius-lg')!.value,
 );
 
+export const cardRadius = Number.parseFloat(
+  tokens.radius.tokens.find(({ name }) => name === 'radius-2xl')!.value,
+);
+
 export const pillRadius = Number.parseFloat(
   tokens.radius.tokens.find(({ name }) => name === 'radius-full')!.value,
 );

@@ -22,7 +22,9 @@ export type ManagedEventList = {
   events: Pick<Event, 'id' | 'title' | 'event_date' | 'is_public'>[]
 }
 export type AvailableEvent = Pick<Event, 'id' | 'title' | 'description' | 'event_date' | 'start_time' |
-  'artist_need_description' | 'attendee_capacity' | 'needed_artist_count'> & { venue: string; genres: string[] }
+  'artist_need_description' | 'attendee_capacity' | 'needed_artist_count'> & {
+    venue: string; genres: string[]; membershipLabel: string | null
+  }
 
 export function managesEvent(profile: { kind: string; id?: string }, venueId: string) {
   return profile.kind === 'venue' && profile.id === venueId

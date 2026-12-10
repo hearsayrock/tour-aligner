@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState, Image, KeyboardAvoidingView, Linking, Pressable, ScrollView, StatusBar, Text, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Backstage } from '../components/Backstage';
-import { Button, s } from '../components/controls';
+import { Button, RefreshButton, pressableRow, s } from '../components/controls';
 import { api, apiOrigin, errorText, type Bootstrap, type Profile } from '../lib/api';
 import { staging } from '../lib/staging';
 import { useResource } from '../lib/use-resource';
@@ -104,7 +104,7 @@ function Account({ userId }: { userId: string }) {
       <Text style={s.text}>To continue using TourAligner, confirm that you have read and agree to the current Terms and Conditions.</Text>
       <Button label="Read the Terms and Conditions" onPress={() => void run(() => Linking.openURL(apiOrigin() + '/terms'))} />
       <Button primary disabled={busy} label="I agree to the Terms and Conditions" onPress={() => void run(accept)} />
-    </> : data?.profiles.map(p => <Pressable style={s.row} accessibilityRole="button" key={p.kind + p.id}
+    </> : data?.profiles.map(p => <Pressable style={pressableRow(s.row)} accessibilityRole="button" key={p.kind + p.id}
       onPress={() => { setSelected(p); setActionError(''); }}>
       <Text style={s.text}>{p.name}</Text><Text style={s.meta}>{p.kind === 'band' ? 'Artist' : 'Venue'}</Text>
     </Pressable>)}
@@ -112,7 +112,7 @@ function Account({ userId }: { userId: string }) {
       <Text style={s.text}>Set up a profile on the website to use Backstage.</Text>
       <Button label="Open profile setup" onPress={() => void run(() => Linking.openURL(apiOrigin() + '/onboarding'))} />
     </>}
-    {(error || data?.profiles.length === 0) && <Button label="Refresh" disabled={busy} onPress={() => void refresh()} />}
+    {(error || data?.profiles.length === 0) && <RefreshButton label="Refresh" disabled={busy} refresh={refresh} />}
     <Button label="Sign out" disabled={busy} onPress={() => void run(async () => {
       const { error } = await staging!.auth.signOut({ scope: 'local' });
       if (error) throw error;

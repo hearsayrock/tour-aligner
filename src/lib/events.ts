@@ -1,4 +1,5 @@
 import type { Event, EventArtistMembership } from '@/types/database'
+import type { ActiveIdentity } from '@/lib/managed-identity'
 
 export type EventWithVenue = Event & {
   venues: {
@@ -83,6 +84,16 @@ export function eventIsAvailable(event: Pick<Event, 'is_public' | 'is_accepting_
 
 export function hasEventBackstageAccess(status: EventArtistMembership['status'] | undefined) {
   return status === 'invited' || status === 'accepted' || status === 'removal_requested'
+}
+
+export function getEventProfileAccess<T extends Pick<EventArtistMembership, 'band_id' | 'status'>>(
+  identity: ActiveIdentity, venueId: string, memberships: T[]
+) {
+  const viewerMembership = identity.kind === 'band'
+    ? memberships.find(member => member.band_id === identity.id) ?? null : null
+  const isVenueLeader = identity.kind === 'venue' && identity.id === venueId
+  const canViewBackstage = isVenueLeader || viewerMembership?.status === 'accepted' || viewerMembership?.status === 'removal_requested'
+  return { viewerMembership, isVenueLeader, canViewBackstage }
 }
 
 export function eventBackstageHref(slug: string, { invite, chatId }: { invite?: boolean; chatId?: string } = {}) {

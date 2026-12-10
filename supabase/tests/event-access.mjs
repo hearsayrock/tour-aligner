@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { checkEventApplications } from './event-applications.mjs'
 
 const { PGlite } = await import(pathToFileURL(process.argv[2]).href)
 const db = new PGlite()
@@ -44,10 +45,12 @@ try {
     create function public.is_admin() returns boolean language sql as $$ select false $$;
     create table event_genres (event_id uuid references events, genre_id uuid);
     create table backstage_read_states (user_id uuid, event_id uuid);
-    create table private_chat_threads (
-      participant_one_kind text, participant_one_id uuid,
-      participant_two_kind text, participant_two_id uuid, status text
-    );
+    create table profiles (id uuid primary key);
+    insert into profiles values ('${venueOwner}'), ('${artist}'), ('${otherArtist}');
+    alter table venues add column is_active boolean default true;
+    create function set_updated_at() returns trigger language plpgsql as $$
+      begin new.updated_at := now(); return new; end $$;
+    create publication supabase_realtime;
     create schema storage;
     create table storage.buckets (
       id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]
@@ -57,7 +60,7 @@ try {
     grant usage on schema auth, storage to authenticated, anon;
     grant select on storage.objects, events to authenticated, anon;
     grant insert on storage.objects to authenticated;
-    grant select on bands, venues, private_chat_threads to authenticated;
+    grant select on bands, venues to authenticated;
     grant select, insert, update on event_artist_memberships to authenticated;
     grant select, insert on backstage_messages to authenticated;
     alter table events enable row level security;
@@ -66,7 +69,8 @@ try {
     alter table events add column logistics_load_in text, add column logistics_soundcheck text,
       add column logistics_set_times text, add column logistics_backline text,
       add column logistics_artist_should_bring text, add column logistics_parking_access text;
-    alter table event_artist_memberships add column declined_at timestamptz, add column invited_at timestamptz;
+    alter table event_artist_memberships add column declined_at timestamptz, add column invited_at timestamptz,
+      add column applied_at timestamptz, add column application_note text;
     update events set logistics_load_in = 'Side door', logistics_notes = 'Host only' where id = '${event}';
     insert into bands(id, user_id, name, slug) values ('${declinedBand}', '${otherArtist}', 'Other artist', 'other');
     insert into events(id, venue_id, title, slug, event_date, needed_artist_count)
@@ -77,6 +81,8 @@ try {
   `)
   await db.exec(read('../migrations/20260522180031_fix_event_rls_recursion.sql'))
   await db.exec(read('../migrations/20260523135413_mark_accept_invite_messages_system.sql'))
+  await db.exec(read('../migrations/20260529021447_generic_private_chat_inbox.sql'))
+  await db.exec('grant select on private_chat_threads, private_chat_messages to authenticated')
   await db.exec(read('../migrations/20260918040239_synchronize_event_memberships_and_bookings.sql'))
   await db.exec(read('../migrations/20261106002217_separate_private_event_logistics.sql'))
   await db.exec(read('../migrations/20261106002220_add_event_page_appearance.sql'))
@@ -89,7 +95,8 @@ try {
   const inviteVersion = (target) => value(
     'select invited_at::text from event_artist_memberships where event_id=$1 and band_id=$2', [event, target],
   )
-  await db.query("insert into private_chat_threads values ('band',$1,'venue',$2,'blocked')", [band, venue])
+  await db.query(`insert into private_chat_threads(participant_one_kind, participant_one_id, participant_two_kind, participant_two_id, status)
+    values ('band',$1,'venue',$2,'blocked')`, [band, venue])
   await as('authenticated', venueOwner, async () => {
     await assert.rejects(sendInvite(band), /Contact is blocked/)
   })
@@ -192,6 +199,11 @@ try {
   })
   assert.match(await value('select notes from event_logistics join events on id = event_id where event_date = current_date + 45'), /Auto-created/)
 
+  await db.exec(read('../migrations/20261210004521_mobile_event_applications.sql'))
+  await checkEventApplications({ db, rows, value, as, id, venue, venueOwner, band, artist, declinedBand, otherArtist })
+  await db.exec(read('../rollback/20261210004521_mobile_event_applications_rollback.sql'))
+  assert.equal(await value("select to_regprocedure('submit_event_application(uuid,uuid,text)')"), null)
+  assert.equal(await value("select to_regprocedure('review_event_application(uuid,uuid,uuid,text,text)')"), null)
   await db.exec(read('../rollback/20261209235439_mobile_event_invitations_rollback.sql'))
   await as('authenticated', venueOwner, async () => {
     await db.query("select invite_artist_to_event($1, $2, 'After rollback')", [event, declinedBand])

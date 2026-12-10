@@ -60,14 +60,16 @@ export function GET(request: Request) {
       if (!getAcceptedMemberships([member]).length) throw new MobileError(403, 'Accept the invitation to open Backstage.')
     }
     const { data, error } = await context.supabase.from('event_artist_memberships')
-      .select('band_id,status,bands(name)').eq('event_id', eventId).order('created_at').order('id')
+      .select('id,band_id,status,source,application_note,bands(name)').eq('event_id', eventId).order('created_at').order('id')
     if (error) throw error
     const visible = context.identity.kind === 'venue' ? data : getAcceptedMemberships(data)
     const search = params.get('search')?.trim() ?? ''
     return {
       lineup: visible.map(row => {
         const band = Array.isArray(row.bands) ? row.bands[0] : row.bands
-        return { id: row.band_id, name: band?.name ?? 'Unknown artist', status: MEMBERSHIP_STATUS_LABELS[row.status] }
+        const application = context.identity.kind === 'venue' && row.status === 'applied' && row.source === 'application'
+          ? { id: row.id, note: row.application_note } : null
+        return { id: row.band_id, name: band?.name ?? 'Unknown artist', status: MEMBERSHIP_STATUS_LABELS[row.status], application }
       }),
       canInvite,
       artists: canInvite && search ? await candidates(context, data.map(row => row.band_id), search) : [],

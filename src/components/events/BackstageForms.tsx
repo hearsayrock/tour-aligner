@@ -256,7 +256,7 @@ export function MembershipActionButton({
     startTransition(async () => {
       const result = status === 'invited' && eventId && bandId
         ? await inviteArtistToEvent({ eventId, bandId, note: '' })
-        : await updateMembershipStatus({ membershipId, status, note })
+        : await updateMembershipStatus({ membershipId, status, note, reviewEventId: eventId })
       if (result.error) {
         setError(result.error)
         return
@@ -282,7 +282,7 @@ export function MembershipActionButton({
         title={icon ? label : undefined}
         className={compact
           ? `${buttonBaseClass('secondary')} !h-8 !min-h-8 !w-8 !rounded-lg !p-0`
-          : `${buttonBaseClass('secondary')} min-h-9 rounded-lg px-3 py-1.5`}
+          : buttonBaseClass('secondary')}
       >
         {isPending ? '...' : icon ?? label}
       </button>

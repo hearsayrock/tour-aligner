@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Check, ClipboardList, RotateCcw, Settings, SlidersHorizontal, UserMinus, X } from 'lucide-react'
+import { ClipboardList, RotateCcw, Settings, SlidersHorizontal, UserMinus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { LinkifiedText } from '@/components/contact/LinkifiedText'
 import { EventLogisticsDisplay } from '@/components/events/EventLogisticsDisplay'
@@ -17,8 +17,8 @@ import type { Event, EventLogistics, PrivateChatThread } from '@/types/database'
 
 function membershipTone(status: EventMembershipSummary['status']) {
   if (status === 'accepted') return 'success' as const
-  if (status === 'applied' || status === 'invited') return 'brand' as const
-  if (status === 'removal_requested') return 'warning' as const
+  if (status === 'applied') return 'info' as const
+  if (status === 'invited' || status === 'removal_requested') return 'warning' as const
   if (status === 'declined' || status === 'removed') return 'muted' as const
   return 'default' as const
 }
@@ -104,22 +104,31 @@ export async function BackstageWorkspace({
         </div>
 
         <aside className="space-y-6">
-          <Card className="p-5">
+          <Card data-theme="light" className="p-5">
             <SectionHeading
               title="Lineup"
               description={openNeed <= 0 ? 'Lineup target reached.' : `${openNeed} open artist spot${openNeed === 1 ? '' : 's'}.`}
             />
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 divide-y divide-border-strong border-t border-border-strong">
               {lineupMemberships.length === 0 ? (
                 <p className="text-sm text-muted">{isVenueLeader ? 'No artists yet.' : 'No confirmed artists yet.'}</p>
               ) : (
                 lineupMemberships.map((membership) => (
-                  <div key={membership.id} className="rounded-2xl border border-border bg-surface px-4 py-3">
+                  <div key={membership.id} className="space-y-3 py-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-ink">{membership.bands?.name ?? 'Unknown artist'}</p>
+                      <p className="break-words text-lg font-bold text-ink-strong">{membership.bands?.name ?? 'Unknown artist'}</p>
                       <Badge tone={membershipTone(membership.status)}>
                         {MEMBERSHIP_STATUS_LABELS[membership.status]}
                       </Badge>
+                    </div>
+                    {isVenueLeader && membership.status === 'applied' && (
+                      <div className="space-y-1">
+                        <p className="text-xs font-bold text-text-secondary">Application note</p>
+                        <LinkifiedText text={membership.application_note || 'See the original application in Chats.'}
+                          className="whitespace-pre-wrap break-words text-sm text-ink" />
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2 empty:hidden">
                       {isVenueLeader && (
                         <>
                           {membership.bands && (
@@ -135,8 +144,8 @@ export async function BackstageWorkspace({
                           )}
                           {membership.status === 'applied' && (
                             <>
-                              <MembershipActionButton membershipId={membership.id} status="accepted" label="Accept" icon={<Check className="h-4 w-4" aria-hidden="true" />} compact />
-                              <MembershipActionButton membershipId={membership.id} status="declined" label="Decline" icon={<X className="h-4 w-4" aria-hidden="true" />} compact />
+                              <MembershipActionButton eventId={event.id} membershipId={membership.id} status="accepted" label="Accept" />
+                              <MembershipActionButton eventId={event.id} membershipId={membership.id} status="declined" label="Decline" />
                             </>
                           )}
                           {(membership.status === 'accepted' || membership.status === 'removal_requested') && (

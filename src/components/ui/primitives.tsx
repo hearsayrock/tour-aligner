@@ -47,7 +47,7 @@ export function ButtonLink({
 export function buttonBaseClass(tone: ButtonTone = 'primary') {
   return cx(
     'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-[1.5px] px-5 py-2 font-ds-display text-lg leading-none font-extrabold tracking-wide uppercase motion-safe:transition-[transform,box-shadow,background-color] motion-safe:hover:-translate-x-0.5 motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-hard-sm',
-    'focus-visible:outline-edge focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-50',
+    'focus-visible:outline-edge focus-visible:outline-offset-4 active:brightness-90 active:shadow-none motion-safe:active:translate-x-0 motion-safe:active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50',
     buttonToneClass[tone]
   )
 }
@@ -56,13 +56,12 @@ export function Card({
   children,
   className,
   as: Component = 'section',
-}: {
-  children: React.ReactNode
-  className?: string
+  ...attributes
+}: React.HTMLAttributes<HTMLElement> & {
   as?: 'section' | 'div' | 'article'
 }) {
   return (
-    <Component className={cx('rounded-ds-2xl border border-border bg-surface text-ink', className)}>
+    <Component {...attributes} className={cx('rounded-ds-2xl border border-border bg-surface text-ink', className)}>
       {children}
     </Component>
   )

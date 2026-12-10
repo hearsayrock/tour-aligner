@@ -13,7 +13,7 @@ export function EventProfileSwitcher({ identities }: { identities: ManagedIdenti
 
   return (
     <Card className="p-5">
-      <SectionHeading title="Backstage" description="Switch to a profile linked to this event." />
+      <SectionHeading title="Choose a profile" description="Switch to a profile linked to this event." />
       <div className="flex flex-wrap gap-2">
         {identities.map((identity) => (
           <button

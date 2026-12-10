@@ -90,6 +90,10 @@ export function ApplyEventForm({
     )
   }
 
+  if (existingMembership?.status === 'removed') {
+    return <p className="text-sm text-text-secondary">This artist was removed from the lineup.</p>
+  }
+
   if (bands.length === 0) {
     return (
       <p className="text-sm text-muted">

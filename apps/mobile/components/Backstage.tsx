@@ -5,7 +5,7 @@ import { api, ApiError, errorText, type Conversation, type Message, type Profile
 import { groupRooms } from '../lib/show-list';
 import { useResource } from '../lib/use-resource';
 import { AvailableEvents, VenueEvents } from './VenueEvents';
-import { Button, s } from './controls';
+import { Button, RefreshButton, pressableRow, s } from './controls';
 import { ArtistInvitation, EventCalendar, EventLineup } from './EventInvitations';
 
 type Props = { userId: string; profile: Profile; changeProfile: () => void; onDenied: () => void };
@@ -45,7 +45,7 @@ function EventList({ userId, profile, path, changeProfile, onDenied, open, brows
     {data?.rooms.length === 0 && <Text style={s.meta}>No Backstage events for this profile.</Text>}
     {sections.filter(section => section.rooms.length > 0).map(section => <View key={section.title} style={s.group}>
       <Text accessibilityRole="header" style={s.section}>{section.title}</Text>
-      {section.rooms.map(item => <Pressable accessibilityRole="button" key={item.id} style={s.row}
+      {section.rooms.map(item => <Pressable accessibilityRole="button" key={item.id} style={pressableRow(s.row)}
         onPress={() => open(item)}>
         <Text style={s.text}>{item.title}</Text>
         <Text style={s.meta}>{item.venueName} · {new Date(item.date + 'T12:00:00').toLocaleDateString(undefined,
@@ -54,7 +54,7 @@ function EventList({ userId, profile, path, changeProfile, onDenied, open, brows
         <Text style={s.meta}>{item.canChat ? 'Open Backstage' : 'View invitation'}</Text>
       </Pressable>)}
     </View>)}
-    <Button label="Refresh events" onPress={() => void refresh()} />
+    <RefreshButton label="Refresh events" refresh={refresh} />
   </ScrollView>;
 }
 
@@ -144,7 +144,7 @@ function Thread({ room, userId, profile, path, back, onDenied, lineup }: {
     {!data && <Text style={s.meta}>{error ? 'Checking again…' : 'Loading messages…'}</Text>}
     {data && !data.canChat && <Text style={s.text}>Return to events to review your invitation.</Text>}
     {data?.canChat && <>
-      <Button label={profile.kind === 'venue' ? 'Lineup and invitations' : 'Lineup'} onPress={lineup} disabled={sending} />
+      <Button label={profile.kind === 'venue' ? 'Lineup, applications and invitations' : 'Lineup'} onPress={lineup} disabled={sending} />
       {!data.messages.length && <Text style={s.meta}>No messages yet.</Text>}
       <FlatList inverted data={messages} keyExtractor={item => item.id}
         viewabilityConfig={viewabilityConfig} onViewableItemsChanged={onViewableItemsChanged}
