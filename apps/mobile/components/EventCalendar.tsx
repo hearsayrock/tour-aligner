@@ -3,11 +3,12 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { api, type Profile } from '../lib/api';
 import { colors, fieldRadius, spacing, typeSizes } from '../lib/theme';
 import { useResource } from '../lib/use-resource';
+import { Show } from './Show';
 import { CalendarAvailability, type CalendarBlock } from './CalendarAvailability';
 import { Button, RefreshButton, s } from './controls';
 
 type CalendarMonth = { first: string; label: string; days: string[] };
-type CalendarEntry = { id: string; title: string; date: string; subtitle?: string; statusLabel?: string; meta?: string };
+type CalendarEntry = { id: string; eventId: string; title: string; date: string; subtitle?: string; statusLabel?: string; meta?: string };
 type Calendar = {
   todayIso: string; months: CalendarMonth[]; events: CalendarEntry[]; blocks?: CalendarBlock[]; bookedDates?: string[];
 };
@@ -21,6 +22,7 @@ export function EventCalendar({ userId, profile, back, onDenied }: {
   const path = `calendar?kind=${profile.kind}&profileId=${encodeURIComponent(profile.id)}`;
   const load = useCallback(() => api<Calendar>(userId, path), [userId, path]);
   const { data, error, refresh } = useResource(load, onDenied);
+  const [show, setShow] = useState<string | null>(null);
   const [selection, setSelection] = useState<{ month: string; date: string } | null>(null);
   const selectedMonth = data?.months.find(month => month.first === selection?.month);
   const activeMonth = selectedMonth ?? data?.months[0];
@@ -30,6 +32,7 @@ export function EventCalendar({ userId, profile, back, onDenied }: {
   const block = data?.blocks?.find(item => item.unavailable_date === date);
   const host = profile.kind === 'venue';
   const { width } = useWindowDimensions();
+  if (show) return <Show key={show} eventId={show} {...{ userId, profile, onDenied }} back={() => setShow(null)} />;
   return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content, width < 360 && styles.compact]}>
     <Button label="Back to Dashboard" onPress={back} />
     <Text accessibilityRole="header" style={s.title}>Event calendar</Text>
@@ -45,6 +48,7 @@ export function EventCalendar({ userId, profile, back, onDenied }: {
         {entry.statusLabel && <Text style={s.text}>{entry.statusLabel}</Text>}
         {entry.subtitle && <Text style={s.meta}>{entry.subtitle}</Text>}
         {entry.meta && <Text style={s.meta}>{entry.meta}</Text>}
+        <Button label="View event" onPress={() => setShow(entry.eventId)} />
       </View>)}
       {host && (block || (!entries.length && !booked)
         ? <CalendarAvailability key={date} {...{ userId, path, date, block, refresh, onDenied }} />

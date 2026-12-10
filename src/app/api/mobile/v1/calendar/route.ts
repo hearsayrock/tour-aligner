@@ -27,7 +27,7 @@ export function GET(request: Request) {
       if (bookings.error) throw bookings.error
       return { ...range, months, bookedDates: [...new Set(bookings.data.map(row => row.show_date))],
         blocks: blocks.data, events: shows.data.map(event => ({
-        date: event.event_date, ...buildVenueEventActivity({ ...event, venues: { name: identity.name } }),
+        eventId: event.id, date: event.event_date, ...buildVenueEventActivity({ ...event, venues: { name: identity.name } }),
       })) }
     }
     const { data, error } = await supabase.from('event_artist_memberships')
@@ -39,7 +39,7 @@ export function GET(request: Request) {
       const event = Array.isArray(row.events) ? row.events[0] : row.events
       if (!event) return []
       const venues = Array.isArray(event.venues) ? event.venues[0] : event.venues
-      return [{ date: event.event_date, ...buildArtistEventActivity({ event: { ...event, venues }, membershipStatus: row.status }) }]
+      return [{ eventId: event.id, date: event.event_date, ...buildArtistEventActivity({ event: { ...event, venues }, membershipStatus: row.status }) }]
     }).sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title))
     return { ...range, months, events }
   })

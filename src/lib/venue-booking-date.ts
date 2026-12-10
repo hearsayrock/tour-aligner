@@ -1,4 +1,4 @@
-import type { VenueBookingDate } from '@/types/database'
+import type { VenueBookingDate } from '../types/database'
 
 export type VenueShowType = NonNullable<VenueBookingDate['show_type']>
 

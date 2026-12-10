@@ -31,15 +31,19 @@ export async function requestObject(request: Request): Promise<Record<string, un
   return data as Record<string, unknown>
 }
 
-export async function mobileAccount(request: Request) {
+export function mobileDatabase(token?: string) {
   if (process.env.NEXT_PUBLIC_SUPABASE_URL !== stagingUrl)
     throw new MobileError(503, 'The mobile staging API is unavailable.')
-  const token = /^Bearer (\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1]
-  if (!token) throw new MobileError(401, 'Sign in to continue.')
-  const supabase = createClient<Database>(stagingUrl, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  return createClient<Database>(stagingUrl, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { headers: { Authorization: `Bearer ${token}` } },
+    ...(token && { global: { headers: { Authorization: `Bearer ${token}` } } }),
   })
+}
+
+export async function mobileAccount(request: Request) {
+  const token = /^Bearer (\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1]
+  const supabase = mobileDatabase(token)
+  if (!token) throw new MobileError(401, 'Sign in to continue.')
   const { data, error } = await supabase.auth.getUser(token)
   if (error && (!error.status || error.status >= 500)) throw new Error('Authentication unavailable')
   if (error || !data.user) throw new MobileError(401, 'Sign in again to continue.')

@@ -57,17 +57,15 @@ async function recoverSession(rejected: Session, endpoint: string) {
   return refreshing.promise;
 }
 
-export async function api<T>(userId: string, path: string, body?: object, method = body ? 'POST' : 'GET'): Promise<T> {
+export async function api<T>(userId: string | null, path: string, body?: object, method = body ? 'POST' : 'GET'): Promise<T> {
   const url = new URL(`${apiOrigin()}/api/mobile/v1/${path}`);
   const endpoint = `${method} ${url.pathname}${url.searchParams.has('eventId') ? ' (event)' : ''}`;
-  let session = (await staging?.auth.getSession())?.data.session;
-  if (!session || session.user.id !== userId) throw new ApiError(401, 'Sign in again to continue.');
-  async function send(token: string) {
+  async function send(token?: string) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
     try {
       const response = await fetch(url.toString(), {
-        method, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        method, headers: { ...(token && { Authorization: `Bearer ${token}` }), 'Content-Type': 'application/json' },
         ...(body && { body: JSON.stringify(body) }), signal: controller.signal, redirect: 'error',
       });
       return { response, data: await response.json() };
@@ -75,6 +73,13 @@ export async function api<T>(userId: string, path: string, body?: object, method
       throw new Error('Could not reach the staging website. Check your connection and try again.');
     } finally { clearTimeout(timeout); }
   }
+  if (userId === null) {
+    const { response, data } = await send();
+    if (!response.ok) throw new ApiError(response.status, data.error ?? 'Could not load this page.');
+    return data;
+  }
+  let session = (await staging?.auth.getSession())?.data.session;
+  if (!session || session.user.id !== userId) throw new ApiError(401, 'Sign in again to continue.');
   let result = await send(session.access_token);
   if (result.response.status === 401) {
     console.info(endpoint, 'HTTP 401; checking session refresh');

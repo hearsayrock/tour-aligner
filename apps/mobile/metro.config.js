@@ -2,6 +2,6 @@ const path = require('node:path');
 const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
-config.watchFolders.push(path.resolve(__dirname, '../../design-system'));
+config.watchFolders.push(path.resolve(__dirname, '../../design-system'), path.resolve(__dirname, '../../src/lib'));
 
 module.exports = config;

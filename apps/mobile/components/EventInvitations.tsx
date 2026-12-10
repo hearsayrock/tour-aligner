@@ -29,7 +29,6 @@ export function ArtistInvitation({ userId, profile, room, back, onDenied, logist
     });
   }
   return <ScrollView contentContainerStyle={s.content}>
-    <Button label="Back to Dashboard" onPress={back} disabled={action.busy} />
     <Text accessibilityRole="header" style={s.title}>{room.title}</Text>
     <Text style={s.text}>{room.venueName} · {room.date} · {room.startTime.slice(0, 5)}</Text>
     <Text style={s.meta}>Invited artist · {profile.name}</Text>

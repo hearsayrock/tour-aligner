@@ -46,6 +46,7 @@ function chatReadError(response: NextResponse, error: string, status: number) {
 }
 
 export async function middleware(request: NextRequest) {
+  if (request.nextUrl.pathname === '/.well-known/apple-app-site-association') return NextResponse.next()
   // Native routes validate a bearer token and the Terms directly, without web cookies.
   if (request.nextUrl.pathname.startsWith('/api/mobile/v1/')) return NextResponse.next()
   const startedAt = performance.now()

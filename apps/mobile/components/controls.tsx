@@ -43,6 +43,7 @@ export const s = StyleSheet.create({
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing['space-2'] },
   selected: { backgroundColor: colors['surface-2'], borderColor: colors.ink },
   group: { gap: spacing['space-3'] },
+  showNav: { paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-3'], gap: spacing['space-2'] },
   thread: { padding: spacing['space-4'], gap: spacing['space-2'] },
   wordmark: { height: spacing['space-10'], width: spacing['space-10'] * (250 / 69), marginBottom: spacing['space-4'] },
   title: { color: colors['ink-strong'], fontFamily: 'BarlowCondensed_800ExtraBold', fontSize: typeSizes['display-md'], textTransform: 'uppercase' },

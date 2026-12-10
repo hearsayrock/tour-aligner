@@ -3,47 +3,14 @@ import { cookies } from 'next/headers'
 import { CalendarDays, MapPin, Music2, Search } from 'lucide-react'
 import { ProfileSelectionModal } from '@/components/dashboard/ProfileSelectionModal'
 import { createClient } from '@/lib/supabase/server'
-import { availableEvents } from '@/lib/available-events'
+import { availableEvents, eventMatchesSearch, type PublicEvent } from '@/lib/available-events'
 import { formatEventDate, getAcceptedMemberships, getOpenArtistNeed } from '@/lib/events'
 import { ACTIVE_IDENTITY_COOKIE, resolveActiveIdentity, type ManagedIdentity } from '@/lib/managed-identity'
 import { Badge, ButtonLink, EmptyState, PageHeader, inputClass } from '@/components/ui/primitives'
-import type { Event, EventArtistMembership } from '@/types/database'
 
 export const metadata = {
   title: 'Available Events',
   description: 'Find public Events looking for artists on TourAligner.',
-}
-
-type PublicEvent = Pick<Event, 'id' | 'title' | 'slug' | 'event_date' | 'start_time' | 'status' |
-  'description' | 'artist_need_description' | 'attendee_capacity' | 'needed_artist_count'> & {
-  venues: {
-    name: string
-    slug: string
-    location_city: string
-    location_state: string
-  } | null
-  event_genres: Array<{ genres: { id: string; name: string } | null }> | null
-  event_artist_memberships: Array<Pick<EventArtistMembership, 'status'>> | null
-}
-
-function eventMatchesSearch(event: PublicEvent, rawSearch: string) {
-  const search = rawSearch.trim().toLowerCase()
-  if (!search) return true
-  const genres = (event.event_genres ?? []).map((entry) => entry.genres?.name ?? '').join(' ')
-  const haystack = [
-    event.title,
-    event.description,
-    event.artist_need_description,
-    event.venues?.name,
-    event.venues?.location_city,
-    event.venues?.location_state,
-    genres,
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase()
-
-  return haystack.includes(search)
 }
 
 function EventCard({ event }: { event: PublicEvent }) {

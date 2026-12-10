@@ -1,4 +1,4 @@
-import type { Booking, VenueBookingDate } from '@/types/database'
+import type { Booking, VenueBookingDate } from '../types/database'
 
 export type VenueCalendarStatus = 'open' | 'partial' | 'full' | 'unavailable'
 

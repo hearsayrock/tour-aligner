@@ -1,4 +1,4 @@
-import type { ProfilePageBlockDraft } from '@/components/profile-page/blocks/profile-page-blocks'
+import type { ProfilePageBlockDraft } from './block-types'
 import { DEFAULT_FONTS, type ArtistFonts } from './fonts'
 import { THEME_PRESETS } from './presets'
 import { framePattern } from './frame'

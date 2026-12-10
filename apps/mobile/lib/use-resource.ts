@@ -19,6 +19,7 @@ export function useResource<T>(load: () => Promise<T>, onDenied?: () => void, po
       return true;
     }, err => {
       if (!mounted.current || sequence.current !== version) return false;
+      if (err instanceof ApiError && err.status === 404) setData(null);
       if (err instanceof ApiError && [401, 403, 428].includes(err.status)) {
         setData(null);
         onDenied?.();

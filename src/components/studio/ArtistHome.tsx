@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { artistTypes, type StudioDoc } from '@/lib/studio/model'
-import { resolveFonts } from '@/lib/studio/fonts'
+import type { StudioDoc } from '@/lib/studio/model'
+import { artistPresentation } from '@/lib/studio/artist-presentation'
 import { StudioEditSection } from './StudioEditSection'
 
 export function ArtistHome({
@@ -32,16 +32,10 @@ export function ArtistHome({
       </StudioEditSection>
     )
   }
-  const words = name.split(/\s+/).filter(Boolean)
-  const radius = doc.fields.touring_radius
-  const chips = [
-    ...genres,
-    doc.fields.set_length_min && doc.fields.set_length_min + ' min set',
-    radius && radius[0].toUpperCase() + radius.slice(1),
-  ].filter(Boolean)
+  const { words, chips, kicker, nameFit } = artistPresentation(doc, name, place, genres)
   // The name is sized from its longest word and the font's width, so any name fills the hero.
   const fit = {
-    '--artist-name-fit': Math.max(...words.map((w) => w.length), 1) * 0.5 * resolveFonts(doc.look.fonts).name.width,
+    '--artist-name-fit': nameFit,
     '--artist-name-lines': Math.max(words.length, 1),
   } as CSSProperties
   return (
@@ -56,7 +50,7 @@ export function ArtistHome({
             'Edit identity',
             <div>
               <p className="studio-kicker">
-                {[artistTypes[doc.fields.artist_type] ?? 'Band', place].filter(Boolean).join(' · ')}
+                {kicker}
               </p>
               <h1 style={fit}>
                 {words.map((word, i) => (

@@ -1,4 +1,5 @@
 'use client'
+import { studioDateLabel, studioTitleFit } from '@/lib/studio/presentation'
 import {
   useEffect,
   useRef,
@@ -33,6 +34,7 @@ import { ArtistPreviewBar } from './ArtistPreviewBar'
 import type { AppleSong } from '@/lib/studio/apple'
 import { ChatLabel, FollowLabel } from './ArtistActionLabels'
 import { StudioEditSection } from './StudioEditSection'
+import { darkAccentInk } from '@/lib/studio/artist-presentation'
 import { artistMusic } from '@/lib/studio/songs'
 import { StudioInquiry, type InquiryProps } from './StudioInquiry'
 import { buttonBaseClass } from '@/components/ui/primitives'
@@ -89,21 +91,6 @@ interface Props {
 function subscribe(fn: () => void) {
   window.addEventListener('hashchange', fn)
   return () => window.removeEventListener('hashchange', fn)
-}
-// Choose a readable foreground for the artist's custom accent.
-function accentInk(hex: string) {
-  const rgb = [1, 3, 5]
-    .map((offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255)
-    .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
-  return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722 > 0.179
-    ? 'var(--tads-ink-black)'
-    : 'var(--tads-on-danger)'
-}
-function niceDate(date: string) {
-  const d = new Date(date + 'T12:00:00')
-  return isNaN(+d)
-    ? date
-    : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 export function StudioPage(p: Props) {
   const router = useRouter()
@@ -383,7 +370,7 @@ export function StudioPage(p: Props) {
             <button className="studio-fact" onClick={() => pick('shows')}>
               <small>Next show</small>
               <strong>{upcoming[0].venue}</strong>
-              {niceDate(upcoming[0].date)}
+              {studioDateLabel(upcoming[0].date)}
             </button>
           ) : (
             <small>Next show</small>
@@ -467,7 +454,7 @@ export function StudioPage(p: Props) {
           'Edit details',
           <div className="studio-fact">
             <small>Show details</small>
-            <strong>{f.event_date && niceDate(f.event_date)}</strong>
+            <strong>{f.event_date && studioDateLabel(f.event_date)}</strong>
             {f.start_time?.slice(0, 5)}
             {place && <p>{place}</p>}
           </div>
@@ -512,7 +499,7 @@ export function StudioPage(p: Props) {
     '--ta-text': preset.theme.text,
     '--ta-muted': preset.theme.textMuted,
     '--ta-accent': look.accent || preset.theme.accent,
-    '--ta-on-accent': accentInk(look.accent || preset.theme.accent),
+    '--ta-on-accent': darkAccentInk(look.accent || preset.theme.accent) ? 'var(--tads-ink-black)' : 'var(--tads-on-danger)',
     '--profile-accent': look.accent || preset.theme.accent,
     '--ta-heading': fontStack(fonts.heading),
     '--ta-name': fontStack(fonts.name),
@@ -529,11 +516,7 @@ export function StudioPage(p: Props) {
         ? 'center'
         : 'center ' + look.focus,
     '--ta-cover-opacity': look.coverOpacity / 100,
-    '--ta-fit':
-      Math.min(
-        20,
-        138 / Math.max(...(title || p.name).split(/\s+/).map((w) => w.length), 1) / fonts.name.width
-      ) + 'cqw',
+    '--ta-fit': studioTitleFit(title || p.name, fonts.name.width) + 'cqw',
   } as CSSProperties
   return (
     <div
@@ -808,7 +791,7 @@ export function StudioPage(p: Props) {
                     'Edit profile details',
                     <>
                       <p className="studio-kicker">
-                        {p.kind === 'venue' ? 'Venue' : f.event_date ? niceDate(f.event_date) : 'Event'}
+                        {p.kind === 'venue' ? 'Venue' : f.event_date ? studioDateLabel(f.event_date) : 'Event'}
                       </p>
                       <h1>{title}</h1>
                       {f.tagline && <p className="studio-tagline">{f.tagline}</p>}

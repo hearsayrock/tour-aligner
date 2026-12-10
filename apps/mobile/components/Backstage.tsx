@@ -8,8 +8,8 @@ import { Button, s } from './controls';
 // A tall message is visible when it covers part of the viewport, even if it cannot fit in full.
 const viewabilityConfig = { viewAreaCoveragePercentThreshold: 10 };
 
-export function EventBackstage({ room, userId, profile, path, back, onDenied, lineup, logistics }: {
-  room: Room; userId: string; profile: Profile; path: string; back: () => void; onDenied: () => void; lineup: () => void; logistics: () => void;
+export function EventBackstage({ room, userId, profile, path, onDenied, lineup, logistics }: {
+  room: Room; userId: string; profile: Profile; path: string; onDenied: () => void; lineup: () => void; logistics: () => void;
 }) {
   const load = useCallback(() => api<Conversation>(userId, path + '&eventId=' + room.id), [userId, path, room.id]);
   const { data, error, refresh } = useResource(load, onDenied, true);
@@ -84,7 +84,6 @@ export function EventBackstage({ room, userId, profile, path, back, onDenied, li
   }
 
   return <View style={[s.page, s.thread]}>
-    <Button label="Back to Dashboard" onPress={back} disabled={sending} />
     <Text accessibilityRole="header" style={s.title}>{room.title}</Text>
     <Text style={s.meta}>{room.venueName} · {room.date}</Text>
     {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}

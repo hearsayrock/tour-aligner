@@ -5,7 +5,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getManagedUserData } from '@/lib/managed-user-data'
-import { loadArtistFollowState } from '@/lib/artist-network-data'
+import { loadArtistFollowState, searchArtistDirectory } from '@/lib/artist-network-data'
 import { DashboardBandFilters } from '@/components/bands/DashboardBandFilters'
 import { ArtistConnectionActions } from '@/components/bands/ArtistConnectionActions'
 import { ProfileSelectionModal } from '@/components/dashboard/ProfileSelectionModal'
@@ -15,7 +15,6 @@ import type { Band } from '@/types/database'
 import { artistTypes } from '@/lib/studio/model'
 
 export const metadata = { title: 'Artists' }
-const PAGE_SIZE = 25
 const RADIUS_LABELS = { local: 'Local', regional: 'Regional', national: 'National', international: 'International' }
 const VIEWS = [
   { value: 'all', label: 'All artists' },
@@ -59,29 +58,10 @@ export default async function DashboardBandsPage({ searchParams }: { searchParam
   const artistId = identity?.kind === 'band' ? identity.id : null
   const view = artistId && VIEWS.some((entry) => entry.value === filters.tab) ? filters.tab! : 'all'
   const parsedPage = Number(filters.page)
-  let page = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? Math.min(parsedPage, 100000) : 1
+  const requestedPage = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? Math.min(parsedPage, 100000) : 1
   const { data: genres } = await supabase.from('genres').select('id, name').order('name')
   const genreId = genres?.find((genre) => genre.id === filters.genre)?.id ?? null
-  const query = () => supabase.rpc('search_artist_directory', {
-    p_artist_id: artistId,
-    p_view: view,
-    p_query: filters.q?.trim() ?? '',
-    p_genre_id: genreId,
-    p_radius: filters.radius ?? '',
-    p_artist_type: filters.artistType ?? '',
-  }, { count: 'exact' }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
-
-  let result = await query()
-  // PostgREST may reject a stale page after unfollowing the last result on it.
-  if (result.error?.code === 'PGRST103' && page > 1) {
-    page = 1
-    result = await query()
-  }
-  const totalPages = Math.max(1, Math.ceil((result.count ?? 0) / PAGE_SIZE))
-  if (!result.error && page > totalPages) {
-    page = totalPages
-    result = await query()
-  }
+  const { result, page, totalPages } = await searchArtistDirectory(supabase, artistId, view, genreId, filters, requestedPage)
   const matches = result.data ?? []
   const ids = matches.map((match) => match.band_id)
   const [bandResult, genreResult, connections] = await Promise.all([
