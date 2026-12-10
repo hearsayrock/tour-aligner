@@ -81,8 +81,22 @@ try {
   await db.exec(read('../migrations/20261106002217_separate_private_event_logistics.sql'))
   await db.exec(read('../migrations/20261106002220_add_event_page_appearance.sql'))
   await db.exec(read('../migrations/20261106004324_customize_event_page_layout.sql'))
+  await db.exec(read('../migrations/20261209235439_mobile_event_invitations.sql'))
+  const sendInvite = (target) => value("select send_event_invitation($1, $2, 'Bring a cab', true)", [event, target])
+  const respond = (target, id, version, outcome) => db.query(
+    'select respond_to_event_invitation($1, $2, $3, $4, $5)', [event, target, id, version, outcome],
+  )
+  const inviteVersion = (target) => value(
+    'select invited_at::text from event_artist_memberships where event_id=$1 and band_id=$2', [event, target],
+  )
+  await db.query("insert into private_chat_threads values ('band',$1,'venue',$2,'blocked')", [band, venue])
+  await as('authenticated', venueOwner, async () => {
+    await assert.rejects(sendInvite(band), /Contact is blocked/)
+  })
+  await db.query("delete from private_chat_threads where participant_one_id=$1", [band])
 
   await as('authenticated', outsider, async () => {
+    await assert.rejects(sendInvite(band), /event you host/)
     await assert.rejects(db.query("select invite_artist_to_event($1, $2, 'test')", [event, band]), /event you host/)
     assert.deepEqual(await rows('select * from event_logistics'), [])
     await assert.rejects(db.query("insert into storage.objects values ('event-covers', $1)", [coverPath]), /row-level security/)
@@ -91,7 +105,10 @@ try {
     assert.equal(await value('select load_in from event_logistics where event_id = $1', [event]), 'Side door')
     await db.query("insert into event_logistics values ($1, 'Back entrance') on conflict (event_id) do update set load_in = excluded.load_in", [event])
     await db.query("insert into storage.objects values ('event-covers', $1), ('event-covers', $2)", imagePaths)
-    await db.query("select invite_artist_to_event($1, $2, 'Bring a cab')", [event, band])
+    assert.equal(await sendInvite(band), 'invited')
+    const firstVersion = await inviteVersion(band)
+    assert.equal(await sendInvite(band), 'invited')
+    assert.equal(await inviteVersion(band), firstVersion)
     await db.query("select invite_artist_to_event($1, $2, '')", [event, declinedBand])
     await assert.rejects(db.query("select invite_artist_to_event($1, $2, '')", [event, band]), /already has an application/)
   })
@@ -105,6 +122,8 @@ try {
   await assert.rejects(db.query('update events set background_photo_opacity = 101 where id = $1', [event]), /check constraint/)
   const invite = await value('select id from event_artist_memberships where event_id = $1 and band_id = $2', [event, band])
   const decline = await value('select id from event_artist_memberships where event_id = $1 and band_id = $2', [event, declinedBand])
+  const acceptVersion = await inviteVersion(band)
+  const declineVersion = await inviteVersion(declinedBand)
   const sendMessage = () => db.query(
     "insert into backstage_messages(event_id, sender_user_id, sender_kind, sender_band_id, body) values ($1, $2, 'artist', $3, 'hello')",
     [event, artist, band],
@@ -117,7 +136,13 @@ try {
   })
   await as('authenticated', otherArtist, async () => {
     await assert.rejects(db.query('select decline_event_invite($1)', [invite]), /no longer available/)
-    await db.query('select decline_event_invite($1)', [decline])
+    await assert.rejects(respond(band, invite, acceptVersion, 'accepted'), /invitation changed/)
+    await respond(declinedBand, decline, declineVersion, 'declined')
+    await respond(declinedBand, decline, declineVersion, 'declined')
+    await assert.rejects(respond(declinedBand, decline, declineVersion, 'accepted'), /already been answered/)
+    assert.deepEqual(await rows('select body from backstage_messages where event_id=$1', [event]), [])
+    await assert.rejects(db.query("insert into backstage_messages(event_id,sender_user_id,sender_kind,sender_band_id,body) values ($1,$2,'artist',$3,'hello')",
+      [event, otherArtist, declinedBand]), /row-level security/)
     assert.deepEqual(await rows('select * from event_logistics where event_id = $1', [event]), [])
     assert.deepEqual(await rows('select name from storage.objects'), [])
   })
@@ -128,9 +153,24 @@ try {
     assert.deepEqual(await rows('select body from backstage_messages where event_id = $1', [event]), [])
     await assert.rejects(sendMessage(), /row-level security/, 'acceptance on a different event does not unlock chat')
     assert.deepEqual(await rows("update event_logistics set notes = 'tampered' where event_id = $1 returning notes", [event]), [])
-    await db.query('select accept_event_invite($1)', [invite])
+    await respond(band, invite, acceptVersion, 'accepted')
+    await respond(band, invite, acceptVersion, 'accepted')
+    await assert.rejects(respond(band, invite, acceptVersion, 'declined'), /already been answered/)
     assert.equal(await value('select body from backstage_messages where event_id = $1 and body = $2', [event, 'Private message']), 'Private message')
     await sendMessage()
+  })
+
+  assert.equal(await value("select count(*)::int from bookings where event_id=$1 and band_id=$2 and status='confirmed'", [event,band]), 1)
+  assert.equal(await value("select count(*)::int from backstage_messages where event_id=$1 and body like '%joined Backstage.%'", [event]), 1)
+  assert.equal(await value("select count(*)::int from bookings where event_id=$1 and band_id=$2", [event,declinedBand]), 0)
+  await as('authenticated', venueOwner, async () => {
+    assert.equal(await sendInvite(band), 'accepted')
+    assert.equal(await sendInvite(declinedBand), 'declined')
+    await db.query("select invite_artist_to_event($1, $2, 'New invitation')", [event, declinedBand])
+  })
+  await as('authenticated', otherArtist, async () => {
+    await assert.rejects(respond(declinedBand, decline, declineVersion, 'accepted'), /invitation changed/)
+    await respond(declinedBand, decline, await inviteVersion(declinedBand), 'declined')
   })
 
   await db.query('update events set is_public = true where id = $1', [event])
@@ -152,6 +192,10 @@ try {
   })
   assert.match(await value('select notes from event_logistics join events on id = event_id where event_date = current_date + 45'), /Auto-created/)
 
+  await db.exec(read('../rollback/20261209235439_mobile_event_invitations_rollback.sql'))
+  await as('authenticated', venueOwner, async () => {
+    await db.query("select invite_artist_to_event($1, $2, 'After rollback')", [event, declinedBand])
+  })
   await db.exec(read('../rollback/20261106004324_customize_event_page_layout_rollback.sql'))
   await as('anon', null, async () => {
     assert.equal(await value('select name from storage.objects'), coverPath)

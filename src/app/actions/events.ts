@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { eventPaths } from '@/lib/event-paths'
 import { managesEvent } from '@/lib/event-editor'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
@@ -15,18 +15,6 @@ import { normalizeEventPageLayout } from '@/components/events/event-page-config'
 import type { Event, EventArtistMembership, Json } from '@/types/database'
 
 type ActionResult<T extends object = object> = T & { error?: string; success?: true }
-function eventPaths(eventId?: string, slug?: string) {
-  revalidatePath('/dashboard')
-  revalidatePath('/dashboard/backstage')
-  revalidatePath('/dashboard/calendar')
-  revalidatePath('/events')
-  revalidatePath('/bands/[slug]', 'page')
-  revalidatePath('/venues/[slug]', 'page')
-  revalidatePath('/dashboard/venues')
-  if (eventId) revalidatePath(`/dashboard/backstage/${eventId}`)
-  if (slug) revalidatePath(`/events/${slug}`)
-}
-
 async function getUserId() {
   const supabase = await createClient()
   const {
