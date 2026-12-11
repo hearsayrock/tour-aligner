@@ -123,7 +123,7 @@ export function DashboardNav({
   const groups = NAV_GROUPS.map(({ title, links }) => ({
     title,
     items: links.filter(({ href }) => !artistWorkspaceOnly || (
-      identities.length > 0 && href !== '/dashboard' && href !== '/dashboard/venues'
+      href === '/dashboard/profiles'
     )),
   })).filter(({ items }) => items.length > 0)
   const allowAllIdentities = !artistWorkspaceOnly && pathname === '/dashboard'
@@ -300,7 +300,7 @@ export function DashboardNav({
         <button type="button" aria-label="Open navigation" aria-haspopup="dialog" className="workspace-icon-button" onClick={() => drawer.current?.showModal()}><Menu size={22} /></button>
         <Link href={homeHref} aria-label="TourAligner home"><Image src="/touraligner/brand/touraligner-logo.svg" alt="" width={126} height={35} priority /></Link>
         {showStagingBadge && <EnvironmentBadge />}
-        <div className="ml-auto flex items-center gap-1"><ChatHeaderButton /><NavAccountMenu {...accountProps} /></div>
+        <div className="ml-auto flex items-center gap-1">{!artistWorkspaceOnly && <ChatHeaderButton />}<NavAccountMenu {...accountProps} /></div>
       </header>
       <dialog ref={drawer} className="workspace-drawer" aria-label="Workspace navigation"
         onClick={(event) => { if (event.target === event.currentTarget) drawer.current?.close() }}>

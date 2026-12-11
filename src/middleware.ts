@@ -3,7 +3,7 @@ import { updateSession } from '@/lib/supabase/middleware'
 import { TERMS_DOCUMENT_KEY, TERMS_DOCUMENT_VERSION } from '@/lib/legal'
 import { logServerTiming } from '@/lib/performance'
 import { isArtistWorkspacePath, isProductWorkspacePath } from '@/lib/artist-workspace-access'
-import { hasFullWorkspaceAccess } from '@/lib/deployment-environment'
+import { hasFullWorkspaceAccess, isStagingEnvironment } from '@/lib/deployment-environment'
 
 const PUBLIC_PATHS = new Set([
   '/',
@@ -17,7 +17,7 @@ const PUBLIC_PATHS = new Set([
 
 function isPublicProfile(pathname: string) {
   const parts = pathname.split('/').filter(Boolean)
-  return parts.length === 2 && (parts[0] === 'bands' || parts[0] === 'venues')
+  return parts.length === 2 && (parts[0] === 'bands' || (parts[0] === 'venues' && isStagingEnvironment()))
 }
 
 function redirectWithSession(request: NextRequest, response: NextResponse, pathname: string) {
@@ -82,7 +82,7 @@ export async function middleware(request: NextRequest) {
 
   if (!user) {
     if (isChatRead) return chatReadError(response, 'Sign in to use chats.', 401)
-    if (isEventDetail) {
+    if (isEventDetail && isStagingEnvironment()) {
       log('public-event')
       return response
     }
@@ -156,7 +156,7 @@ export async function middleware(request: NextRequest) {
     )
   }
 
-  if (isEventDetail) {
+  if (fullWorkspace && isEventDetail) {
     log('event', accessMs)
     return response
   }
@@ -193,22 +193,11 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
-  // Retired URLs render only authorized redirects to Chats or Backstage.
-  if (pathname === '/dashboard/inbox' || pathname.startsWith('/dashboard/inbox/')) return response
-
   if (isChatRead) {
+    if (!fullWorkspace) return chatReadError(response, 'Chats are unavailable.', 403)
     log('chat-read', accessMs)
     return response
   }
-
-  if ((pathname === '/events' || pathname === '/dashboard/events/new') &&
-      (pathname === '/events' || access?.venues?.length)) {
-    log('events', accessMs)
-    return response
-  }
-
-  // Each managed calendar and venue editor resolves its owner again at the route.
-  if (pathname === '/dashboard/calendar' || (access?.venues?.length && /^\/dashboard\/venues\/[^/]+\/edit$/.test(pathname))) return response
 
   if (isArtistWorkspacePath(pathname)) {
     log('artist-workspace', accessMs)
@@ -223,6 +212,9 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/venues/:path*',
+    '/events/:path*',
+    '/dashboard/:path*',
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

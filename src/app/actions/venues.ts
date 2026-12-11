@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { requireWorkspace } from '@/lib/workspace-access-server'
 import { revalidatePath } from 'next/cache'
 
 export async function claimVenue(venueId: string, venueSlug: string) {
@@ -10,6 +11,7 @@ export async function claimVenue(venueId: string, venueSlug: string) {
   if (!user) {
     return { error: 'You must be signed in to claim a venue.' }
   }
+  await requireWorkspace(supabase, user.id)
 
   const { data: venue } = await supabase
     .from('venues')
@@ -51,6 +53,7 @@ export async function saveVenueBookingDate(input: {
   if (!user) {
     return { error: 'You must be signed in to update the calendar.' }
   }
+  await requireWorkspace(supabase, user.id)
 
   if (input.showDates.length === 0) {
     return { error: 'Choose at least one date first.' }

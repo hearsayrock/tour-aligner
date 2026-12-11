@@ -5,6 +5,8 @@ import { insertBackstageReply } from '@/lib/backstage-message'
 import { advanceBackstageRead } from '@/lib/backstage-read'
 import { createClient } from '@/lib/supabase/server'
 import { getManagedUserData } from '@/lib/managed-user-data'
+import { hasFullWorkspaceAccess } from '@/lib/deployment-environment'
+import { canUseWorkspace } from '@/lib/workspace-access-server'
 import {
   ACTIVE_IDENTITY_COOKIE,
   resolveRequiredActiveIdentity,
@@ -46,6 +48,7 @@ export async function getChatDockContext() {
     getManagedUserData(user.id),
     cookies(),
   ])
+  if (!hasFullWorkspaceAccess(profile?.is_admin === true)) return null
   const identities: ManagedIdentity[] = [
     ...bands.map((band) => ({
       kind: 'band' as const,
@@ -83,6 +86,7 @@ export async function requireChatDockContext(expectedIdentity: string) {
       data: { user },
     } = await supabase.auth.getUser()
     if (!user) throw new ChatDockAccessError('Sign in to use chats.')
+    if (!await canUseWorkspace(supabase, user.id)) throw new ChatDockAccessError('Chats are unavailable.')
     return requireOwnedChatProfile(supabase, user.id, selected)
   }
   // No explicit selection can still resolve to a single managed profile. Keep

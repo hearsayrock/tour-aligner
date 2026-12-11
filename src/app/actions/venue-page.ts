@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { requireWorkspace } from '@/lib/workspace-access-server'
 import type { Json } from '@/types/database'
 import { normalizeProfilePageLayout } from '@/components/profile-page/profile-page-types'
 import { createBlockDefinition, normalizeProfilePageBlockDraft, type ProfilePageBlockDraft } from '@/components/profile-page/blocks/profile-page-blocks'
@@ -41,6 +42,7 @@ export async function saveVenuePageCustomization(venueId: string, customization:
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'You must be signed in to edit this venue page.' }
+  await requireWorkspace(supabase, user.id)
   const { data: venue, error: venueError } = await supabase.from('venues').select('claimed_by_user_id, slug, profile_theme').eq('id', venueId).single()
   if (venueError || !venue) return { error: 'Venue profile not found.' }
   if (venue.claimed_by_user_id !== user.id) return { error: 'You do not have permission to edit this venue page.' }

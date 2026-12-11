@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
+import { canUseWorkspace } from '@/lib/workspace-access-server'
 import { loadArtistFollowState } from '@/lib/artist-network-data'
 import { StudioPage } from '@/components/studio/StudioPage'
 import { ArtistConnectionActions } from '@/components/bands/ArtistConnectionActions'
@@ -120,7 +121,8 @@ export default async function BandProfilePage({
   })
   let contactIdentity: ManagedIdentity | null = null
   let identities: ManagedIdentity[] = []
-  if (user) {
+  const fullWorkspace = await canUseWorkspace(supabase, user?.id)
+  if (fullWorkspace && user) {
     const [{ data: ownedBands }, { data: ownedVenues }] = await Promise.all([
       supabase.from('bands').select('id, name').eq('user_id', user.id).eq('is_active', true),
       supabase.from('venues').select('id, name').eq('claimed_by_user_id', user.id).eq('is_active', true),
@@ -205,13 +207,13 @@ export default async function BandProfilePage({
       owner={isOwner}
       published={band.page_published}
       draft={editing ? await loadDraft('artist', band.id) : undefined}
-      inquiry={{
+      inquiry={fullWorkspace ? {
         signedIn: !!user,
         profiles: identities,
         active: contactIdentity ? identityValue(contactIdentity) : 'all',
         open: inquire === '1' ? 'booking' : inquire === 'message' ? 'message' : false,
         date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '',
-      }}
+      } : undefined}
       actions={
         !isOwner && contactIdentity ? (
           <ArtistConnectionActions

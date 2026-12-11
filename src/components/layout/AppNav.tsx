@@ -22,6 +22,7 @@ export async function AppNav({ userId }: { userId: string | null }) {
   ])
 
   const { profile, bands, venues } = managedUserDataQuery.value
+  const fullWorkspace = hasFullWorkspaceAccess(profile?.is_admin === true)
   const identities: ManagedIdentity[] = [
     ...bands.map((band) => ({
       kind: 'band' as const,
@@ -29,7 +30,7 @@ export async function AppNav({ userId }: { userId: string | null }) {
       name: band.name,
       href: `/dashboard/bands/${band.id}/edit`,
     })),
-    ...venues.map((venue) => ({
+    ...(fullWorkspace ? venues : []).map((venue) => ({
       kind: 'venue' as const,
       id: venue.id,
       name: venue.name,
@@ -50,8 +51,8 @@ export async function AppNav({ userId }: { userId: string | null }) {
       <DashboardNav
         showStagingBadge={showStagingBadge}
         isAdmin={profile?.is_admin ?? false}
-        artistWorkspaceOnly={!hasFullWorkspaceAccess(profile?.is_admin === true)}
-        notificationScope={{ userId, identity: activeIdentity.kind === 'all' ? null : activeIdentity }}
+        artistWorkspaceOnly={!fullWorkspace}
+        notificationScope={fullWorkspace ? { userId, identity: activeIdentity.kind === 'all' ? null : activeIdentity } : undefined}
         activeIdentity={activeIdentity}
         identities={identities}
       />

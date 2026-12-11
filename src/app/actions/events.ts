@@ -6,6 +6,7 @@ import { eventPaths } from '@/lib/event-paths'
 import { managesEvent } from '@/lib/event-editor'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { requireWorkspace } from '@/lib/workspace-access-server'
 import {
   createVenueEvent, ensureVenueOwner, buildOccurrenceDates, normalizeText, normalizeWeekdays, parseIsoDate,
   DEFAULT_RECURRENCE_COUNT, type CreateEventInput, type EventStudioDetails, type RecurrenceInput,
@@ -23,6 +24,7 @@ async function getUserId() {
     data: { user },
   } = await supabase.auth.getUser()
 
+  if (user) await requireWorkspace(supabase, user.id)
   return { supabase, userId: user?.id ?? null }
 }
 

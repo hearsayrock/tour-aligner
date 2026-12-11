@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { requireWorkspace } from '@/lib/workspace-access-server'
 import {
   ACTIVE_IDENTITY_COOKIE,
   resolveActiveIdentity,
@@ -48,6 +49,7 @@ async function getUserAndActiveIdentity() {
   } = await supabase.auth.getUser()
 
   if (!user) return { supabase, user: null, activeIdentity: null as ManagedIdentity | null }
+  await requireWorkspace(supabase, user.id)
 
   const [{ data: rawBands }, { data: rawVenues }] = await Promise.all([
     supabase.from('bands').select('id, name').eq('user_id', user.id).eq('is_active', true).order('name'),

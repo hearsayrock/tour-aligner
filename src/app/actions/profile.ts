@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { requireWorkspace } from '@/lib/workspace-access-server'
 import { ACTIVE_IDENTITY_COOKIE, parseIdentityValue } from '@/lib/managed-identity'
 
 export async function updatePassword(newPassword: string): Promise<{ error: string | null }> {
@@ -24,6 +25,7 @@ export async function setActiveIdentity(value: string): Promise<{ error: string 
   } = await supabase.auth.getUser()
 
   if (!user) return { error: 'You must be signed in.' }
+  if (parsed.kind === 'venue') await requireWorkspace(supabase, user.id)
 
   if (parsed.kind !== 'all') {
     const query = parsed.kind === 'band'

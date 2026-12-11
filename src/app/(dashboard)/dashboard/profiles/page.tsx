@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { redirect } from 'next/navigation'
 import { ArrowRight, Eye, Mic2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { canUseWorkspace } from '@/lib/workspace-access-server'
 import { getServerTimingStart, logServerTiming } from '@/lib/performance'
 import { Badge, ButtonLink, EmptyState, PageHeader } from '@/components/ui/primitives'
 
@@ -83,12 +84,12 @@ export default async function ManageProfilesPage() {
   const startedAt = getServerTimingStart()
   const supabase = await createClient()
   const {
-    data: { session },
-  } = await supabase.auth.getSession()
-  const userId = session?.user.id
+    data: { user },
+  } = await supabase.auth.getUser()
+  const userId = user?.id
   if (!userId) return redirect('/login')
 
-  const [{ data: rawBands }, { data: venues }] = await Promise.all([
+  const [{ data: rawBands }, { data: ownedVenues }, fullWorkspace] = await Promise.all([
     supabase
       .from('bands')
       .select(
@@ -104,10 +105,12 @@ export default async function ManageProfilesPage() {
       .eq('is_active', true)
       .eq('is_unlisted', false)
       .order('name'),
+    canUseWorkspace(supabase, userId),
   ])
   logServerTiming('manage profiles page', { total: getServerTimingStart() - startedAt })
 
   const artists = (rawBands ?? []) as ManagedArtist[]
+  const venues = fullWorkspace ? ownedVenues : []
   const hasAnyProfiles = artists.length > 0 || !!venues?.length
 
   return (

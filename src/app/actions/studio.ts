@@ -2,6 +2,7 @@
 import { managesEvent } from '@/lib/event-editor'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { requireWorkspace } from '@/lib/workspace-access-server'
 import { ACTIVE_IDENTITY_COOKIE, resolveActiveIdentity } from '@/lib/managed-identity'
 import { uuidPattern, type Changes, type StudioKind } from '@/lib/studio/model'
 import { checkStudioPatch, writeStudioDraft } from '@/lib/studio/write'
@@ -21,10 +22,10 @@ export async function studioWrite(
   )
     return { error: 'Invalid page.' }
   const db = await createClient()
-  if (kind === 'event') {
-    const {
-      data: { user },
-    } = await db.auth.getUser()
+  if (kind !== 'artist') {
+    const { data: { user } } = await db.auth.getUser()
+    await requireWorkspace(db, user?.id)
+    if (kind === 'venue') return writeStudioDraft(db, kind, id, revision, op, patch)
     if (!user) return { error: 'Sign in to edit this event.' }
     const [bands, venues, event] = await Promise.all([
       db.from('bands').select('id,name').eq('user_id', user.id).eq('is_active', true),
