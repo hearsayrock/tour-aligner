@@ -18,6 +18,7 @@ import {
   getPrivateChatViewerSlot,
   hasUnreadPrivateChat,
   hydratePrivateChatThread,
+  isIncomingPrivateChatRequest,
   isPrivateChatArchived,
 } from '@/lib/private-chat'
 import {
@@ -131,6 +132,28 @@ export async function requireOwnedChatProfile(
 
 type Context = Awaited<ReturnType<typeof requireChatDockContext>>
 type ThreadRow = PrivateChatThread & { private_chat_messages: Array<{ body: string; created_at: string }> }
+
+// The Dashboard polls for a badge. Only read activity fields for this profile's active threads.
+export async function loadPrivateChatAttentionCount({ supabase, identity }: Context) {
+  const activeParticipant = (slot: 'one' | 'two') =>
+    `and(participant_${slot}_kind.eq.${identity.kind},participant_${slot}_id.eq.${identity.id},participant_${slot}_archived_at.is.null)`
+  const pageSize = 200
+  let count = 0
+  let after: string | undefined
+  for (;;) {
+    let query = supabase.from('private_chat_threads').select(
+      'id,status,requested_by_kind,requested_by_id,last_message_at,participant_one_kind,participant_one_id,participant_two_kind,participant_two_id,participant_one_last_read_at,participant_two_last_read_at'
+    ).or(`${activeParticipant('one')},${activeParticipant('two')}`).order('id').limit(pageSize)
+    if (after) query = query.gt('id', after)
+    const { data, error } = await query
+    if (error) throw new Error('Could not load chat activity.')
+    for (const thread of data ?? []) {
+      if (hasUnreadPrivateChat(thread, identity) || isIncomingPrivateChatRequest(thread, identity)) count++
+    }
+    if (!data || data.length < pageSize) return count
+    after = data[data.length - 1].id
+  }
+}
 
 export async function loadDockPrivateChats(
   { supabase, identity }: Context,

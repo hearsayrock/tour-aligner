@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { FormScrollView } from './FormScrollView';
 import { Image } from 'expo-image';
 import { tabNames, type StudioTab } from '../../../src/lib/studio/model';
 import type { StudioPagePresentation } from '../../../src/lib/studio/presentation';
@@ -37,7 +38,7 @@ export function StudioPublicPage({ page, studio, base, byline, error, actions, m
     <StudioHeader {...{ base, byline, back, choose, share }} light={studio.light} ink={p.text} muted={p.textMuted}
       body={fonts.body} fill={colors.brand} primaryInk={colors['on-brand']} />
     <View style={styles.page}>
-      <ScrollView key={tab} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+      <FormScrollView key={tab} contentContainerStyle={styles.scroll}>
         <View style={[styles.canvas, tab === 'home' && styles.home, tab === 'home' && studio.layout === 'top' && { justifyContent: 'flex-start' }]}>
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, tab === 'home' && studio.layout === 'cover' && { bottom: '30%' }]}>
             <ArtistArtwork key={uri} artist={studio} uri={uri} home={false} />
@@ -78,7 +79,7 @@ export function StudioPublicPage({ page, studio, base, byline, error, actions, m
             </SectionTheme>}
           </>}
         </View>
-      </ScrollView>
+      </FormScrollView>
       <StudioTabs compact tabs={page.tabs} {...{ tab, select, primaryInk }} surface={p.surface} accent={p.accent} ink={p.text} />
     </View>
   </View>;

@@ -1,7 +1,8 @@
 import { ArtistMusicPreview } from './ArtistMusicPreview';
 import { ArtistShows } from './ArtistShows';
 import { useState } from 'react';
-import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { FormScrollView } from './FormScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StudioHeader, StudioTabs } from './StudioNavigation';
 import { ArrowRight, MessageCircle, UserCheck, UserPlus } from 'lucide-react-native';
@@ -13,17 +14,19 @@ import { cardRadius, colors, fieldRadius, pillRadius, spacing, typeSizes } from 
 import { ArtistArtwork } from './ArtistArtwork';
 import { PublicPageSections, SectionTheme } from './PublicPageSections';
 import { s } from './controls';
+import type { PublicAction } from '../lib/auth-return';
 
 type Props = {
   page: PublicPageData; artist: ArtistPresentation; base: string; profileName?: string;
   signedIn: boolean; busy: boolean; status: string; error: string;
   back: () => void; choose: () => void; share: () => void; follow: () => void; refresh: () => void;
+  chooseFor: (action: PublicAction, date?: string) => void;
   compose: (booking: boolean, date?: string) => void; open: (url: string) => void;
 };
 const pressed = ({ pressed }: { pressed: boolean }) => ({ opacity: pressed ? 0.7 : 1 });
 
 export function ArtistPublicPage({ page, artist, base, profileName, signedIn, busy, status, error,
-  back, choose, share, follow, refresh, compose, open }: Props) {
+  back, choose, chooseFor, share, follow, refresh, compose, open }: Props) {
   const [selected, setSelected] = useState<StudioTab>('home');
   const tab = page.tabs.includes(selected) ? selected : 'home';
   const { width, height } = useWindowDimensions();
@@ -55,7 +58,7 @@ export function ArtistPublicPage({ page, artist, base, profileName, signedIn, bu
     <StudioHeader {...{ base, byline, back, choose, share, primaryInk }} light={artist.light} ink={p.text}
       muted={p.textMuted} body={fonts.body} fill={p.accent} />
     <View style={styles.page}>
-      <ScrollView key={tab} contentContainerStyle={styles.grow} keyboardShouldPersistTaps="handled">
+      <FormScrollView key={tab} contentContainerStyle={styles.grow}>
         <View style={[styles.canvas, center && { justifyContent: 'center' }, tab !== 'home' && styles.secondary]}>
           {(tab === 'home' || tab === 'music') && <View pointerEvents="none" style={[StyleSheet.absoluteFill, artist.layout === 'cover' && tab === 'home' && { bottom: undefined, height: Math.min(height * 0.4, 400) }]}>
             <ArtistArtwork key={uri} {...{ artist, uri }} home={tab === 'home'} />
@@ -82,19 +85,19 @@ export function ArtistPublicPage({ page, artist, base, profileName, signedIn, bu
               </Pressable>}
               <View style={styles.chips}>
                 {(page.canContact || guest) && <>
-                  <Pressable accessibilityRole="button" onPress={() => guest ? choose() : compose(true)}
+                  <Pressable accessibilityRole="button" onPress={() => guest ? chooseFor('booking') : compose(true)}
                     style={state => [actionStyle(p.accent), styles.book, pressed(state)]}>
                     <Text style={[s.buttonText, { color: primaryInk }]}>{artist.solo ? 'Book the artist' : 'Book the band'}</Text>
                     <ArrowRight color={primaryInk} size={18} />
                   </Pressable>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Private chat" onPress={() => guest ? choose() : compose(false)}
+                  <Pressable accessibilityRole="button" accessibilityLabel="Private chat" onPress={() => guest ? chooseFor('chat') : compose(false)}
                     style={state => [actionStyle(), pressed(state)]}>
                     <MessageCircle color={p.text} size={18} /><Text style={[s.buttonText, { color: p.text }]}>Chat</Text>
                   </Pressable>
                 </>}
                 {(page.following !== undefined || guest) && <Pressable accessibilityRole="button"
                   accessibilityLabel={guest ? 'Sign in to follow ' + page.name : page.following ? 'Unfollow' : 'Follow'}
-                  accessibilityState={{ selected: !!page.following, disabled: busy }} disabled={busy} onPress={guest ? choose : follow}
+                  accessibilityState={{ selected: !!page.following, disabled: busy }} disabled={busy} onPress={guest ? () => chooseFor('follow') : follow}
                   style={state => [actionStyle(page.following ? p.surfaceAlt : 'transparent'), pressed(state)]}>
                   {page.following ? <UserCheck size={20} color={p.text} /> : <UserPlus size={20} color={p.text} />}
                 </Pressable>}
@@ -102,15 +105,15 @@ export function ArtistPublicPage({ page, artist, base, profileName, signedIn, bu
               {!!status && <Text accessibilityLiveRegion="polite" style={{ color: p.text }}>{status}</Text>}
             </View>
           </View> : tab === 'shows' ? <ArtistShows {...{ page, artist, fonts, primaryInk, open }}
-            inquire={page.canContact ? date => compose(true, date) : guest ? choose : undefined} /> : <SectionTheme palette={p} fonts={fonts}>
+            inquire={page.canContact ? date => compose(true, date) : guest ? date => chooseFor('booking', date) : undefined} /> : <SectionTheme palette={p} fonts={fonts}>
             <Text accessibilityRole="header" style={{ fontFamily: fonts.heading, color: p.text, fontSize: tab === 'about' ? 84 : typeSizes['display-lg'],
               textTransform: fonts.headingUppercase ? 'uppercase' : 'none' }}>{tabNames[tab]}</Text>
             {tab === 'music' && <ArtistMusicPreview {...{ page, artist, open }} />}
             <PublicPageSections page={page} tab={tab} base={base} open={open} showDates={() => setSelected('shows')}
-              inquire={page.canContact ? date => compose(true, date) : guest ? choose : undefined} />
+              inquire={page.canContact ? date => compose(true, date) : guest ? date => chooseFor('booking', date) : undefined} />
           </SectionTheme>}
         </View>
-      </ScrollView>
+      </FormScrollView>
       <StudioTabs tabs={page.tabs} {...{ tab, primaryInk }} select={setSelected} surface={p.surface} accent={p.accent} ink={p.text} />
     </View>
   </SafeAreaView>;

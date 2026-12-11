@@ -4,13 +4,10 @@ import Link from 'next/link'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Archive, ExternalLink, MoreHorizontal, ShieldBan, Undo2 } from 'lucide-react'
 import {
-  archivePrivateChatThread,
-  blockPrivateChatThread,
+  managePrivateChatThread,
   markPrivateChatRead,
   respondToPrivateChatRequest,
   sendPrivateChatMessage,
-  unarchivePrivateChatThread,
-  unblockPrivateChatThread,
 } from '@/app/actions/private-chat'
 import { markBackstageRead, sendBackstageMessage } from '@/app/actions/events'
 import { LinkifiedText } from '@/components/contact/LinkifiedText'
@@ -27,7 +24,7 @@ import {
 import { formatChatDateDivider, isIncomingPrivateChatRequest } from '@/lib/private-chat'
 import { useLiveMessages } from '@/lib/useLiveMessages'
 import type { BackstageMessage, PrivateChatMessage } from '@/types/database'
-import { DockAvatar, DockComposer, DockEmpty, iconButton, smallButton } from './DockPrimitives'
+import { DockActionMessage, DockAvatar, DockComposer, DockEmpty, iconButton, smallButton } from './DockPrimitives'
 
 export function DockThread({
   selection,
@@ -189,7 +186,7 @@ function DockConversationView({
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [menu, setMenu] = useState(false)
-  const [confirmBlock, setConfirmBlock] = useState(false)
+  const [blockVersion, setBlockVersion] = useState<number | null>(null)
   const [note, setNote] = useState('')
   const menuRef = useRef<HTMLDivElement>(null)
   const thread = data.kind === 'private' ? data.chat.thread : null
@@ -352,10 +349,13 @@ function DockConversationView({
       const result = await task()
       if (result.error) {
         setError(result.error)
+        setBlockVersion(null)
+        await reload()
+        onRead()
         return
       }
       setMenu(false)
-      setConfirmBlock(false)
+      setBlockVersion(null)
       setNote('')
       await reload()
       onRead()
@@ -455,9 +455,8 @@ function DockConversationView({
                     disabled={pending}
                     onClick={() =>
                       void run(() =>
-                        data.chat.archived
-                          ? unarchivePrivateChatThread(id, identity.kind, identity.id)
-                          : archivePrivateChatThread(id, identity.kind, identity.id)
+                        managePrivateChatThread(id, identity.kind, identity.id, data.chat.thread.control_version,
+                          data.chat.archived ? 'unarchive' : 'archive')
                       )
                     }
                     className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-xs hover:bg-surface disabled:opacity-40"
@@ -470,7 +469,7 @@ function DockConversationView({
                       type="button"
                       onClick={() => {
                         setMenu(false)
-                        setConfirmBlock(true)
+                        setBlockVersion(data.chat.thread.control_version)
                       }}
                       className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-xs text-red-700 hover:bg-red-50"
                     >
@@ -482,7 +481,7 @@ function DockConversationView({
                     <button
                       type="button"
                       disabled={pending}
-                      onClick={() => void run(() => unblockPrivateChatThread(id, identity.kind, identity.id))}
+                      onClick={() => void run(() => managePrivateChatThread(id, identity.kind, identity.id, data.chat.thread.control_version, 'unblock'))}
                       className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-xs hover:bg-surface"
                     >
                       <Undo2 className="size-3.5" />
@@ -520,7 +519,7 @@ function DockConversationView({
           </Link>
         </div>
       )}
-      {confirmBlock && (
+      {blockVersion !== null && thread?.status === 'accepted' && (
         <div className="shrink-0 space-y-2 border-b border-red-100 bg-red-50 p-3">
           <p className="text-xs font-semibold text-red-900">Block this private chat?</p>
           <p className="text-xs text-red-800">
@@ -539,7 +538,7 @@ function DockConversationView({
               className={smallButton}
               disabled={pending}
               onClick={() => {
-                setConfirmBlock(false)
+                setBlockVersion(null)
                 setNote('')
               }}
             >
@@ -549,7 +548,7 @@ function DockConversationView({
               type="button"
               className={`${smallButton} !border-red-200 !text-red-700`}
               disabled={pending}
-              onClick={() => void run(() => blockPrivateChatThread(id, identity.kind, identity.id, note))}
+              onClick={() => void run(() => managePrivateChatThread(id, identity.kind, identity.id, blockVersion, 'block', note))}
             >
               Block chat
             </button>
@@ -614,14 +613,11 @@ function DockConversationView({
               )}
               {message.system ? (
                 <div data-read-message={readId}>
-                  <LinkifiedText
-                    text={message.body}
-                    className="mx-auto max-w-[95%] rounded-lg bg-surface-2 px-3 py-2 text-center text-[10px] leading-relaxed text-text-subtle"
-                  />
+                  <DockActionMessage body={message.body} />
                 </div>
               ) : (
                 <div className={`flex flex-col ${message.own ? 'items-end' : 'items-start'}`}>
-                  {(!previous || previous.sender !== message.sender || previous.system || newDay) && (
+                  {(!previous || previous.own !== message.own || previous.sender !== message.sender || previous.system || newDay) && (
                     <p className="mb-1 px-1 text-[10px] font-medium text-text-subtle">
                       {message.own ? 'You' : message.sender}
                     </p>

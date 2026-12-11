@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { FormTextInput } from './FormScrollView';
 import { api } from '../lib/api';
 import { useProfileAction } from '../lib/use-resource';
 import { Button, s } from './controls';
@@ -26,7 +27,7 @@ export function CalendarAvailability({ userId, path, date, block, refresh, onDen
     <Text style={s.text}>{block ? 'Unavailable' : 'Available'}</Text>
     {block ? (block.reason && <Text style={s.meta}>{block.reason}</Text>) : <>
       <Text style={s.text}>Reason (optional)</Text>
-      <TextInput accessibilityLabel="Reason" style={s.input} value={reason} onChangeText={setReason} editable={!action.busy} />
+      <FormTextInput accessibilityLabel="Reason" style={s.input} value={reason} onChangeText={setReason} editable={!action.busy} />
     </>}
     <Button primary label={action.busy ? 'Updating…' : block ? 'Mark this date available' : 'Mark date unavailable'}
       disabled={action.busy} onPress={update} />

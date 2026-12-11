@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { FormScrollView, FormTextInput } from './FormScrollView';
 import { localDate, SchedulePicker } from './SchedulePicker';
 import { randomUUID } from 'expo-crypto';
 import type { EventEditor as SavedEditor, EventFields, GenreOption } from '../../../src/lib/event-editor';
@@ -88,11 +89,11 @@ export function EventEditor({ userId, profile, path, genres, capacity, existing,
   function field(key: keyof EventFields, label: string, multiline = false, numeric = false) {
     return <View style={s.group}>
       <Text style={s.text}>{label}</Text>
-      <TextInput value={fields[key]} accessibilityLabel={label} editable={!busy} multiline={multiline}
+      <FormTextInput value={fields[key]} accessibilityLabel={label} editable={!busy} multiline={multiline}
         keyboardType={numeric ? 'number-pad' : 'default'} style={s.input} onChangeText={value => change(key, value)} />
     </View>;
   }
-  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+  return <FormScrollView contentContainerStyle={s.content}>
     <Button label="Back to venue events" disabled={busy} onPress={back} />
     <Text accessibilityRole="header" style={s.title}>{existing ? 'Edit event' : 'Create event'}</Text>
     <Text style={s.text}>{profile.name}</Text>
@@ -128,5 +129,5 @@ export function EventEditor({ userId, profile, path, genres, capacity, existing,
       <Text style={s.meta}>Publishing makes the event and its saved Event Studio changes public.</Text>
       <Button primary label="Publish event" disabled={busy} onPress={() => void submit('publish')} />
     </>}
-  </ScrollView>;
+  </FormScrollView>;
 }

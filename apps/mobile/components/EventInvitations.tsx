@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FormChoices, FormScrollView, FormTextInput } from './FormScrollView';
 import { api, type Profile, type Room } from '../lib/api';
 import { useProfileAction, useResource } from '../lib/use-resource';
 import { cardRadius, colors, pillRadius, spacing, typeSizes } from '../lib/theme';
@@ -59,6 +60,7 @@ export function EventLineup({ userId, profile, room, back, onDenied }: RoomProps
   const { data, error, refresh } = useResource(load, onDenied);
   const action = useProfileAction(onDenied);
   function find() {
+    Keyboard.dismiss();
     setSelected(null);
     setNotice('');
     const term = query.trim();
@@ -82,7 +84,7 @@ export function EventLineup({ userId, profile, room, back, onDenied }: RoomProps
       await refresh();
     });
   }
-  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+  return <FormScrollView contentContainerStyle={s.content}>
     <Button label="Back to Backstage" onPress={back} disabled={action.busy} />
     <Text accessibilityRole="header" style={s.title}>Lineup</Text>
     <Text style={s.text}>{room.title}</Text>
@@ -102,25 +104,25 @@ export function EventLineup({ userId, profile, room, back, onDenied }: RoomProps
     {data?.canInvite && <>
       <Text accessibilityRole="header" style={s.section}>Invite artist</Text>
       <Text style={s.text}>Artist name</Text>
-      <TextInput accessibilityLabel="Artist name" style={s.input} value={query} editable={!action.busy}
+      <FormTextInput accessibilityLabel="Artist name" style={s.input} value={query} editable={!action.busy}
         returnKeyType="search" onSubmitEditing={find} onChangeText={text => { setQuery(text); setSelected(null); setNote(''); }} />
       <Button label="Find artist" onPress={find} disabled={action.busy || !query.trim()} />
-      {data.search && data.search === query.trim() && data.search === search && <>
+      {data.search && data.search === query.trim() && data.search === search && <FormChoices key={data.search} style={s.group} dismissKeyboard={false}>
         {!data.artists.length && <Text style={s.meta}>No eligible artists found.</Text>}
         {data.artists.map(artist => <Pressable key={artist.id} accessibilityRole="button" disabled={action.busy}
           accessibilityState={{ selected: selected?.id === artist.id }} style={pressableRow([s.row, selected?.id === artist.id && s.selected])}
           onPress={() => { setSelected(artist); setNote(''); setNotice(''); }}>
           <Text style={s.text}>{artist.name}</Text><Text style={s.meta}>/bands/{artist.slug}</Text>
         </Pressable>)}
-      </>}
+      </FormChoices>}
       {selected && <>
         <Text style={s.text}>Invitation note (optional)</Text>
-        <TextInput accessibilityLabel="Invitation note" style={s.input} value={note} onChangeText={setNote} multiline editable={!action.busy} />
+        <FormTextInput accessibilityLabel="Invitation note" style={s.input} value={note} onChangeText={setNote} multiline editable={!action.busy} />
         <Button primary label={action.busy ? 'Sending…' : `Invite ${selected.name}`} onPress={send} disabled={action.busy} />
       </>}
     </>}
     <RefreshButton label="Refresh lineup" disabled={action.busy} refresh={refresh} />
-  </ScrollView>;
+  </FormScrollView>;
 }
 
 function ApplicationReview({ application, name, busy, review }: {

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { FormScrollView } from './FormScrollView';
 import { api, type Profile } from '../lib/api';
 import { colors, fieldRadius, spacing, typeSizes } from '../lib/theme';
 import { useResource } from '../lib/use-resource';
@@ -33,7 +34,7 @@ export function EventCalendar({ userId, profile, back, onDenied }: {
   const host = profile.kind === 'venue';
   const { width } = useWindowDimensions();
   if (show) return <Show key={show} eventId={show} {...{ userId, profile, onDenied }} back={() => setShow(null)} />;
-  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content, width < 360 && styles.compact]}>
+  return <FormScrollView contentContainerStyle={[s.content, width < 360 && styles.compact]}>
     <Button label="Back to Dashboard" onPress={back} />
     <Text accessibilityRole="header" style={s.title}>Event calendar</Text>
     <Text style={s.meta}>{profile.name}</Text>
@@ -56,7 +57,7 @@ export function EventCalendar({ userId, profile, back, onDenied }: {
       {!host && !entries.length && <Text style={s.meta}>No events on this date.</Text>}
     </>}
     <RefreshButton label="Refresh calendar" refresh={refresh} />
-  </ScrollView>;
+  </FormScrollView>;
 }
 
 function MonthGrid({ calendar, month, date, host, select }: {

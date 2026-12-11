@@ -252,13 +252,13 @@ export async function markPrivateChatRead(
   return { success: true as const }
 }
 
-async function runThreadMutation(
-  mutation: (supabase: Awaited<ReturnType<typeof createClient>>) => Promise<{
-    data: Json | null
-    error: { message: string } | null
-  }>,
+export async function managePrivateChatThread(
+  threadId: string,
   actorKind: ManagedIdentityKind,
-  actorId: string
+  actorId: string,
+  version: number,
+  action: 'archive' | 'unarchive' | 'block' | 'unblock',
+  note?: string
 ): Promise<ActionResult> {
   const { supabase, user, activeIdentity } = await getUserAndActiveIdentity()
 
@@ -269,7 +269,10 @@ async function runThreadMutation(
   const mismatch = ensureActiveIdentityMatch(activeIdentity, actorKind, actorId)
   if (mismatch) return mismatch
 
-  const { data, error } = await mutation(supabase)
+  const { data, error } = await supabase.rpc('manage_private_chat', {
+    p_thread_id: threadId, p_actor_kind: actorKind, p_actor_id: actorId,
+    p_version: version, p_action: action, p_note: note || null,
+  })
   if (error) {
     return { error: error.message }
   }
@@ -286,74 +289,4 @@ async function runThreadMutation(
     status: data.status,
     action: data.action,
   }
-}
-
-export async function archivePrivateChatThread(
-  threadId: string,
-  actorKind: ManagedIdentityKind,
-  actorId: string
-): Promise<ActionResult> {
-  return runThreadMutation(
-    async (supabase) =>
-      await supabase.rpc('archive_private_chat_thread', {
-        p_thread_id: threadId,
-        p_actor_kind: actorKind,
-        p_actor_id: actorId,
-      }),
-    actorKind,
-    actorId
-  )
-}
-
-export async function unarchivePrivateChatThread(
-  threadId: string,
-  actorKind: ManagedIdentityKind,
-  actorId: string
-): Promise<ActionResult> {
-  return runThreadMutation(
-    async (supabase) =>
-      await supabase.rpc('unarchive_private_chat_thread', {
-        p_thread_id: threadId,
-        p_actor_kind: actorKind,
-        p_actor_id: actorId,
-      }),
-    actorKind,
-    actorId
-  )
-}
-
-export async function blockPrivateChatThread(
-  threadId: string,
-  actorKind: ManagedIdentityKind,
-  actorId: string,
-  note: string
-): Promise<ActionResult> {
-  return runThreadMutation(
-    async (supabase) =>
-      await supabase.rpc('block_private_chat_thread', {
-        p_thread_id: threadId,
-        p_actor_kind: actorKind,
-        p_actor_id: actorId,
-        p_note: note || null,
-      }),
-    actorKind,
-    actorId
-  )
-}
-
-export async function unblockPrivateChatThread(
-  threadId: string,
-  actorKind: ManagedIdentityKind,
-  actorId: string
-): Promise<ActionResult> {
-  return runThreadMutation(
-    async (supabase) =>
-      await supabase.rpc('unblock_private_chat_thread', {
-        p_thread_id: threadId,
-        p_actor_kind: actorKind,
-        p_actor_id: actorId,
-      }),
-    actorKind,
-    actorId
-  )
 }

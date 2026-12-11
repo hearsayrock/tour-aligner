@@ -76,6 +76,7 @@ Before changing UI, read `.agents/skills/touraligner-design-system/SKILL.md` and
 
 ## Before pushing database changes
 
+- When asking for migration approval, explain in plain language what the migration changes, why it is needed, which environment it targets, and how it affects existing data. Include the verification and rollback information relevant to the decision.
 - Check for duplicate migration timestamps before running `npx supabase db push`.
 - In PowerShell, agents can verify duplicates with:
   ```powershell

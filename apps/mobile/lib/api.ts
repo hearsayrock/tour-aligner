@@ -1,4 +1,5 @@
 import { staging } from './staging';
+import type { ChatMessage } from '../../../src/lib/chat-message';
 
 export type Profile = { kind: 'band' | 'venue'; id: string; name: string };
 export type Bootstrap = { profiles: Profile[]; termsVersion: string | null };
@@ -6,10 +7,9 @@ export type Room = {
   id: string; title: string; venueName: string; date: string; startTime: string;
   status: 'draft' | 'active' | 'completed' | 'cancelled'; canChat: boolean; unread: boolean;
 };
-export type Message = { id: string; sender: string; body: string; system: boolean; own: boolean };
 export type Conversation = {
   canChat: boolean;
-  messages: Message[];
+  messages: ChatMessage[];
 };
 
 export class ApiError extends Error {
@@ -44,7 +44,7 @@ async function recoverSession(rejected: Session, endpoint: string) {
   }
   if (refreshing?.token !== rejected.access_token) {
     const promise = auth.refreshSession().then(({ data, error }) => {
-      console.info(endpoint, error ? `401: refresh failed (${error.name}, ${error.status ?? 'no status'})` :
+      console.info(endpoint, error ? `401: refresh failed (${error.status ?? 'no status'}, ${error.code && /^[a-z_]{1,60}$/.test(error.code) ? error.code : error.name}); request not retried` :
         data.session ? '401: session refreshed' : '401: refresh returned no session');
       if (error && (!error.status || error.status >= 500))
         throw new Error('Could not refresh your session. Check your connection and try again.');

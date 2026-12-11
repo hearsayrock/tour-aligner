@@ -784,6 +784,7 @@ export interface Database {
       private_chat_threads: {
         Row: {
           id: string
+          control_version: number
           participant_one_kind: 'band' | 'venue'
           participant_one_id: string
           participant_two_kind: 'band' | 'venue'
@@ -1194,6 +1195,11 @@ export interface Database {
         Args: { p_thread_id: string; p_actor_kind: 'band' | 'venue'; p_actor_id: string;
           p_request_at: string | null; p_action: 'accept' | 'deny' | 'deny_and_block'; p_note: string }
         Returns: undefined
+      }
+      manage_private_chat: {
+        Args: { p_thread_id: string; p_actor_kind: 'band' | 'venue'; p_actor_id: string; p_version: number;
+          p_action: 'archive' | 'unarchive' | 'block' | 'unblock'; p_note?: string | null }
+        Returns: Json
       }
       read_private_chat_message: {
         Args: { p_thread_id: string; p_actor_kind: 'band' | 'venue'; p_actor_id: string; p_message_id: string }

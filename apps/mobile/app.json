@@ -2,12 +2,14 @@
   "expo": {
     "name": "TourAligner Staging",
     "slug": "ta-mobile-client",
+    "scheme": "touraligner-staging",
     "owner": "touraligner",
     "version": "0.1.0",
     "userInterfaceStyle": "light",
     "plugins": [
       "expo-router",
       "expo-image",
+      ["expo-image-picker", { "cameraPermission": false, "microphonePermission": false, "photosPermission": "Choose a photo for your TourAligner account." }],
       [
         "expo-audio",
         {

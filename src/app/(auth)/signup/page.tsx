@@ -7,6 +7,8 @@ import {localReturn} from '@/lib/studio/return-path'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { OAuthButtons } from '@/components/auth/OAuthButtons'
+import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm'
+import { emailAlreadyRegistered, existingEmailMessage, forgotPasswordLabel } from '@/lib/signup-result'
 import { TERMS_DOCUMENT_VERSION } from '@/lib/legal'
 import { ProcessingOverlay } from '@/components/ui/ProcessingOverlay'
 
@@ -23,10 +25,13 @@ function SignupForm() {
   const [loading, setLoading] = useState(false)
   const [checkEmail, setCheckEmail] = useState(false)
   const [agreed, setAgreed] = useState(false)
+  const [duplicateAddress, setDuplicateAddress] = useState('')
+  const [recover, setRecover] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
+    setDuplicateAddress('')
 
     if (!agreed) {
       setError('You must agree to the Terms and Conditions to create an account.')
@@ -41,8 +46,8 @@ function SignupForm() {
     setLoading(true)
 
     const supabase = createClient()
-    const { data, error } = await supabase.auth.signUp({
-      email,
+    const result = await supabase.auth.signUp({
+      email: email.trim(),
       password,
       options: {
         // Where the confirmation email's {{ .ConfirmationURL }} lands after Supabase verifies it.
@@ -56,14 +61,19 @@ function SignupForm() {
       },
     })
 
-    if (error) {
-      setError(error.message)
+    if (emailAlreadyRegistered(result)) {
+      setDuplicateAddress(email.trim())
+      setLoading(false)
+      return
+    }
+    if (result.error) {
+      setError(result.error.message)
       setLoading(false)
       return
     }
 
     // Auto-confirmed (e.g. email confirmation disabled in Supabase)
-    if (data.session) {
+    if (result.data.session) {
       localStorage.setItem('ta_last_auth_provider', 'email')
       router.push(next||'/onboarding')
       return
@@ -74,6 +84,7 @@ function SignupForm() {
     setLoading(false)
   }
 
+  if (recover) return <ForgotPasswordForm initialEmail={duplicateAddress} />
   if (checkEmail) {
     return (
       <div className="w-full max-w-sm text-center">
@@ -208,6 +219,14 @@ function SignupForm() {
           </div>
 
           {error && <p className="text-sm text-danger-text">{error}</p>}
+          {duplicateAddress && duplicateAddress === email.trim() && (
+            <div className="space-y-2">
+              <p role="alert" className="text-sm text-danger-text">{existingEmailMessage}</p>
+              <button type="button" onClick={() => setRecover(true)} className="text-sm text-ink underline underline-offset-2">
+                {forgotPasswordLabel}
+              </button>
+            </div>
+          )}
 
           <button
             type="submit"

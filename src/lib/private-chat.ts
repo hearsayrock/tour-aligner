@@ -173,7 +173,7 @@ export function getPrivateChatRequester(
 }
 
 export function isIncomingPrivateChatRequest(
-  thread: InboxPrivateChatThread,
+  thread: Pick<PrivateChatThread, 'status' | 'requested_by_kind' | 'requested_by_id'>,
   identity: Pick<ManagedIdentity, 'kind' | 'id'>
 ) {
   return (
@@ -194,7 +194,8 @@ export function isOutgoingPrivateChatRequest(
 }
 
 export function hasUnreadPrivateChat(
-  thread: InboxPrivateChatThread,
+  thread: Pick<PrivateChatThread, 'participant_one_kind' | 'participant_one_id' | 'participant_two_kind' | 'participant_two_id'
+    | 'participant_one_last_read_at' | 'participant_two_last_read_at' | 'last_message_at'>,
   identity: Pick<ManagedIdentity, 'kind' | 'id'>
 ) {
   const viewerSlot = getPrivateChatViewerSlot(thread, identity)

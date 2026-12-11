@@ -47,7 +47,13 @@ export async function mobileAccount(request: Request) {
   const { data, error } = await supabase.auth.getUser(token)
   if (error && (!error.status || error.status >= 500)) throw new Error('Authentication unavailable')
   if (error || !data.user) throw new MobileError(401, 'Sign in again to continue.')
-  return { supabase, userId: data.user.id }
+  return { supabase, userId: data.user.id, email: data.user.email ?? '' }
+}
+
+export async function mobileTermsAccount(request: Request) {
+  const account = await mobileAccount(request)
+  if (!await acceptedTerms(account)) throw new MobileError(428, 'Accept the current Terms to continue.')
+  return account
 }
 
 export async function acceptedTerms({ supabase, userId }: Awaited<ReturnType<typeof mobileAccount>>) {
@@ -59,8 +65,7 @@ export async function acceptedTerms({ supabase, userId }: Awaited<ReturnType<typ
 }
 
 export async function selectedContext(request: Request) {
-  const account = await mobileAccount(request)
-  if (!await acceptedTerms(account)) throw new MobileError(428, 'Accept the current Terms to continue.')
+  const account = await mobileTermsAccount(request)
   const params = new URL(request.url).searchParams
   const kind = params.get('kind')
   const id = params.get('profileId') ?? ''

@@ -5,7 +5,7 @@ import type {
   ContactThreadStatus,
   ConversationSide,
   VenueBookingDate,
-} from '@/types/database'
+} from '../types/database'
 
 export type ContactBandSummary = {
   id: string

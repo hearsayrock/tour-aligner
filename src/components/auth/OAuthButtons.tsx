@@ -61,13 +61,13 @@ interface OAuthButtonsProps {
 function GoogleSignInButton({ next }: OAuthButtonsProps) {
   const router = useRouter()
   const buttonRef = useRef<HTMLDivElement>(null)
-  const nonceRef = useRef<string | null>(null)
+  const [googleButtonReady, setGoogleButtonReady] = useState(false)
   const [scriptLoaded, setScriptLoaded] = useState(false)
   const [signInPhase, setSignInPhase] = useState<'idle' | 'authenticating' | 'routing'>('idle')
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!GOOGLE_CLIENT_ID || !scriptLoaded || !buttonRef.current || !window.google) return
+    if (!GOOGLE_CLIENT_ID || !scriptLoaded || !buttonRef.current || !window.google || !window.crypto?.subtle) return
 
     const googleClientId = GOOGLE_CLIENT_ID
     let cancelled = false
@@ -81,7 +81,6 @@ function GoogleSignInButton({ next }: OAuthButtonsProps) {
         .join('')
 
       if (cancelled || !buttonRef.current || !window.google) return
-      nonceRef.current = nonce
       const buttonWidth = Math.min(320, Math.max(40, Math.floor(buttonRef.current.clientWidth)))
 
       window.google.accounts.id.initialize({
@@ -96,7 +95,7 @@ function GoogleSignInButton({ next }: OAuthButtonsProps) {
           const { error: signInError } = await supabase.auth.signInWithIdToken({
             provider: 'google',
             token: response.credential,
-            nonce: nonceRef.current ?? undefined,
+            nonce,
           })
           const authMs = performance.now() - authStartedAt
 
@@ -128,48 +127,74 @@ function GoogleSignInButton({ next }: OAuthButtonsProps) {
         text: 'continue_with',
         width: buttonWidth,
       })
+      setGoogleButtonReady(buttonRef.current.childElementCount > 0)
     }
 
-    void renderGoogleButton()
+    void renderGoogleButton().catch(() => {
+      if (!cancelled) setGoogleButtonReady(false)
+    })
 
     return () => {
       cancelled = true
     }
   }, [next, router, scriptLoaded])
 
-  if (!GOOGLE_CLIENT_ID) return <LegacyGoogleButton next={next} />
-
   return (
     <div>
       {signInPhase === 'authenticating' && <ProcessingOverlay />}
-      <Script
+      {GOOGLE_CLIENT_ID && <Script
         src="https://accounts.google.com/gsi/client"
         strategy="afterInteractive"
         onLoad={() => setScriptLoaded(true)}
         onReady={() => setScriptLoaded(true)}
-      />
-      <div ref={buttonRef} className="flex min-h-10 justify-center" />
+      />}
+      {!googleButtonReady && <GoogleRedirectButton next={next} />}
+      <div ref={buttonRef} className={googleButtonReady ? 'flex justify-center' : 'invisible flex h-0 justify-center overflow-hidden'} />
       {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
     </div>
   )
 }
 
-function LegacyGoogleButton({ next }: OAuthButtonsProps) {
+function GoogleRedirectButton({ next }: OAuthButtonsProps) {
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [securePage, setSecurePage] = useState<URL | null>(null)
+  const isStaging = process.env.NEXT_PUBLIC_SUPABASE_URL === 'https://zdfmylywoewtncrnqvod.supabase.co'
 
   async function handleGoogleOAuth() {
     setLoading(true)
-    localStorage.setItem(LAST_PROVIDER_KEY, 'google')
-    const supabase = createClient()
-    const callbackUrl = new URL('/auth/callback', window.location.origin)
-    if (next) callbackUrl.searchParams.set('next', next)
-    await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: callbackUrl.toString() } })
+    setError('')
+    try {
+      if (!window.isSecureContext) {
+        // The PKCE verifier and its return cookie must originate on the same secure site.
+        const url = new URL(window.location.pathname, window.location.origin)
+        if (isStaging) {
+          url.host = 'staging.touraligner.com'
+          url.port = ''
+        }
+        url.protocol = 'https:'
+        if (next) url.searchParams.set('redirectTo', next)
+        setSecurePage(url)
+        setLoading(false)
+        return
+      }
+      if (!window.crypto?.subtle) throw new Error('Web Crypto unavailable')
+      localStorage.setItem(LAST_PROVIDER_KEY, 'google')
+      const callbackUrl = new URL('/auth/callback', window.location.origin)
+      if (next) callbackUrl.searchParams.set('next', next)
+      const { error } = await createClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: callbackUrl.toString() } })
+      if (error) throw error
+    } catch {
+      setError('Google sign-in could not be completed. Please try again.')
+      setLoading(false)
+    }
   }
 
   return (
     <>
       {loading && <ProcessingOverlay />}
       <button
+        type="button"
         onClick={handleGoogleOAuth}
         disabled={loading}
         className="relative flex w-full items-center justify-center gap-2.5 rounded-lg border border-border bg-surface-2 px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-border-strong disabled:cursor-not-allowed disabled:opacity-50"
@@ -182,6 +207,13 @@ function LegacyGoogleButton({ next }: OAuthButtonsProps) {
       </svg>
       <span>{loading ? 'Redirecting…' : 'Continue with Google'}</span>
       </button>
+      {securePage && (
+        <div role="status" className="mt-2 space-y-1 text-sm text-muted">
+          <p>Google sign-in needs a secure connection. <a href={securePage.href} className="text-ink underline">Open {isStaging ? 'TourAligner Staging' : 'TourAligner'} over HTTPS</a>.</p>
+          {isStaging && <p>On the computer running the local website, <a href={'http://localhost:3000' + securePage.pathname + securePage.search} className="text-ink underline">open localhost</a>.</p>}
+        </div>
+      )}
+      {error && <p role="alert" className="mt-2 text-sm text-danger-text">{error}</p>}
     </>
   )
 }

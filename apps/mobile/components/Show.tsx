@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { FormScrollView } from './FormScrollView';
 import type { ShowOverview } from '../../../src/lib/mobile-discovery';
 import { api, type Profile, type Room } from '../lib/api';
 import { useResource } from '../lib/use-resource';
@@ -53,7 +54,7 @@ export function Show({ eventId, back, initialTab = 'Event', choose, ...props }: 
     {backstage && room ? data.backstage === 'invitation'
       ? <ArtistInvitation {...props} room={room} logistics={logistics} back={back} />
       : <EventBackstage {...props} room={room} path={'backstage?' + query} logistics={logistics} lineup={() => setPanel('lineup')} />
-      : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+      : <FormScrollView contentContainerStyle={s.content}>
         {!data && !error && <Text style={s.meta}>Loading event…</Text>}
         {data && <>
           <Text accessibilityRole="header" style={s.title}>{data.title}</Text>
@@ -68,6 +69,6 @@ export function Show({ eventId, back, initialTab = 'Event', choose, ...props }: 
           {data.canApply && <ApplicationForm {...props} eventId={eventId} refresh={refresh} />}
         </>}
         <RefreshButton label="Refresh event" refresh={refresh} />
-      </ScrollView>}
+      </FormScrollView>}
   </View>;
 }

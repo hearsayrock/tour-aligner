@@ -3,6 +3,9 @@ import type { PrivateChatStatus } from '../types/database'
 
 export type ChatSummary = {
   id: string
+  archived: boolean
+  canUnblock: boolean
+  controlVersion: number
   partner: string
   partnerPhoto: string | null
   status: PrivateChatStatus

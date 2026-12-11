@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { FormScrollView, FormTextInput } from './FormScrollView';
 import type { LogisticsEdits, LogisticsField, LogisticsValues } from '../../../src/lib/show-logistics';
 import { api, type Profile, type Room } from '../lib/api';
 import { useProfileAction, useResource } from '../lib/use-resource';
@@ -23,7 +24,7 @@ export function ShowLogistics({ userId, profile, room, back, onDenied }: {
       await refresh();
     });
   }
-  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+  return <FormScrollView contentContainerStyle={s.content}>
     <Button label={room.canChat ? 'Back to Backstage' : 'Back to invitation'} onPress={back} disabled={action.busy} />
     <Text accessibilityRole="header" style={s.title}>Pinned logistics</Text>
     <Text style={s.text}>{room.title}</Text>
@@ -33,7 +34,7 @@ export function ShowLogistics({ userId, profile, room, back, onDenied }: {
     {data && (edits !== null ? <>
       {data.fields.map(([field, label]) => <View key={field} style={s.group}>
         <Text style={s.text}>{label}</Text>
-        <TextInput accessibilityLabel={label} multiline style={s.input} editable={!action.busy}
+        <FormTextInput accessibilityLabel={label} multiline style={s.input} editable={!action.busy}
           value={edits[field] ?? data.logistics[field] ?? ''}
           onChangeText={value => setEdits(current => ({ ...current, [field]: value }))} />
       </View>)}
@@ -49,5 +50,5 @@ export function ShowLogistics({ userId, profile, room, back, onDenied }: {
       {notice && <Text accessibilityLiveRegion="polite" style={s.text}>{notice}</Text>}
     </>)}
     <RefreshButton label="Refresh logistics" refresh={refresh} disabled={action.busy} />
-  </ScrollView>;
+  </FormScrollView>;
 }

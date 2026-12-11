@@ -13,7 +13,7 @@ const paths = new Set();
 const originalEnv = { url: process.env.NEXT_PUBLIC_SUPABASE_URL, key: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY };
 let publicPages, discovery, shows, chats, isPublic = true, publishedLineup = false, terms = true, following = false;
 const threadId = randomUUID(), chatMessageId = randomUUID(), chatTime = '2026-12-10T15:30:45.123456Z';
-let pending = false;
+let pending = false, venueArchived = false, venueHasRead = false, threadStatus = 'pending';
 let chatAction = 'created', chatSends = 0, lastSearch, calls = [];
 const selected = { host, artist, declined, invited, stranger, secondVenue };
 function request(id, params = {}, body, authenticated = true) {
@@ -100,14 +100,18 @@ function mockHTTP(input, options) {
   if (table === 'private_chat_threads' && q.has('or')) {
     const filter = q.get('or');
     if (![host, artist].some(id => filter.includes(id))) return json([]);
-    return json([{ id: threadId, status: 'pending', participant_one_kind: 'band', participant_one_id: artist,
+    if (venueArchived && filter.includes('participant_two_id.eq.' + host + ',participant_two_archived_at.is.null')) return json([]);
+    return json([{ id: threadId, status: threadStatus, control_version: 7, participant_two_archived_at: venueArchived ? chatTime : null,
+      participant_one_kind: 'band', participant_one_id: artist,
       participant_two_kind: 'venue', participant_two_id: host, requested_by_kind: 'band', requested_by_id: artist,
-      last_message_at: chatTime, participant_one_last_read_at: chatTime, private_chat_messages: [{ body: 'Intro' }] }]);
+      last_message_at: chatTime, participant_one_last_read_at: chatTime, participant_two_last_read_at: venueHasRead ? chatTime : null,
+      private_chat_messages: [{ body: 'Intro' }] }]);
   }
   if (table === 'private_chat_threads') return json(pending ? [{ participant_one_id: artist, participant_two_id: target }] : []);
   if (table === 'private_chat_messages') return json([{ id: chatMessageId, sender_profile_kind: 'band', sender_profile_id: artist,
     body: 'Intro', kind: 'request', created_at: chatTime }]);
-  if (table === 'read_private_chat_message' || table === 'review_mobile_private_chat') return new Response(null, { status: 204 });
+  if (['read_private_chat_message', 'review_mobile_private_chat', 'manage_private_chat'].includes(table))
+    return new Response(null, { status: 204 });
   if (table === 'send_mobile_private_chat') {
     if (body.p_thread_id) return json(threadId);
     assert.equal(body.p_actor_id, artist);
@@ -154,7 +158,7 @@ test('private inbox and history enforce the selected participant and retain unre
   const list = async id => (await (await chats.GET(request(id))).json()).chats;
   assert.deepEqual(await list(secondVenue), []);
   assert.deepEqual(await list(host), [{ id: threadId, partner: 'Artist', partnerPhoto: 'https://fixture.test/artist.jpg', incoming: true, status: 'pending',
-    unread: true, preview: 'Intro', requestAt: chatTime }]);
+    archived: false, canUnblock: false, controlVersion: 7, unread: true, preview: 'Intro', requestAt: chatTime }]);
   assert.equal((await list(artist))[0].incoming, false);
   assert.equal((await list(artist))[0].partnerPhoto, null);
   assert.equal((await list(artist))[0].unread, false);
@@ -167,6 +171,54 @@ test('private inbox and history enforce the selected participant and retain unre
   const read = await chats.POST(request(host, {}, { operation: 'read', threadId, messageId: chatMessageId }));
   assert.equal(read.status, 200);
   assert.deepEqual(calls.at(-1).body, { p_thread_id: threadId, p_actor_kind: 'venue', p_actor_id: host, p_message_id: chatMessageId });
+});
+test('archived chats stay unread, count only in the active inbox after restoration, and belong to one profile', async () => {
+  const inbox = async (id, folder) => (await chats.GET(request(id, { folder }))).json();
+  calls = [];
+  venueArchived = true;
+  try {
+    assert.deepEqual(await inbox(host, 'active'), { chats: [], unreadCount: 0 });
+    const archived = await inbox(host, 'archived');
+    assert.equal(archived.chats[0].unread, true);
+    assert.equal(archived.chats[0].archived, true);
+    assert.equal(archived.unreadCount, 0);
+    assert.equal((await inbox(artist, 'active')).chats.length, 1);
+    assert.deepEqual((await inbox(artist, 'archived')).chats, []);
+    assert.deepEqual((await inbox(secondVenue, 'archived')).chats, []);
+    assert.ok(!calls.some(c => c.table === 'read_private_chat_message'));
+  } finally { venueArchived = false; }
+  assert.equal((await inbox(host, 'active')).unreadCount, 1);
+});
+test('chat controls pass the selected identity and observed version to the database', async () => {
+  for (const operation of ['archive', 'unarchive', 'block', 'unblock']) {
+    const post = fields => chats.POST(request(host, {}, { operation, threadId, actorId: secondVenue, ...fields }));
+    assert.equal((await post({})).status, 400);
+    assert.equal((await post({ controlVersion: 7, note: 'Optional' })).status, 200);
+    assert.equal(calls.at(-1).table, 'manage_private_chat');
+    assert.deepEqual(calls.at(-1).body, { p_thread_id: threadId, p_actor_kind: 'venue', p_actor_id: host,
+      p_version: 7, p_action: operation, p_note: operation === 'block' ? 'Optional' : null });
+  }
+});
+test('Dashboard counts active threads with unread activity or an incoming decision once for the selected profile', async () => {
+  const count = async id => (await (await chats.GET(request(id, { view: 'attention' }))).json()).count;
+  calls = [];
+  try {
+    assert.equal(await count(host), 1, 'unread incoming request counts once');
+    assert.equal(await count(artist), 0, 'sent request has no action for the sender');
+    assert.equal(await count(secondVenue), 0, 'other profile on the account');
+    venueHasRead = true;
+    assert.equal(await count(host), 1, 'read request still needs a decision');
+    threadStatus = 'accepted';
+    assert.equal(await count(host), 0);
+    venueHasRead = false;
+    assert.equal(await count(host), 1, 'new message in accepted chat');
+    venueArchived = true;
+    assert.equal(await count(host), 0);
+    const threadQueries = calls.filter(c => c.table === 'private_chat_threads');
+    assert.ok(threadQueries.every(c => c.q.get('or').includes('participant_one_archived_at.is.null') &&
+      c.q.get('or').includes('participant_two_archived_at.is.null') && !c.q.get('select').includes('private_chat_messages')));
+    assert.ok(!calls.some(c => ['private_chat_messages', 'read_private_chat_message'].includes(c.table)));
+  } finally { venueHasRead = false; venueArchived = false; threadStatus = 'pending'; }
 });
 test('native request decisions and replies use the selected profile, observed request version and client send ID', async () => {
   const post = payload => chats.POST(request(host, {}, { ...payload, threadId, actorId: secondVenue }));

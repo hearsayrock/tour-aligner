@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { FormChoices, FormScrollView, FormTextInput } from './FormScrollView';
 import type { Directory, DirectoryPage } from '../../../src/lib/mobile-discovery';
 import { api, type Profile } from '../lib/api';
 import { useResource } from '../lib/use-resource';
@@ -61,18 +62,18 @@ function DirectoryList({ userId, profile, back, onDenied, directory, switchDirec
   const options = (key: string, title: string, all: string, choices: Record<string, string>) =>
     <Choices label={title} options={{ '': all, ...choices }} value={filters[key] ?? ''} onChange={v => filter(key, v)} />;
   if (show) return <Show key={show} eventId={show} {...{ userId, profile, onDenied }} back={() => setShow(null)} />;
-  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+  return <FormScrollView contentContainerStyle={s.content}>
     <Button label="Back to Dashboard" onPress={back} />
     <Text accessibilityRole="header" style={s.title}>Discover</Text>
     <Text style={s.meta}>{profile.name}</Text>
     <Choices label="Browse" options={names} value={directory} onChange={key => switchDirectory(key as Directory)} />
-    <TextInput style={s.input} accessibilityLabel={'Search ' + directory} placeholder={'Search ' + directory} value={query}
+    <FormTextInput style={s.input} accessibilityLabel={'Search ' + directory} placeholder={'Search ' + directory} value={query}
       onChangeText={setQuery} returnKeyType="search" onSubmitEditing={() => filter('q', query.trim())} />
     <View style={s.choices}>
       <Button primary label="Search" onPress={() => filter('q', query.trim())} />
       <Button label={expanded ? 'Hide filters' : 'Filters'} onPress={() => setExpanded(!expanded)} />
     </View>
-    {expanded && <>
+    {expanded && <FormChoices style={s.group}>
       {directory === 'artists' && profile.kind === 'band' &&
         <Choices label="Artist directory" options={views} value={filters.tab || 'all'} onChange={v => filter('tab', v)} />}
       {options('genre', 'Genre', 'All genres', Object.fromEntries((loaded?.genres ?? []).map(g => [g.id, g.name])))}
@@ -82,13 +83,13 @@ function DirectoryList({ userId, profile, back, onDenied, directory, switchDirec
       </>}
       {directory === 'venues' && <>
         <Text style={s.text}>Location</Text>
-        <TextInput accessibilityLabel="Location" placeholder="City or state" style={s.input} value={filters.location || ''}
+        <FormTextInput accessibilityLabel="Location" placeholder="City or state" style={s.input} value={filters.location || ''}
           onChangeText={v => filter('location', v)} />
         {options('capacity', 'Capacity', 'Any capacity', capacities)}
         {options('age', 'Age requirement', 'Any age requirement', ages)}
       </>}
       <Button label="Clear filters" onPress={() => { setFilters({}); setQuery(''); setPage(1); }} />
-    </>}
+    </FormChoices>}
     {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
     {!data && !error && <Text style={s.meta}>Loading {directory}…</Text>}
     {data?.entries.length === 0 && <Text style={s.meta}>No {directory} found.</Text>}
@@ -108,5 +109,5 @@ function DirectoryList({ userId, profile, back, onDenied, directory, switchDirec
       <Button label="Next" disabled={data.page >= data.totalPages} onPress={() => setPage(data.page + 1)} />
     </View>}
     <RefreshButton label="Refresh results" refresh={refresh} />
-  </ScrollView>;
+  </FormScrollView>;
 }

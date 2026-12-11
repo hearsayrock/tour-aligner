@@ -2,11 +2,20 @@ import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 // @ts-expect-error Node's TypeScript runner requires the explicit extension.
 import * as chatDock from './chat-dock.ts'
+// @ts-expect-error Node's TypeScript runner requires the explicit extension.
+import { splitChatAction } from './chat-message.ts'
 import type { ManagedIdentity } from './managed-identity'
 import type { BackstageMessage, EventArtistMembership, PrivateChatMessage } from '@/types/database'
 
 const { backstageDockMessage, canChatInBackstage, chatDockHidden, hasUnreadBackstage, privateDockMessage } =
   chatDock
+
+test('system updates separate the action from the full optional note', () => {
+  const title = 'Venue blocked this private chat.'
+  const note = 'Weekends only. Note: ask first.\nThanks.'
+  assert.deepEqual(splitChatAction(title + ' Note: ' + note), { title, note })
+  assert.deepEqual(splitChatAction(title), { title, note: null })
+})
 
 test('message cursors preserve microseconds and reject values that could change a pagination filter', () => {
   const cursor = { createdAt: '2026-11-01T12:00:00.123456+00:00', id: '00000000-0000-0000-0000-000000000001' }

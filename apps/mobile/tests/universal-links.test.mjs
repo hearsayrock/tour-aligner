@@ -3,8 +3,18 @@ import test from 'node:test';
 import { createRequire } from 'node:module';
 import { GET } from '../../../src/app/.well-known/apple-app-site-association/route.ts';
 import { publicPagePath } from '../lib/public-page.ts';
+import { expoLaunchPath } from '../lib/expo-launch.ts';
 
 const appConfig = createRequire(import.meta.url)('../app.config.ts').default;
+
+test('Expo Go restores recognized device launch paths only for the current development host', () => {
+  const host = '192.168.1.2:8081', base = 'exp://' + host;
+  assert.equal(expoLaunchPath(base + '/--/bands/mattrix', host), '/bands/mattrix');
+  assert.equal(expoLaunchPath(base + '/--/auth-return?attempt=example&code=fixture', host), '/auth-return?attempt=example&code=fixture');
+  assert.equal(expoLaunchPath(base + '/--/venues/saloon?unrelated=1', host), '/venues/saloon');
+  for (const input of [base, base + '/--/', base + '/--/unknown', 'exp://other.test/--/bands/mattrix'])
+    assert.equal(expoLaunchPath(input, host), null);
+});
 
 test('the signed app and website associate the same identity, host and public page paths', async t => {
   const keys = ['IOS_APP_ID_PREFIX', 'IOS_BUNDLE_IDENTIFIER', 'EXPO_PUBLIC_WEBSITE_URL', 'EXPO_PUBLIC_MOBILE_API_URL'];

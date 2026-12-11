@@ -2,11 +2,24 @@
 
 import Image from 'next/image'
 import { MessageSquare, Send } from 'lucide-react'
+import { splitChatAction } from '@/lib/chat-message'
+import { LinkifiedText } from '@/components/contact/LinkifiedText'
 
 export const iconButton =
   'inline-flex size-9 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-40'
 export const smallButton =
   'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-ink transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-40'
+
+export function DockActionMessage({ body }: { body: string }) {
+  const { title, note } = splitChatAction(body)
+  return <div className="mx-auto max-w-[95%] rounded-ds-lg bg-surface-2 px-3 py-2">
+    <LinkifiedText text={title} className="whitespace-pre-wrap break-words text-center text-sm font-bold leading-relaxed text-ink" />
+    {note && <div className="mt-2 border-t border-border pt-2">
+      <p className="mb-1 text-xs font-semibold text-text-secondary">Note</p>
+      <LinkifiedText text={note} className="whitespace-pre-wrap break-words text-sm leading-relaxed text-ink" />
+    </div>}
+  </div>
+}
 
 export function DockAvatar({
   name,

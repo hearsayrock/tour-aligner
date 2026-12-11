@@ -10,9 +10,9 @@ import { Discovery } from './Discovery';
 import { EventCalendar } from './EventCalendar';
 import { PrivateChats } from './PrivateChats';
 
-type Props = { userId: string; profile: Profile; changeProfile: () => void; onDenied: () => void };
+type Props = { userId: string; profile: Profile; changeProfile: () => void; openAccount: () => void; onDenied: () => void };
 
-export function Dashboard({ userId, profile, changeProfile, onDenied }: Props) {
+export function Dashboard({ userId, profile, changeProfile, openAccount, onDenied }: Props) {
   const [screen, setScreen] = useState<
     { name: 'home' | 'available' | 'manage' | 'calendar' | 'discovery' | 'chats' } | { name: 'show'; eventId: string }
   >({ name: 'home' });
@@ -26,12 +26,12 @@ export function Dashboard({ userId, profile, changeProfile, onDenied }: Props) {
   if (screen.name === 'chats') return <PrivateChats {...props} back={home} />;
   const open = (room: Room) => setScreen({ name: 'show', eventId: room.id });
   if (screen.name === 'show') return <Show key={screen.eventId} {...props} eventId={screen.eventId} back={home} />;
-  return <ProfileOverview {...props} {...{ open, path, changeProfile }}
+  return <ProfileOverview {...props} {...{ open, path, changeProfile, openAccount }}
     chats={() => setScreen({ name: 'chats' })}
     discover={() => setScreen({ name: 'discovery' })} calendar={() => setScreen({ name: 'calendar' })} browse={() => setScreen({ name: profile.kind === 'venue' ? 'manage' : 'available' })} />;
 }
 
-function ProfileOverview({ userId, profile, path, changeProfile, onDenied, open, browse, calendar, discover, chats }: Props & {
+function ProfileOverview({ userId, profile, path, changeProfile, openAccount, onDenied, open, browse, calendar, discover, chats }: Props & {
   chats: () => void;
   path: string; discover: () => void; browse: () => void; calendar: () => void; open: (room: Room) => void;
 }) {
@@ -46,7 +46,8 @@ function ProfileOverview({ userId, profile, path, changeProfile, onDenied, open,
     <Button primary label="Event calendar" onPress={calendar} />
     <Button label={profile.kind === 'venue' ? 'Venue events' : 'Available events'} onPress={browse} />
     <Button label="Discover" onPress={discover} />
-    <Button label="Chats" onPress={chats} />
+    <DashboardChats userId={userId} profile={profile} onDenied={onDenied} open={chats} />
+    <Button label="Account" onPress={openAccount} />
     <Button label="Switch profile" onPress={changeProfile} />
     {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
     {!data && !error && <Text style={s.meta}>Loading events…</Text>}
@@ -64,4 +65,16 @@ function ProfileOverview({ userId, profile, path, changeProfile, onDenied, open,
     </View>)}
     <RefreshButton label="Refresh events" refresh={refresh} />
   </ScrollView>;
+}
+
+function DashboardChats({ userId, profile, onDenied, open }: Pick<Props, 'userId' | 'profile' | 'onDenied'> & { open: () => void }) {
+  const path = 'chats?' + new URLSearchParams({ kind: profile.kind, profileId: profile.id, view: 'attention' });
+  const load = useCallback(() => api<{ count: number }>(userId, path), [userId, path]);
+  const { data, error } = useResource(load, onDenied, true);
+  const count = data?.count ?? 0;
+  return <>
+    <Button label="Chats" onPress={open} badge={count}
+      accessibilityLabel={count ? `Chats, ${count} ${count === 1 ? 'conversation needs' : 'conversations need'} attention` : 'Chats'} />
+    {error ? <Text accessibilityRole="alert" style={s.error}>Could not refresh chat activity.</Text> : null}
+  </>;
 }

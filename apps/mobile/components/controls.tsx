@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, fieldRadius, pillRadius, spacing, typeSizes } from '../lib/theme';
 
-export function Button({ label, onPress, primary, disabled, busy }: {
+export function Button({ label, onPress, primary, disabled, busy, badge, accessibilityLabel }: {
   label: string; onPress: () => void; primary?: boolean; disabled?: boolean; busy?: boolean;
+  badge?: number; accessibilityLabel?: string;
 }) {
-  return <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled, busy }}
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled: !!disabled, busy }}
     disabled={disabled} onPress={onPress} style={({ pressed }) => [
-      s.button, primary && s.primary, pressed && (primary ? s.primaryPressed : s.buttonPressed), disabled && s.disabled,
+      s.button, !!badge && s.withBadge, primary && s.primary, pressed && (primary ? s.primaryPressed : s.buttonPressed), disabled && s.disabled,
     ]}>
-    {({ pressed }) => <Text accessibilityLiveRegion="polite" style={[
+    {({ pressed }) => <><Text accessibilityLiveRegion="polite" style={[
       s.buttonText, primary && s.primaryLabel, pressed && !primary && s.pressedLabel,
-    ]}>{label}</Text>}
+    ]}>{label}</Text>
+      {!!badge && <View style={s.attentionBadge}><Text style={s.attentionCount}>{badge}</Text></View>}
+    </>}
   </Pressable>;
 }
 
@@ -42,6 +45,10 @@ export const s = StyleSheet.create({
   content: { flexGrow: 1, padding: spacing['space-6'], gap: spacing['space-3'] },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing['space-2'] },
   selected: { backgroundColor: colors['surface-2'], borderColor: colors.ink },
+  withBadge: { flexDirection: 'row', gap: spacing['space-2'] },
+  attentionBadge: { minWidth: spacing['space-6'], borderRadius: pillRadius, backgroundColor: colors.brand,
+    alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing['space-2'], paddingVertical: spacing['space-1'] },
+  attentionCount: { fontFamily: 'Figtree_700Bold', fontSize: typeSizes.caption, color: colors['on-brand'] },
   group: { gap: spacing['space-3'] },
   showNav: { paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-3'], gap: spacing['space-2'] },
   thread: { padding: spacing['space-4'], gap: spacing['space-2'] },

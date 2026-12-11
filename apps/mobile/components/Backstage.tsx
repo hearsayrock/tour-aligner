@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, FlatList, Text, TextInput, View } from 'react-native';
+import { AppState, FlatList, Text, View } from 'react-native';
+import { FormTextInput } from './FormScrollView';
 import { randomUUID } from 'expo-crypto';
-import { api, ApiError, errorText, type Conversation, type Message, type Profile, type Room } from '../lib/api';
+import { api, ApiError, errorText, type Conversation, type Profile, type Room } from '../lib/api';
+import type { ChatMessage } from '../../../src/lib/chat-message';
+import { ChatMessageRow } from './ChatMessageRow';
 import { useResource } from '../lib/use-resource';
 import { Button, s } from './controls';
 
@@ -21,7 +24,7 @@ export function EventBackstage({ room, userId, profile, path, onDenied, lineup, 
   const [appState, setAppState] = useState(AppState.currentState);
   const acknowledged = useRef<string | null>(null);
   const [readError, setReadError] = useState('');
-  const onViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: { item: Message }[] }) => {
+  const onViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: { item: ChatMessage }[] }) => {
     // The inverted list's first visible row is its newest visible message.
     setVisibleId(viewableItems[0]?.item.id ?? null);
   }, []);
@@ -95,13 +98,11 @@ export function EventBackstage({ room, userId, profile, path, onDenied, lineup, 
       {!data.messages.length && <Text style={s.meta}>No messages yet.</Text>}
       <FlatList inverted data={messages} keyExtractor={item => item.id}
         viewabilityConfig={viewabilityConfig} onViewableItemsChanged={onViewableItemsChanged}
-        keyboardShouldPersistTaps="handled" renderItem={({ item }) => <View style={s.row}>
-          {!item.system && <Text style={s.meta}>{item.sender}</Text>}
-          <Text style={s.text}>{item.body}</Text>
-        </View>} />
+        keyboardShouldPersistTaps="handled"
+        renderItem={({ item, index }) => <ChatMessageRow message={item} previous={messages[index + 1]} />} />
       {readError ? <Text accessibilityRole="alert" style={s.error}>{readError}</Text> : null}
       <Text style={s.text}>Reply as {profile.name}</Text>
-      <TextInput accessibilityLabel={`Reply as ${profile.name}`} style={s.input} value={draft}
+      <FormTextInput accessibilityLabel={`Reply as ${profile.name}`} style={s.input} value={draft}
         onChangeText={setDraft} editable={!sending} multiline scrollEnabled />
       {sendError ? <Text accessibilityRole="alert" style={s.error}>{sendError}</Text> : null}
       <Button primary label={sending ? 'Sending…' : 'Send'} onPress={() => void send()}
