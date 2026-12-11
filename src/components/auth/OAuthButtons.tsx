@@ -93,7 +93,7 @@ function GoogleSignInButton({ next }: OAuthButtonsProps) {
           setError(null)
           const supabase = createClient()
           const authStartedAt = performance.now()
-          const { data: signInData, error: signInError } = await supabase.auth.signInWithIdToken({
+          const { error: signInError } = await supabase.auth.signInWithIdToken({
             provider: 'google',
             token: response.credential,
             nonce: nonceRef.current ?? undefined,
@@ -109,30 +109,13 @@ function GoogleSignInButton({ next }: OAuthButtonsProps) {
           localStorage.setItem(LAST_PROVIDER_KEY, 'google')
           setSignInPhase('routing')
 
-          let destination = next ?? '/dashboard/profiles'
-          let routingMs = 0
-          if (!next) {
-            const routingStartedAt = performance.now()
-            const user = signInData.user
-            if (user) {
-              const { data: profile } = await supabase
-                .from('profiles')
-                .select('primary_role, is_admin')
-                .eq('id', user.id)
-                .single()
-              if (profile?.is_admin) destination = '/dashboard'
-              else if (!profile?.primary_role) destination = '/onboarding'
-            }
-            routingMs = performance.now() - routingStartedAt
-          }
-
           if (process.env.NODE_ENV === 'development') {
-            console.info(`[perf] login google auth=${authMs.toFixed(0)}ms routing=${routingMs.toFixed(0)}ms total=${(performance.now() - startedAt).toFixed(0)}ms`)
+            console.info(`[perf] login google auth=${authMs.toFixed(0)}ms total=${(performance.now() - startedAt).toFixed(0)}ms`)
             window.sessionStorage.setItem('ta_login_navigation_started_at', String(performance.now()))
           }
           // Keep the sign-in overlay visible until this page unmounts so the root
           // route-loading boundary does not create a second, visibly separate spinner.
-          router.push(destination)
+          router.push(next ?? '/dashboard')
           // Re-render shared layouts with the new session so the chat dock mounts.
           router.refresh()
         },

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { checkMobilePrivateChat } from './mobile-private-chat.mjs'
 
 const { PGlite } = await import(pathToFileURL(process.argv[2]).href)
 const db = new PGlite()
@@ -168,6 +169,7 @@ try {
   await rows(`select mark_private_chat_read($1,'band',$2)`, [threadId, artist])
 
   await db.exec('reset role')
+  await checkMobilePrivateChat({ db, read, scalar, asUser, owner, otherOwner, artist, secondArtist })
   await db.exec(read('../rollback/20261105234042_private_chat_acceptance_replies_as_messages_rollback.sql'))
   await asUser(owner)
   assert.deepEqual(await chatResponses(legacyAccepted), [{ ...legacyResponse, kind: 'message', body: legacyReply }])

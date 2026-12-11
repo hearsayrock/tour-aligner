@@ -167,6 +167,22 @@ Week 8 started on clean `staging` at `27e1005`, which includes the Week 7 migrat
 
 **Remaining device checks.** Android and the separate-login invitation walkthrough remain deferred. Opening a Universal Link from Messages needs a signed iOS build and public association file. Physical music playback also remains unverified.
 
+## Week 9 private chats (staging iPhone walkthrough complete)
+
+**Starting point.** Week 8's second check-in, `30619cc`, includes the artwork fix, tests and handoff. The Week 8 “Final checkout” above predates that commit.
+
+**Workflow.** From the mobile Dashboard, open **Chats** as an artist or venue. The inbox shows the selected profile's active private conversations, incoming requests and sent requests. Open a request to read the introduction. The recipient can allow, deny, or deny and block with an optional reply. An accepted conversation supports replies and earlier history. Opening the inbox leaves read state alone. The phone and website acknowledge a visible message for the selected profile.
+
+**Staging and automated evidence.** Applied `20261211034606_mobile_private_chat` after the timestamp check and a single-migration dry run. Verified remote history and authenticated-only client execution for its three functions. Web and mobile lint and TypeScript passed. All 122 TS/JS tests passed. The isolated database suites exercised separate accounts, co-owned profiles, competing decisions, a delayed decision after a second request, blocked sends, retries with identical text, out-of-order reads, and rollback. A browser fixture exercised the native controls at 390 and 1280 pixels, including retry after a lost reply response. Expo exported iOS and Android bundles.
+
+**Physical walkthrough.** Staging inventory showed Mattrix and Aces High Saloon on separate logins with no private thread between them. On the iPhone the tester reached the profile picker and saw Chats on the Aces High Saloon Dashboard. On the website the artist-first release gate hid Venues from Mattrix. The local staging site now opens the full product workspace to onboarded accounts. A regression test exercised the rendered navigation and route permissions for a regular artist account. All 123 TS/JS tests passed after this change, along with full lint and web TypeScript.
+
+After the staging access change, the tester reported that the private-chat walkthrough worked and specifically confirmed that Mattrix's reply preview appeared on the Aces High Saloon iPhone and stayed unread until the chat was opened. The tester initially found the unread text easy to miss, then confirmed that the bold profile name and dark badge with an orange dot were easy to spot on iPhone.
+
+The tester also asked for more separation between conversations. Each conversation now has a bordered card, with the partner's photo or initials beside the name, message preview and status. A browser fixture checked multiple chats at 320, 390 and 1280 pixels, including a missing photo, a failed image load, a long name and the transition from unread to read. On the physical iPhone, the tester confirmed that the cards made conversations easy to distinguish at a glance.
+
+**Closeout.** Week 9 is complete for the staging iPhone and web pilot. Full web and mobile lint and TypeScript passed after the card change, along with all 123 TS/JS tests. The pilot stopped and ports 3100 and 8081 were verified free. At closeout the staging database had the Week 9 migration, and the application changes were uncommitted on local `staging` at `30619cc`. Physical Android and the separate-login event invitation walkthrough remain deferred. Signed-build Universal Links and physical music playback remain unverified.
+
 ## What counts as feature parity
 
 For each web workflow, record the role, starting state, allowed actions, and result. Track iOS and Android independently through implementation and physical-device verification. For writes, verify that a change made on the phone appears on the web and that a web change appears on the phone. A required trip to the TourAligner website to finish editing, accepting an invitation, or another product task counts as a remaining gap. Public links should still work for recipients without the app.

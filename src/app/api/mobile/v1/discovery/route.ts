@@ -88,7 +88,7 @@ export function GET(request: Request) {
 export function POST(request: Request) {
   return mobileResponse(async () => {
     const { supabase, identity, userId } = await selectedContext(request)
-    const { operation, targetKind, targetId, following, message } = await requestObject(request)
+    const { operation, targetKind, targetId, following, message, requestId } = await requestObject(request)
     if (typeof targetId !== 'string' || !uuid.test(targetId) || (targetKind !== 'band' && targetKind !== 'venue'))
       throw new MobileError(400, 'Choose an artist or venue.')
     if (identity.kind === targetKind && identity.id === targetId) throw new MobileError(400, 'Choose another profile.')
@@ -110,19 +110,13 @@ export function POST(request: Request) {
       throw new MobileError(400, 'Add a message.')
     if ('claimed_by_user_id' in target.data && (!target.data.claimed_by_user_id || target.data.claimed_by_user_id === userId))
       throw new MobileError(400, 'This venue is unavailable for contact.')
-    const { data, error } = await supabase.rpc('request_private_chat', {
-      p_sender_kind: identity.kind, p_sender_id: identity.id, p_recipient_kind: targetKind, p_recipient_id: targetId, p_body: message.trim(),
+    if (requestId !== undefined && (typeof requestId !== 'string' || !uuid.test(requestId)))
+      throw new MobileError(400, 'Invalid message request.')
+    const { error } = await supabase.rpc('send_mobile_private_chat', {
+      p_actor_kind: identity.kind, p_actor_id: identity.id, p_target_kind: targetKind, p_target_id: targetId,
+      p_body: message.trim(), p_request_id: requestId ?? crypto.randomUUID(),
     })
     if (error) throw error.code === 'P0001' ? new MobileError(409, error.message) : error
-    if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.thread_id !== 'string')
-      throw new Error('Missing chat')
-    if (data.action === 'incoming_pending') throw new MobileError(409, 'Review the incoming request in Chats before sending.')
-    if (data.action === 'existing') {
-      const sent = await supabase.rpc('send_private_chat_message', {
-        p_thread_id: data.thread_id, p_sender_kind: identity.kind, p_sender_id: identity.id, p_body: message.trim(),
-      })
-      if (sent.error) throw sent.error.code === 'P0001' ? new MobileError(409, sent.error.message) : sent.error
-    }
     revalidatePath('/dashboard')
     return { sent: true }
   })

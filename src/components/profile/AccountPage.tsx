@@ -15,7 +15,7 @@ interface AccountPageProps {
   email: string
   userId: string
   hasManagedProfile: boolean
-  isAdmin: boolean
+  fullWorkspace: boolean
 }
 
 type Tab = 'personal' | 'settings'
@@ -97,7 +97,7 @@ const ROLE_OPTIONS: { value: Profile['primary_role']; label: string; desc: strin
 
 // ── Main component ───────────────────────────────────────────
 
-export function AccountPage({ profile, email, userId, hasManagedProfile, isAdmin }: AccountPageProps) {
+export function AccountPage({ profile, email, userId, hasManagedProfile, fullWorkspace }: AccountPageProps) {
   const [activeTab, setActiveTab] = useState<Tab>('personal')
   const personalSaveFlash = useSavedFlash()
   const [personalSaving, setPersonalSaving] = useState(false)
@@ -126,11 +126,11 @@ export function AccountPage({ profile, email, userId, hasManagedProfile, isAdmin
             </>
           )}
           <Link
-            href={hasManagedProfile ? (isAdmin ? '/dashboard' : '/dashboard/profiles') : '/onboarding'}
+            href={hasManagedProfile ? (fullWorkspace ? '/dashboard' : '/dashboard/profiles') : '/onboarding'}
             className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-sm transition-colors hover:border-border-strong hover:bg-surface"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
-            {hasManagedProfile ? (isAdmin ? 'Back to dashboard' : 'Your Studios') : 'Continue artist setup'}
+            {hasManagedProfile ? (fullWorkspace ? 'Back to dashboard' : 'Your Studios') : 'Continue artist setup'}
           </Link>
         </div>
       </div>
@@ -160,7 +160,7 @@ export function AccountPage({ profile, email, userId, hasManagedProfile, isAdmin
           profile={profile}
           email={email}
           userId={userId}
-          isAdmin={isAdmin}
+          fullWorkspace={fullWorkspace}
           onSaved={personalSaveFlash.flash}
           onSavingChange={setPersonalSaving}
         />
@@ -178,10 +178,10 @@ function PersonalInfoTab({
   profile,
   email,
   userId,
-  isAdmin,
+  fullWorkspace,
   onSaved,
   onSavingChange,
-}: Pick<AccountPageProps, 'profile' | 'email' | 'userId' | 'isAdmin'> & {
+}: Pick<AccountPageProps, 'profile' | 'email' | 'userId' | 'fullWorkspace'> & {
   onSaved: () => void
   onSavingChange: (saving: boolean) => void
 }) {
@@ -367,11 +367,11 @@ function PersonalInfoTab({
             <div className="sm:col-span-2">
               <div className="mb-2 flex items-baseline justify-between gap-4">
                 <label className="block text-sm text-text-secondary">How do you use TourAligner?</label>
-                <span className="text-xs text-text-subtle">{isAdmin ? 'You can update this anytime' : 'Venue access is coming soon'}</span>
+                <span className="text-xs text-text-subtle">{fullWorkspace ? 'You can update this anytime' : 'Venue access is coming soon'}</span>
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
             {ROLE_OPTIONS.map((opt) => {
-                const isComingSoon = !isAdmin && opt.value !== 'artist'
+                const isComingSoon = !fullWorkspace && opt.value !== 'artist'
                 return (
                   <button
                     key={opt.value}

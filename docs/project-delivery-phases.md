@@ -17,6 +17,8 @@ and build anticipation for the public launch.
 
 ### Audience and access
 
+These release limits apply to production. On staging, signed-in artists and venue operators who have completed onboarding can use the full product workspace, including venue discovery and private chats. Staff administration still requires an administrator account.
+
 - **Artists:** May join the production waitlist, receive a confirmation email,
   create an account, and build and share their artist profile.
 - **Public visitors:** May view artist profiles through their public,

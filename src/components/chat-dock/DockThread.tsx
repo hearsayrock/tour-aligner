@@ -290,16 +290,16 @@ function DockConversationView({
     if (isPrivate && !initiallyUnread && latestId === latestLoadedId) return
     let cancelled = false
     let pendingId: string | undefined
-    const rows = Array.from(scrollRef.current?.querySelectorAll<HTMLElement>('[data-backstage-message]') ?? [])
+    const rows = Array.from(scrollRef.current?.querySelectorAll<HTMLElement>('[data-read-message]') ?? [])
     const visible = new Set<Element>()
     async function markRead() {
       if (cancelled || document.visibilityState !== 'visible' || !document.hasFocus()) return
-      const messageId = isPrivate ? latestId : rows.findLast(row => visible.has(row))?.dataset.backstageMessage
+      const messageId = rows.findLast(row => visible.has(row))?.dataset.readMessage
       if (!messageId || messageId === pendingId || messageId === lastMarkedMessage.current) return
       pendingId = messageId
       try {
         const result = isPrivate
-          ? await markPrivateChatRead(id, identity.kind, identity.id)
+          ? await markPrivateChatRead(id, identity.kind, identity.id, messageId)
           : await markBackstageRead(id, messageId, `${identity.kind}:${identity.id}`)
         if (!result.error && !cancelled && pendingId === messageId) {
           lastMarkedMessage.current = messageId
@@ -311,7 +311,7 @@ function DockConversationView({
         if (pendingId === messageId) pendingId = undefined
       }
     }
-    const observer = isPrivate ? null : new IntersectionObserver(entries => {
+    const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.isIntersecting && entry.intersectionRect.height > 0 && entry.intersectionRect.width > 0)
           visible.add(entry.target)
@@ -319,13 +319,12 @@ function DockConversationView({
       }
       void markRead()
     })
-    for (const row of rows) observer?.observe(row)
-    if (isPrivate) void markRead()
+    for (const row of rows) observer.observe(row)
     window.addEventListener('focus', markRead)
     document.addEventListener('visibilitychange', markRead)
     return () => {
       cancelled = true
-      observer?.disconnect()
+      observer.disconnect()
       window.removeEventListener('focus', markRead)
       document.removeEventListener('visibilitychange', markRead)
     }
@@ -602,7 +601,7 @@ function DockConversationView({
         )}
         {visibleMessages.map((message, index) => {
           const previous = visibleMessages[index - 1]
-          const readId = !isPrivate && !message.id.startsWith('temp-') ? message.id : undefined
+          const readId = !message.id.startsWith('temp-') ? message.id : undefined
           const newDay =
             !previous ||
             new Date(previous.created_at).toDateString() !== new Date(message.created_at).toDateString()
@@ -614,7 +613,7 @@ function DockConversationView({
                 </p>
               )}
               {message.system ? (
-                <div data-backstage-message={readId}>
+                <div data-read-message={readId}>
                   <LinkifiedText
                     text={message.body}
                     className="mx-auto max-w-[95%] rounded-lg bg-surface-2 px-3 py-2 text-center text-[10px] leading-relaxed text-text-subtle"
@@ -627,7 +626,7 @@ function DockConversationView({
                       {message.own ? 'You' : message.sender}
                     </p>
                   )}
-                  <div data-backstage-message={readId}
+                  <div data-read-message={readId}
                     className={`max-w-[86%] rounded-2xl px-3 py-2 ${message.own ? 'rounded-br-md bg-ink text-white' : 'rounded-bl-md border border-border bg-white text-ink'}`}
                   >
                     <LinkifiedText

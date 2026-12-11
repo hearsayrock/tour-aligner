@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { updateSession } from '@/lib/supabase/middleware'
 import { TERMS_DOCUMENT_KEY, TERMS_DOCUMENT_VERSION } from '@/lib/legal'
 import { logServerTiming } from '@/lib/performance'
-import { isArtistWorkspacePath } from '@/lib/artist-workspace-access'
+import { isArtistWorkspacePath, isProductWorkspacePath } from '@/lib/artist-workspace-access'
+import { hasFullWorkspaceAccess } from '@/lib/deployment-environment'
 
 const PUBLIC_PATHS = new Set([
   '/',
@@ -143,12 +144,15 @@ export async function middleware(request: NextRequest) {
     return redirectToTermsAcceptance(request, response)
   }
 
+  const fullWorkspace = hasFullWorkspaceAccess(access?.is_admin === true)
+  const workspaceHome = fullWorkspace ? '/dashboard' : '/dashboard/profiles'
+
   if (pathname === '/') {
     log('root-redirect', accessMs)
     return redirectWithSession(
       request,
       response,
-      access?.is_admin ? '/dashboard' : hasManagedProfile ? '/dashboard/profiles' : '/onboarding'
+      access?.is_admin || hasManagedProfile ? workspaceHome : '/onboarding'
     )
   }
 
@@ -181,7 +185,12 @@ export async function middleware(request: NextRequest) {
 
   if (pathname === '/onboarding') {
     log('profile-redirect', accessMs)
-    return redirectWithSession(request, response, '/dashboard/profiles')
+    return redirectWithSession(request, response, workspaceHome)
+  }
+
+  if (fullWorkspace && isProductWorkspacePath(pathname)) {
+    log('workspace', accessMs)
+    return response
   }
 
   // Retired URLs render only authorized redirects to Chats or Backstage.
@@ -209,7 +218,7 @@ export async function middleware(request: NextRequest) {
   }
 
   log('profile-redirect', accessMs)
-  return redirectWithSession(request, response, '/dashboard/profiles')
+  return redirectWithSession(request, response, workspaceHome)
 }
 
 export const config = {

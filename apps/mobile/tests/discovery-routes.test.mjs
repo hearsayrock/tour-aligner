@@ -11,7 +11,8 @@ const declined = randomUUID(), invited = randomUUID(), stranger = randomUUID(), 
 const target = randomUUID(), genre = randomUUID();
 const paths = new Set();
 const originalEnv = { url: process.env.NEXT_PUBLIC_SUPABASE_URL, key: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY };
-let publicPages, discovery, shows, isPublic = true, publishedLineup = false, terms = true, following = false;
+let publicPages, discovery, shows, chats, isPublic = true, publishedLineup = false, terms = true, following = false;
+const threadId = randomUUID(), chatMessageId = randomUUID(), chatTime = '2026-12-10T15:30:45.123456Z';
 let pending = false;
 let chatAction = 'created', chatSends = 0, lastSearch, calls = [];
 const selected = { host, artist, declined, invited, stranger, secondVenue };
@@ -50,6 +51,9 @@ function mockHTTP(input, options) {
   if (table === 'get_public_event_lineup') return json([{ artist_name: 'Published lineup' }]);
   if (table === 'search_artist_directory') { lastSearch = body; return json([{ band_id: target }], { 'Content-Range': '0-0/1' }); }
   if (table === 'bands' || table === 'venues') {
+    if (q.get('id')?.startsWith('in.') && q.get('select')?.includes('profile_photo_url') && !q.has('is_active'))
+      return json([{ id: table === 'bands' ? artist : host, name: table === 'bands' ? 'Artist' : 'Venue', slug: 'profile',
+        profile_photo_url: table === 'bands' ? 'https://fixture.test/artist.jpg' : null }]);
     const row = { id: target, name: 'Artist or venue', slug: 'public-page', location_city: 'Austin', location_state: 'TX', claimed_by_user_id: null };
     if (q.has('slug')) {
       if (q.get('is_active') !== 'eq.true' || q.get(table === 'bands' ? 'page_published' : 'is_unlisted') !==
@@ -93,9 +97,26 @@ function mockHTTP(input, options) {
     } else return json(following ? [{ followed_band_id: target }] : []);
     return new Response(null, { status: 204 });
   }
+  if (table === 'private_chat_threads' && q.has('or')) {
+    const filter = q.get('or');
+    if (![host, artist].some(id => filter.includes(id))) return json([]);
+    return json([{ id: threadId, status: 'pending', participant_one_kind: 'band', participant_one_id: artist,
+      participant_two_kind: 'venue', participant_two_id: host, requested_by_kind: 'band', requested_by_id: artist,
+      last_message_at: chatTime, participant_one_last_read_at: chatTime, private_chat_messages: [{ body: 'Intro' }] }]);
+  }
   if (table === 'private_chat_threads') return json(pending ? [{ participant_one_id: artist, participant_two_id: target }] : []);
-  if (table === 'request_private_chat') return json({ action: chatAction, thread_id: target });
-  if (table === 'send_private_chat_message') { chatSends++; return json({}); }
+  if (table === 'private_chat_messages') return json([{ id: chatMessageId, sender_profile_kind: 'band', sender_profile_id: artist,
+    body: 'Intro', kind: 'request', created_at: chatTime }]);
+  if (table === 'read_private_chat_message' || table === 'review_mobile_private_chat') return new Response(null, { status: 204 });
+  if (table === 'send_mobile_private_chat') {
+    if (body.p_thread_id) return json(threadId);
+    assert.equal(body.p_actor_id, artist);
+    assert.equal(body.p_target_id, target);
+    assert.match(body.p_request_id, /^[0-9a-f-]{36}$/);
+    if (chatAction === 'incoming_pending') return Response.json({ code: 'P0001', message: 'Review the incoming request in Chats before sending.' }, { status: 400 });
+    if (chatAction === 'existing') chatSends++;
+    return json(target);
+  }
   throw Error('Unexpected fixture request ' + table);
 }
 before(t => {
@@ -111,6 +132,7 @@ before(t => {
   discovery = require('../../../src/app/api/mobile/v1/discovery/route.ts');
   publicPages = require('../../../src/app/api/mobile/v1/public-pages/route.ts');
   shows = require('../../../src/app/api/mobile/v1/shows/route.ts');
+  chats = require('../../../src/app/api/mobile/v1/chats/route.ts');
 });
 after(() => {
   for (const [key, value] of Object.entries({ NEXT_PUBLIC_SUPABASE_URL: originalEnv.url, NEXT_PUBLIC_SUPABASE_ANON_KEY: originalEnv.key })) {
@@ -119,13 +141,45 @@ after(() => {
   }
 });
 test('both endpoints require a session, current Terms and ownership', async () => {
-  for (const route of [discovery, shows]) {
+  for (const route of [discovery, shows, chats]) {
     assert.equal((await route.GET(request(artist, {}, null, false))).status, 401);
     terms = false;
     assert.equal((await route.GET(request(artist))).status, 428);
     terms = true;
     assert.equal((await route.GET(request(randomUUID()))).status, 403);
   }
+});
+test('private inbox and history enforce the selected participant and retain unread state until a visible read', async () => {
+  calls = [];
+  const list = async id => (await (await chats.GET(request(id))).json()).chats;
+  assert.deepEqual(await list(secondVenue), []);
+  assert.deepEqual(await list(host), [{ id: threadId, partner: 'Artist', partnerPhoto: 'https://fixture.test/artist.jpg', incoming: true, status: 'pending',
+    unread: true, preview: 'Intro', requestAt: chatTime }]);
+  assert.equal((await list(artist))[0].incoming, false);
+  assert.equal((await list(artist))[0].partnerPhoto, null);
+  assert.equal((await list(artist))[0].unread, false);
+  assert.equal((await chats.GET(request(secondVenue, { threadId }))).status, 404);
+  assert.equal((await chats.GET(request(host, { threadId, before: 'invalid' }))).status, 400);
+  assert.ok(!calls.some(c => c.table === 'private_chat_messages'));
+  const history = await (await chats.GET(request(host, { threadId }))).json();
+  assert.deepEqual(history.messages, [{ id: chatMessageId, sender: 'Artist', own: false, system: false, body: 'Intro', created_at: chatTime }]);
+  assert.ok(!calls.some(c => c.table === 'read_private_chat_message'));
+  const read = await chats.POST(request(host, {}, { operation: 'read', threadId, messageId: chatMessageId }));
+  assert.equal(read.status, 200);
+  assert.deepEqual(calls.at(-1).body, { p_thread_id: threadId, p_actor_kind: 'venue', p_actor_id: host, p_message_id: chatMessageId });
+});
+test('native request decisions and replies use the selected profile, observed request version and client send ID', async () => {
+  const post = payload => chats.POST(request(host, {}, { ...payload, threadId, actorId: secondVenue }));
+  for (const decision of ['accept', 'deny', 'deny_and_block']) {
+    assert.equal((await post({ operation: 'review', decision, note: 'Tuesday works', requestAt: chatTime })).status, 200);
+    assert.deepEqual(calls.at(-1).body, { p_thread_id: threadId, p_actor_kind: 'venue', p_actor_id: host,
+      p_request_at: chatTime, p_action: decision, p_note: 'Tuesday works' });
+  }
+  assert.equal((await post({ operation: 'review', decision: 'accept', note: '' })).status, 400);
+  const requestId = randomUUID();
+  assert.equal((await post({ operation: 'reply', body: ' Hello ', requestId })).status, 200);
+  assert.deepEqual(calls.at(-1).body, { p_thread_id: threadId, p_actor_kind: 'venue', p_actor_id: host, p_request_id: requestId, p_body: 'Hello' });
+  assert.equal((await post({ operation: 'reply', body: 'Hello' })).status, 400);
 });
 test('Event overview and Backstage capabilities follow the selected membership on a shared login', async () => {
   for (const [id, backstage, membership] of [[host, 'room', null], [artist, 'room', 'Accepted'], [declined, null, 'Declined'],

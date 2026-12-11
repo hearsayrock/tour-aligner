@@ -1,4 +1,5 @@
 import type { ManagedIdentity } from '@/lib/managed-identity'
+import { hasUnreadMessages } from './chat-dock'
 import type {
   PrivateChatMessage,
   PrivateChatStatus,
@@ -202,8 +203,7 @@ export function hasUnreadPrivateChat(
   const lastReadAt =
     viewerSlot === 'one' ? thread.participant_one_last_read_at : thread.participant_two_last_read_at
 
-  if (!lastReadAt) return true
-  return new Date(thread.last_message_at).getTime() > new Date(lastReadAt).getTime()
+  return hasUnreadMessages(thread.last_message_at, lastReadAt)
 }
 
 export function isPrivateChatArchived(

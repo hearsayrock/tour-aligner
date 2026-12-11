@@ -2,7 +2,7 @@ import { cookies } from 'next/headers'
 import { ActivityHeartbeat } from '@/components/auth/ActivityHeartbeat'
 import { DashboardNav } from '@/components/dashboard/DashboardNav'
 import { Navbar } from '@/components/marketing/Navbar'
-import { isStagingEnvironment } from '@/lib/deployment-environment'
+import { hasFullWorkspaceAccess, isStagingEnvironment } from '@/lib/deployment-environment'
 import { ACTIVE_IDENTITY_COOKIE, resolveActiveIdentity, type ManagedIdentity } from '@/lib/managed-identity'
 import { getServerTimingStart, logServerTiming, measureServerOperation } from '@/lib/performance'
 import { getManagedUserData } from '@/lib/managed-user-data'
@@ -50,7 +50,7 @@ export async function AppNav({ userId }: { userId: string | null }) {
       <DashboardNav
         showStagingBadge={showStagingBadge}
         isAdmin={profile?.is_admin ?? false}
-        phaseOne
+        artistWorkspaceOnly={!hasFullWorkspaceAccess(profile?.is_admin === true)}
         notificationScope={{ userId, identity: activeIdentity.kind === 'all' ? null : activeIdentity }}
         activeIdentity={activeIdentity}
         identities={identities}

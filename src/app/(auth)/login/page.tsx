@@ -79,37 +79,19 @@ function LoginForm() {
     // stop obscuring the page with the mutation overlay during page loading.
     setSignInPhase('routing')
 
-    let destination = redirectTo ?? '/dashboard/profiles'
-
-    // Send new users (no primary_role set) to onboarding, while skipping the
-    // dashboard redirect for returning artist and venue users.
-    let routingMs = 0
-    if (!redirectTo) {
-      const routingStartedAt = performance.now()
-      const user = signInData.user
-      if (!user) {
-        setError('We could not finish signing you in. Please try again.')
-        setSignInPhase('idle')
-        return
-      }
-
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('primary_role, is_admin')
-        .eq('id', user.id)
-        .single()
-      if (profile?.is_admin) destination = '/dashboard'
-      else if (!profile?.primary_role) destination = '/onboarding'
-      routingMs = performance.now() - routingStartedAt
+    if (!signInData.user) {
+      setError('We could not finish signing you in. Please try again.')
+      setSignInPhase('idle')
+      return
     }
 
     if (process.env.NODE_ENV === 'development') {
-      console.info(`[perf] login password auth=${authMs.toFixed(0)}ms routing=${routingMs.toFixed(0)}ms total=${(performance.now() - startedAt).toFixed(0)}ms`)
+      console.info(`[perf] login password auth=${authMs.toFixed(0)}ms total=${(performance.now() - startedAt).toFixed(0)}ms`)
       window.sessionStorage.setItem('ta_login_navigation_started_at', String(performance.now()))
     }
     // Keep the sign-in overlay visible until this page unmounts so the root
     // route-loading boundary does not create a second, visibly separate spinner.
-    router.push(destination)
+    router.push(redirectTo ?? '/dashboard')
     // Re-render shared layouts with the new session so the chat dock mounts.
     router.refresh()
   }

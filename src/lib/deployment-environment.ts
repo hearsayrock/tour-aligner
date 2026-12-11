@@ -18,3 +18,7 @@ export function getAppEnvironment(): AppEnvironment {
 export function isStagingEnvironment() {
   return getAppEnvironment() === 'staging'
 }
+
+export function hasFullWorkspaceAccess(isAdmin: boolean) {
+  return isAdmin || isStagingEnvironment()
+}

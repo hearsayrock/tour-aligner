@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
   const explicitNext = searchParams.get('next')
-  let next = explicitNext && explicitNext.startsWith('/') ? explicitNext : '/dashboard/profiles'
+  const next = explicitNext && explicitNext.startsWith('/') ? explicitNext : '/dashboard'
 
   const forwardedHost = request.headers.get('x-forwarded-host')
   const isLocalEnv = process.env.NODE_ENV === 'development'
@@ -38,23 +38,9 @@ export async function GET(request: NextRequest) {
       }
     )
 
-    const { data: sessionData, error } = await supabase.auth.exchangeCodeForSession(code)
+    const { error } = await supabase.auth.exchangeCodeForSession(code)
 
     if (!error) {
-      // If no explicit next param, check if this is a new user who needs onboarding
-      if (!explicitNext) {
-        const user = sessionData.user
-        if (user) {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('primary_role, is_admin')
-            .eq('id', user.id)
-            .single()
-          if (profile?.is_admin) next = '/dashboard'
-          else if (!profile?.primary_role) next = '/onboarding'
-        }
-      }
-
       const redirectUrl = isLocalEnv
         ? `${origin}${next}`
         : forwardedHost

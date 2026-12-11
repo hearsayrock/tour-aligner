@@ -91,7 +91,7 @@ function Dot({ className }: { className?: string }) {
 export function DashboardNav({
   showStagingBadge = false,
   isAdmin = false,
-  phaseOne = false,
+  artistWorkspaceOnly = false,
   notifications,
   notificationScope,
   activeIdentity,
@@ -99,7 +99,7 @@ export function DashboardNav({
 }: {
   showStagingBadge?: boolean
   isAdmin?: boolean
-  phaseOne?: boolean
+  artistWorkspaceOnly?: boolean
   notifications?: Notifications
   notificationScope?: NotificationScope
   activeIdentity?: ActiveIdentity
@@ -118,16 +118,15 @@ export function DashboardNav({
   const resolvedNotifications = notificationState.key === notificationKey
     ? notificationState.value
     : EMPTY_NOTIFICATIONS
-  const isPhaseOneArtist = phaseOne && !isAdmin
   const drawer = useRef<HTMLDialogElement>(null)
-  const homeHref = isPhaseOneArtist ? '/dashboard/profiles' : '/dashboard'
+  const homeHref = artistWorkspaceOnly ? '/dashboard/profiles' : '/dashboard'
   const groups = NAV_GROUPS.map(({ title, links }) => ({
     title,
-    items: links.filter(({ href }) => !isPhaseOneArtist || (
+    items: links.filter(({ href }) => !artistWorkspaceOnly || (
       identities.length > 0 && href !== '/dashboard' && href !== '/dashboard/venues'
     )),
   })).filter(({ items }) => items.length > 0)
-  const allowAllIdentities = !isPhaseOneArtist && pathname === '/dashboard'
+  const allowAllIdentities = !artistWorkspaceOnly && pathname === '/dashboard'
   const canCreateEvent = activeIdentity?.kind === 'venue' || (
     activeIdentity?.kind === 'all' && identities.some((identity) => identity.kind === 'venue')
   )
@@ -275,7 +274,7 @@ export function DashboardNav({
     </Link>
   }
 
-  const accountProps = { isAdmin, notifications: { adminClaims: resolvedNotifications.adminClaims }, showManageProfiles: !isPhaseOneArtist || identities.length > 0 }
+  const accountProps = { isAdmin, notifications: { adminClaims: resolvedNotifications.adminClaims }, showManageProfiles: !artistWorkspaceOnly || identities.length > 0 }
   return (
     <>
       <aside data-collapsed={sidebarCollapsed} className="desktop-app-sidebar workspace-rail">

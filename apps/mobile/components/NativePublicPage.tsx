@@ -9,6 +9,7 @@ import type { StudioTab } from '../../../src/lib/studio/model';
 import { api, type Profile } from '../lib/api';
 import { publicPageUrl } from '../lib/public-page-url';
 import { useResource, useProfileAction } from '../lib/use-resource';
+import { useChatSend } from '../lib/use-chat-send';
 import { spacing } from '../lib/theme';
 import { Button, pressableRow, s } from './controls';
 import { ApplicationForm } from './ApplicationForm';
@@ -38,6 +39,7 @@ export function NativePublicPage({ directory, slug, userId, profile, back, choos
   }, [userId, profile, path, directory, slug]);
   const { data: page, refresh, error } = useResource(load, onDenied);
   const action = useProfileAction(onDenied);
+  const sendOnce = useChatSend();
   const [selected, setSelected] = useState<StudioTab>('home');
   const Frame = embedded ? View : SafeAreaView;
   const [compose, setCompose] = useState<Compose | null>(null);
@@ -75,8 +77,10 @@ export function NativePublicPage({ directory, slug, userId, profile, back, choos
     if (!page || !userId || !profile || !compose || !message.trim()) return;
     const subject = 'Booking inquiry' + (compose.date ? ' for ' + compose.date : '');
     void action.run(async () => {
-      await api(userId, contactPath, { operation: 'contact', targetKind, targetId: page.id,
-        message: compose.booking ? subject + '\n\n' + message.trim() : message.trim() });
+      const body = compose.booking ? subject + '\n\n' + message.trim() : message.trim();
+      await sendOnce(body, requestId => api(userId, contactPath, {
+        operation: 'contact', targetKind, targetId: page.id, message: body, requestId,
+      }));
       setCompose(null);
       setSent(true);
       await refresh();

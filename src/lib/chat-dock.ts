@@ -1,4 +1,5 @@
 import type { ManagedIdentity } from '@/lib/managed-identity'
+import type { ChatMessage, ChatMessageCursor } from './chat-message'
 import type { InboxPrivateChatThread } from '@/lib/private-chat'
 import type { BackstageMessage, Event, EventArtistMembership, PrivateChatMessage } from '@/types/database'
 
@@ -38,16 +39,9 @@ export type DockBackstage = {
 
 export type DockInbox = { chats: DockPrivateChat[]; backstages: DockBackstage[] }
 export type DockSelection = { kind: 'private' | 'backstage'; id: string }
-export type DockMessageCursor = { createdAt: string; id: string }
+export type DockMessageCursor = ChatMessageCursor
 export const DOCK_MESSAGE_PAGE_SIZE = 50
-export type DockMessage = {
-  id: string
-  created_at: string
-  body: string
-  own: boolean
-  system: boolean
-  sender: string
-}
+export type DockMessage = ChatMessage
 
 export type DockConversation = { hasMoreMessages: boolean; nextCursor: DockMessageCursor | null } & (
   | { kind: 'private'; chat: DockPrivateChat; messages: DockMessage[] }
@@ -118,7 +112,7 @@ export function canChatInBackstage(
   )
 }
 
-export function hasUnreadBackstage(lastMessageAt: string | null, lastReadAt: string | null) {
+export function hasUnreadMessages(lastMessageAt: string | null, lastReadAt: string | null) {
   if (!lastMessageAt || !lastReadAt) return !!lastMessageAt
   // Date.parse handles offsets but discards the last three Postgres microsecond digits.
   const millis = Date.parse(lastMessageAt) - Date.parse(lastReadAt)
@@ -126,6 +120,8 @@ export function hasUnreadBackstage(lastMessageAt: string | null, lastReadAt: str
   const fraction = (value: string) => (value.match(/\.(\d+)/)?.[1] ?? '').padEnd(6, '0')
   return fraction(lastMessageAt) > fraction(lastReadAt)
 }
+
+export const hasUnreadBackstage = hasUnreadMessages
 
 export function chatDockHidden(pathname: string) {
   return [

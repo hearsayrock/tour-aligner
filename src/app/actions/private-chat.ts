@@ -224,7 +224,8 @@ export async function sendPrivateChatMessage(
 export async function markPrivateChatRead(
   threadId: string,
   actorKind: ManagedIdentityKind,
-  actorId: string
+  actorId: string,
+  messageId: string
 ): Promise<ActionResult> {
   const { supabase, user, activeIdentity } = await getUserAndActiveIdentity()
 
@@ -235,7 +236,8 @@ export async function markPrivateChatRead(
   const mismatch = ensureActiveIdentityMatch(activeIdentity, actorKind, actorId)
   if (mismatch) return mismatch
 
-  const { error } = await supabase.rpc('mark_private_chat_read', {
+  const { error } = await supabase.rpc('read_private_chat_message', {
+    p_message_id: messageId,
     p_thread_id: threadId,
     p_actor_kind: actorKind,
     p_actor_id: actorId,

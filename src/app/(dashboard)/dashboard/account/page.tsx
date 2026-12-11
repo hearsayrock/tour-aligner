@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { AccountPage } from '@/components/profile/AccountPage'
+import { hasFullWorkspaceAccess } from '@/lib/deployment-environment'
 
 export const metadata = { title: 'Account' }
 
@@ -38,7 +39,7 @@ export default async function AccountPageRoute() {
       email={user.email ?? ''}
       userId={user.id}
       hasManagedProfile={hasManagedProfile}
-      isAdmin={profile.is_admin}
+      fullWorkspace={hasFullWorkspaceAccess(profile.is_admin)}
     />
   )
 }

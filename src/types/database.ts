@@ -1185,6 +1185,20 @@ export interface Database {
         }
         Returns: Json
       }
+      send_mobile_private_chat: {
+        Args: { p_actor_kind: 'band' | 'venue'; p_actor_id: string; p_body: string; p_request_id: string;
+          p_thread_id?: string; p_target_kind?: 'band' | 'venue'; p_target_id?: string }
+        Returns: string
+      }
+      review_mobile_private_chat: {
+        Args: { p_thread_id: string; p_actor_kind: 'band' | 'venue'; p_actor_id: string;
+          p_request_at: string | null; p_action: 'accept' | 'deny' | 'deny_and_block'; p_note: string }
+        Returns: undefined
+      }
+      read_private_chat_message: {
+        Args: { p_thread_id: string; p_actor_kind: 'band' | 'venue'; p_actor_id: string; p_message_id: string }
+        Returns: undefined
+      }
       mark_private_chat_read: {
         Args: {
           p_thread_id: string
